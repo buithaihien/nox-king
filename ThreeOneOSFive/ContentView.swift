@@ -927,7 +927,7 @@ private struct NoxTopToastBanner: View {
 
 private struct NoxServerSheet: View {
     @ObservedObject var engine: NoxKingEngine
-    @Environment(.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @State private var draftURL: String
     @State private var revealURL = false
 
@@ -1025,6 +1025,12 @@ private struct NoxServerSheet: View {
 struct NoxKingRootView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var engine = NoxKingEngine()
+
+    init() {
+        let ud = UserDefaults.standard
+        if ud.string(forKey: "settings.language") == nil { ud.set("vi", forKey: "settings.language") }
+        if ud.string(forKey: "language") == nil { ud.set("vi", forKey: "language") }
+    }
     @State private var inputKey = ""
     @State private var showServerSheet = false
     @State private var secretTapCount = 0
@@ -1551,7 +1557,7 @@ private struct NoxFeaturesTab: View {
             }
             .navigationTitle("NOX KING")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task {
                             engine.showTopToast(kind: .loading, title: "Đang đồng bộ", message: "Cập nhật danh sách NOX KING...", autoDismiss: nil)
