@@ -9,275 +9,56 @@ jobs:
   build-ipa:
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Pull upstream YangJiiii/3105 if needed & preserve NOX KING 100% overlay
+      - name: Clone 3105 if missing
         run: |
           if [ ! -d "ThreeOneOSFive.xcodeproj" ]; then
-            echo "Repo chua co ThreeOneOSFive.xcodeproj — dang tu dong tai YangJiiii/3105 v2.0..."
-            git clone --depth 1 --branch v2.0 https://github.com/YangJiiii/3105.git /tmp/u3105
+            git clone --depth 1 https://github.com/YangJiiii/3105.git /tmp/u3105
             cp -R /tmp/u3105/ThreeOneOSFive.xcodeproj .
             rsync -a --ignore-existing /tmp/u3105/ThreeOneOSFive/ ThreeOneOSFive/
           fi
 
-      - name: Patch Info.plist, App.swift & Xcode project for NOX KING
+      - name: Rebrand to NOX KING
         run: |
-          python3 - <<'PYEOF'
-          import pathlib, plistlib, re
-
-          # 1. Rebrand Info.plist (keep CFBundleIdentifier = com.apple.mobile.MobileHouseArrest)
-          plist_path = pathlib.Path("ThreeOneOSFive/Info.plist")
-          if plist_path.exists():
-              with plist_path.open("rb") as f:
-                  pl = plistlib.load(f)
+          python3 - << 'PY'
+          import pathlib, plistlib
+          p = pathlib.Path("ThreeOneOSFive/Info.plist")
+          if p.exists():
+              pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
-              pl["NSPhotoLibraryUsageDescription"] = "NOX KING needs access to photos."
-              pl["NSDocumentsFolderUsageDescription"] = "NOX KING needs access to documents."
-              with plist_path.open("wb") as f:
-                  plistlib.dump(pl, f)
+              plistlib.dump(pl, p.open("wb"))
+          pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
+          if pbx.exists():
+              t = pbx.read_text()
+              t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
+              pbx.write_text(t)
+          PY
 
-          # 2. Update Xcode project display name
-          pbx_path = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
-          if pbx_path.exists():
-              pbx = pbx_path.read_text(encoding="utf-8")
-              pbx = pbx.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              pbx_path.write_text(pbx, encoding="utf-8")
-
-          # 3. Skip 3105 Onboarding, 3105 GitHub Update Alert & 5s Attribution Sheet in App.swift
-          app_path = pathlib.Path("ThreeOneOSFive/App.swift")
-          if app_path.exists():
-              src = app_path.read_text(encoding="utf-8")
-              src = src.replace("OnboardingStore.shouldShow()", "false")
-              src = re.sub(
-                  r'private func checkForUpdate\(\)\s*\{.*?\n    \}',
-                  'private func checkForUpdate() {}',
-                  src,
-                  flags=re.DOTALL,
-              )
-              src = re.sub(
-                  r'\.displayIdentityAttribution\([^)]*\)',
-                  '.displayIdentityAttribution(isPresented: $showAttribution, enabled: false)',
-                  src,
-              )
-              if "launchAttestationToken" not in src:
-                  src = src.replace("setupLogCapture()", "setupLogCapture(); _ = AppInfo.launchAttestationToken")
-              app_path.write_text(src, encoding="utf-8")
-
-          # 4. Support .3105 schema v4-v12+ (3105 2.0 build8+) in PatchPackageCodec.swift
-          codec_path = pathlib.Path("ThreeOneOSFive/helpers/PatchPackageCodec.swift")
-          if codec_path.exists():
-              codec = codec_path.read_text(encoding="utf-8")
-              codec = codec.replace(
-                  "guard (minimumSchemaVersion...latestSchemaVersion).contains(envelope.schemaVersion) else {",
-                  "guard envelope.schemaVersion >= minimumSchemaVersion else {",
-              )
-              codec = re.sub(
-                  r'\(minimumSchemaVersion\.\.\.latestSchemaVersion\)\.contains\(\s*envelope\.keyAADVersion \?\? envelope\.schemaVersion\s*\)',
-                  '(envelope.keyAADVersion ?? envelope.schemaVersion) >= minimumSchemaVersion',
-                  codec,
-              )
-              open_repl = "\n".join([
-                  "var openedPayload: Data?",
-                  "        for ver in [envelope.schemaVersion, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] {",
-                  "            if let candidate = try? open(",
-                  "                envelope.encryptedPayload,",
-                  "                key: contentKey,",
-                  "                aad: payloadAAD(for: envelope.packageID, version: ver)",
-                  "            ) {",
-                  "                openedPayload = candidate",
-                  "                break",
-                  "            }",
-                  "        }",
-                  "        guard let payloadData = openedPayload else {",
-                  "            throw PatchPackageError.invalidPasswordOrCorruptedPackage",
-                  "        }",
-              ])
-              codec = re.sub(
-                  r'let payloadData = try open\(\s*envelope\.encryptedPayload,\s*key: contentKey,\s*aad: payloadAAD\(for: envelope\.packageID, version: envelope\.schemaVersion\)\s*\)',
-                  open_repl,
-                  codec,
-                  flags=re.DOTALL,
-              )
-              digest_repl = "\n".join([
-                  "for rule in payload.project.rules {",
-                  "            if let expected = payload.replacementDigests[rule.id.uuidString] {",
-                  "                let actual = Data(SHA256.hash(data: rule.replacementData))",
-                  "                guard expected == actual else {",
-                  "                    throw PatchPackageError.invalidPasswordOrCorruptedPackage",
-                  "                }",
-                  "            }",
-                  "        }",
-              ])
-              codec = re.sub(
-                  r'guard payload\.replacementDigests\.count == payload\.project\.rules\.count else \{\s*throw PatchPackageError\.invalidPasswordOrCorruptedPackage\s*\}\s*for rule in payload\.project\.rules \{\s*let actual = Data\(SHA256\.hash\(data: rule\.replacementData\)\)\s*guard payload\.replacementDigests\[rule\.id\.uuidString\] == actual else \{\s*throw PatchPackageError\.invalidPasswordOrCorruptedPackage\s*\}\s*\}',
-                  digest_repl,
-                  codec,
-                  flags=re.DOTALL,
-              )
-              codec = codec.replace("!rule.replacementFilename.isEmpty,", "true,")
-              codec_path.write_text(codec, encoding="utf-8")
-
-          # 5. Decode v4-v12+ optional fields & allow AppGroup/SystemGroup container roots in PatchProjectModels.swift
-          models_path = pathlib.Path("ThreeOneOSFive/helpers/PatchProjectModels.swift")
-          if models_path.exists():
-              models = models_path.read_text(encoding="utf-8")
-              if "init(from decoder: Decoder)" in models and "case appGroupIdentifiers" not in models:
-                  old_rule_end = "\n".join([
-                      "    var hasReplacement: Bool {",
-                      "        !replacementFilename.isEmpty",
-                      "    }",
-                      "}",
-                  ])
-                  new_rule_end = "\n".join([
-                      "    private enum CodingKeys: String, CodingKey {",
-                      "        case id, bundleID, relativePath, replacementFilename, replacementData",
-                      "    }",
-                      "",
-                      "    init(from decoder: Decoder) throws {",
-                      "        let container = try decoder.container(keyedBy: CodingKeys.self)",
-                      "        id = try container.decode(UUID.self, forKey: .id)",
-                      "        bundleID = try container.decode(String.self, forKey: .bundleID)",
-                      "        relativePath = try container.decode(String.self, forKey: .relativePath)",
-                      "        replacementFilename = try container.decodeIfPresent(String.self, forKey: .replacementFilename) ?? \"\"",
-                      "        replacementData = try container.decodeIfPresent(Data.self, forKey: .replacementData) ?? Data()",
-                      "    }",
-                      "",
-                      "    var hasReplacement: Bool {",
-                      "        !replacementFilename.isEmpty",
-                      "    }",
-                      "}",
-                  ])
-                  models = models.replace(old_rule_end, new_rule_end, 1)
-                  models = models.replace(
-                      "case bundleIdentifiers\n        case directories",
-                      "case bundleIdentifiers\n        case appGroupIdentifiers\n        case systemAppGroupIdentifiers\n        case directories",
-                      1,
-                  )
-                  old_proj_init = "\n".join([
-                      "        createdAt = try container.decode(Date.self, forKey: .createdAt)",
-                      "        updatedAt = try container.decode(Date.self, forKey: .updatedAt)",
-                      "        bundleIdentifiers = try container.decodeIfPresent(",
-                      "            [String].self,",
-                      "            forKey: .bundleIdentifiers",
-                      "        ) ?? []",
-                  ])
-                  new_proj_init = "\n".join([
-                      "        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()",
-                      "        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()",
-                      "        let appBundles = try container.decodeIfPresent([String].self, forKey: .bundleIdentifiers) ?? []",
-                      "        let groupBundles = try container.decodeIfPresent([String].self, forKey: .appGroupIdentifiers) ?? []",
-                      "        let sysGroupBundles = try container.decodeIfPresent([String].self, forKey: .systemAppGroupIdentifiers) ?? []",
-                      "        var seenBundles = Set<String>()",
-                      "        bundleIdentifiers = (appBundles + groupBundles + sysGroupBundles).filter { seenBundles.insert($0).inserted }",
-                  ])
-                  models = models.replace(old_proj_init, new_proj_init, 1)
-                  models = models.replace(
-                      "rules = try container.decode([PatchRule].self, forKey: .rules)",
-                      "rules = try container.decodeIfPresent([PatchRule].self, forKey: .rules) ?? []",
-                      1,
-                  )
-              if "Containers/Shared/AppGroup" not in models:
-                  old_root_guard = "\n".join([
-                      "        guard root.deletingLastPathComponent().path == applicationRoot,",
-                      "              UUID(uuidString: root.lastPathComponent) != nil",
-                  ])
-                  new_root_guard = "\n".join([
-                      "        let allowedRoots: Set<String> = [",
-                      "            applicationRoot,",
-                      "            \"/private/var/mobile/Containers/Shared/AppGroup\",",
-                      "            \"/private/var/mobile/Containers/Shared/SystemGroup\",",
-                      "            \"/private/var/containers/Shared/SystemGroup\"",
-                      "        ]",
-                      "        guard allowedRoots.contains(root.deletingLastPathComponent().path),",
-                      "              UUID(uuidString: root.lastPathComponent) != nil",
-                  ])
-                  models = models.replace(old_root_guard, new_root_guard, 1)
-              models_path.write_text(models, encoding="utf-8")
-
-          # 6. Support AppGroup (class 7) & SystemGroup (class 13) container resolution in DevicePatchService.swift
-          dps_path = pathlib.Path("ThreeOneOSFive/helpers/DevicePatchService.swift")
-          if dps_path.exists():
-              dps = dps_path.read_text(encoding="utf-8")
-              if "MCMActivateContainerPath(7" not in dps:
-                  old_dps = "\n".join([
-                      "        for bundleID in bundleIDs {",
-                      "            guard let path = ContainerStore.resolveAppContainerPath(bundleID: bundleID),",
-                      "                  ContainerStore.isApplicationContainerPath(path) else {",
-                      "                throw PatchPackageError.targetAppUnavailable(bundleID)",
-                      "            }",
-                      "            roots[bundleID] = PatchPathValidator.canonicalFileURL(URL(fileURLWithPath: path, isDirectory: true))",
-                      "        }",
-                  ])
-                  new_dps = "\n".join([
-                      "        for bundleID in bundleIDs {",
-                      "            if bundleID.hasPrefix(\"group.\") {",
-                      "                var groupErr: NSString?",
-                      "                if let groupPath = MCMActivateContainerPath(7, bundleID, false, &groupErr), !groupPath.isEmpty {",
-                      "                    roots[bundleID] = PatchPathValidator.canonicalFileURL(URL(fileURLWithPath: groupPath, isDirectory: true))",
-                      "                    continue",
-                      "                }",
-                      "            }",
-                      "            if bundleID.hasPrefix(\"systemgroup.\") {",
-                      "                var sysErr: NSString?",
-                      "                if let sysPath = MCMActivateContainerPath(13, bundleID, false, &sysErr), !sysPath.isEmpty {",
-                      "                    roots[bundleID] = PatchPathValidator.canonicalFileURL(URL(fileURLWithPath: sysPath, isDirectory: true))",
-                      "                    continue",
-                      "                }",
-                      "            }",
-                      "            guard let path = ContainerStore.resolveAppContainerPath(bundleID: bundleID),",
-                      "                  ContainerStore.isApplicationContainerPath(path) else {",
-                      "                throw PatchPackageError.targetAppUnavailable(bundleID)",
-                      "            }",
-                      "            roots[bundleID] = PatchPathValidator.canonicalFileURL(URL(fileURLWithPath: path, isDirectory: true))",
-                      "        }",
-                  ])
-                  dps = dps.replace(old_dps, new_dps, 1)
-                  dps_path.write_text(dps, encoding="utf-8")
-          PYEOF
-
-      - name: Build unsigned NOX KING app
+      - name: Build unsigned
         run: |
-          set +e
           xcodebuild -project ThreeOneOSFive.xcodeproj \
             -target 3105 \
             -configuration Release \
             -sdk iphoneos \
-            SYMROOT="$PWD/build" \
-            OBJROOT="$PWD/build/Intermediates" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            PROVISIONING_PROFILE_SPECIFIER="" \
-            VALIDATE_PRODUCT=NO \
+            SYMROOT="$PWD/build" \
+            OBJROOT="$PWD/build/Intermediates" \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
-          if [ ! -d build ]; then
-            xcodebuild -project ThreeOneOSFive.xcodeproj \
-              -scheme 3105 \
-              -configuration Release \
-              -sdk iphoneos \
-              -destination "generic/platform=iOS" \
-              SYMROOT="$PWD/build" \
-              CODE_SIGNING_ALLOWED=NO \
-              CODE_SIGN_IDENTITY="-" \
-              INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
-          fi
-          set -e
 
-      - name: Package NOX_KING.ipa
+      - name: Package IPA
         run: |
-          APP_PATH=$(find build -name "*.app" | head -n 1)
-          if [ -z "$APP_PATH" ]; then
-            echo "Khong tim thay file .app sau khi build."
-            exit 1
-          fi
+          APP=$(find build -name "*.app" | head -n 1)
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
+          cp -R "$APP" Payload/
           zip -qry NOX_KING.ipa Payload
 
-      - name: Upload NOX_KING.ipa Artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: NOX_KING_IPA
