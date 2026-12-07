@@ -27,6 +27,8 @@ struct NoxServerPackage: Codable, Identifiable {
     let kind: String?
     let category: String
     let modeKey: String
+    let fileType: String?
+    let fileTypeLabel: String?
     let targetAppName: String
     let description: String?
     let fileName: String
@@ -66,6 +68,9 @@ struct NoxManifestResponse: Codable {
     struct KeyInfo: Codable {
         let code: String
         let label: String
+        let keyTier: String?
+        let keyType: String?
+        let keyTypeLabel: String?
         let appliedPatchIds: [String]
         let deviceName: String?
         let deviceSystem: String?
@@ -189,13 +194,13 @@ private enum NoxKing3105Decoder {
         guard FileManager.default.fileExists(atPath: manifestURL.path),
               let manifestData = try? Data(contentsOf: manifestURL),
               let json = try? JSONSerialization.jsonObject(with: manifestData) as? [String: Any] else {
-            throw NSError(domain: "NoxKing", code: 415, userInfo: [NSLocalizedDescriptionKey: "Gói ZIP .3105 thiếu manifest.json hợp lệ."])
+            throw NSError(domain: "NoxKing", code: 415, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING thiếu manifest.json hợp lệ."])
         }
 
         let name = (json["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Gói NOX KING"
         let bundles = (json["bundleIdentifiers"] as? [String]) ?? (json["bundleIds"] as? [String]) ?? []
         guard !bundles.isEmpty else {
-            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói .3105 chưa khai báo Bundle ID ứng dụng đích."])
+            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING chưa khai báo Bundle ID ứng dụng đích."])
         }
 
         let ops = (json["operations"] as? [[String: Any]]) ?? []
@@ -232,7 +237,7 @@ private enum NoxKing3105Decoder {
         }
 
         guard !rules.isEmpty else {
-            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói .3105 không chứa tệp áp dụng hợp lệ."])
+            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING không chứa tệp áp dụng hợp lệ."])
         }
 
         let stableSeed = Data(("noxking.zip." + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
@@ -253,7 +258,7 @@ private enum NoxKing3105Decoder {
 
     private static func decodeFlexible(_ data: Data, password: String?) throws -> PatchProject {
         guard data.count > magic.count, data.prefix(magic.count) == magic else {
-            throw NSError(domain: "NoxKing", code: 415, userInfo: [NSLocalizedDescriptionKey: "Tệp không đúng định dạng .3105 (thiếu header 3105PATCH)."])
+            throw NSError(domain: "NoxKing", code: 415, userInfo: [NSLocalizedDescriptionKey: "Tệp gói NOX KING không đúng định dạng."])
         }
         let env = try PropertyListDecoder().decode(FlexEnvelope.self, from: Data(data.dropFirst(magic.count)))
         let contentKey: Data
@@ -262,7 +267,7 @@ private enum NoxKing3105Decoder {
                   let salt = env.kdfSalt,
                   let iterations = env.kdfIterations,
                   let wrapped = env.wrappedContentKey else {
-                throw NSError(domain: "NoxKing", code: 401, userInfo: [NSLocalizedDescriptionKey: "Gói .3105 (v\(env.schemaVersion)) yêu cầu mật khẩu."])
+                throw NSError(domain: "NoxKing", code: 401, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING yêu cầu mật khẩu."])
             }
             let wrappingKey = try derivePBKDF2(password: pw, salt: salt, iterations: iterations)
             var keyVersions = [env.keyAADVersion ?? env.schemaVersion, env.schemaVersion]
@@ -277,12 +282,12 @@ private enum NoxKing3105Decoder {
                 }
             }
             guard let k = openedKey else {
-                throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: "Sai mật khẩu hoặc không mở được khoá gói .3105 (schema v\(env.schemaVersion))."])
+                throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: "Sai mật khẩu hoặc không mở được khoá gói NOX KING."])
             }
             contentKey = k
         } else {
             guard let pub = env.publicContentKey, pub.count == 32 else {
-                throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói .3105 (schema v\(env.schemaVersion)) thiếu khoá công khai."])
+                throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING thiếu khoá xác thực."])
             }
             contentKey = pub
         }
@@ -299,7 +304,7 @@ private enum NoxKing3105Decoder {
             }
         }
         guard let plainPayload else {
-            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Không giải mã được nội dung .3105 (schema v\(env.schemaVersion))."])
+            throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Không giải mã được nội dung gói NOX KING."])
         }
 
         let decoded = try PropertyListDecoder().decode(FlexPayload.self, from: plainPayload)
@@ -356,7 +361,7 @@ private enum NoxKing3105Decoder {
             }
         }
         guard status == kCCSuccess else {
-            throw NSError(domain: "NoxKing", code: 500, userInfo: [NSLocalizedDescriptionKey: "Lỗi PBKDF2 giải mã gói .3105."])
+            throw NSError(domain: "NoxKing", code: 500, userInfo: [NSLocalizedDescriptionKey: "Lỗi giải mã gói NOX KING."])
         }
         return out
     }
@@ -419,16 +424,54 @@ enum NoxKingPatchBridge {
     }
 }
 
+enum NoxToastKind: Equatable {
+    case loading, enabled, disabled, error
+}
+
+struct NoxToastItem: Equatable {
+    let id = UUID()
+    let kind: NoxToastKind
+    let title: String
+    let message: String
+}
+
 @MainActor
 final class NoxKingEngine: ObservableObject {
-    static let defaultServerBaseURL = "https://tanglikeff.scaninfo.vn"
+    static let defaultServerBaseURL = "https://biohub.scaninfo.vn"
+    static let showServerLinkButton: Bool = false
+    @Published var topToast: NoxToastItem?
+    private var toastDismissTask: Task<Void, Never>?
+
+    func showTopToast(kind: NoxToastKind, title: String, message: String, autoDismiss: Double? = 3.2) {
+        toastDismissTask?.cancel()
+        let item = NoxToastItem(kind: kind, title: title, message: message)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+            topToast = item
+        }
+        if let delay = autoDismiss {
+            toastDismissTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled, self?.topToast?.id == item.id else { return }
+                withAnimation(.easeInOut(duration: 0.22)) {
+                    self?.topToast = nil
+                }
+            }
+        }
+    }
+
+    func dismissTopToast() {
+        toastDismissTask?.cancel()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            topToast = nil
+        }
+    }
 
     @Published var serverBaseURL: String = {
         let saved = UserDefaults.standard.string(forKey: "noxking.serverUrl")?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let saved, !saved.isEmpty {
             return saved
         }
-        return "https://tanglikeff.scaninfo.vn"
+        return "https://biohub.scaninfo.vn"
     }()
     @Published var licenseKey: String = UserDefaults.standard.string(forKey: "noxking.key") ?? ""
     @Published var manifest: NoxManifestResponse?
@@ -470,7 +513,7 @@ final class NoxKingEngine: ObservableObject {
             return
         }
         guard let url = URL(string: "\(serverBaseURL)/api/client/activate") else {
-            statusText = "Địa chỉ máy chủ không hợp lệ: \(serverBaseURL)"
+            statusText = "Địa chỉ máy chủ không hợp lệ."
             return
         }
 
@@ -502,7 +545,7 @@ final class NoxKingEngine: ObservableObject {
                 if statusCode == 404 {
                     statusText = "Máy chủ chưa được công khai (404). Hãy bấm Share/Deploy ứng dụng trên AI Studio hoặc đổi sang tên miền hosting của bạn."
                 } else {
-                    statusText = "Link máy chủ đang bị chặn đăng nhập Google (ais-dev). Hãy bấm nút Máy chủ bên dưới để đổi sang link công khai (ais-pre hoặc tên miền hosting)."
+                    statusText = "Không thể kết nối tới máy chủ. Vui lòng thử lại sau."
                 }
                 return
             }
@@ -554,7 +597,7 @@ final class NoxKingEngine: ObservableObject {
 
         if appState.kernelExploitRunning {
             statusIsError = false
-            statusText = "Đang khởi chạy lõi 3105 (chờ 10–30 giây)..."
+            statusText = "Đang khởi chạy lõi NOX KING (chờ 10–30 giây)..."
             let deadline = Date().addingTimeInterval(45)
             while appState.kernelExploitRunning && Date() < deadline {
                 try? await Task.sleep(nanoseconds: 350_000_000)
@@ -570,13 +613,13 @@ final class NoxKingEngine: ObservableObject {
             case .targetOccupied(let target):
                 return "Tệp đích đang được gói khác áp dụng (\(target)). Hãy tắt gói trùng trước rồi thử lại."
             case .applyFailed:
-                return "Không ghi được tệp cho \(pkgName). Hãy tắt hoàn toàn app/game đích khỏi đa nhiệm, kiểm tra trạng thái Lõi 3105 rồi thử lại."
+                return "Không ghi được tệp cho \(pkgName). Hãy tắt hoàn toàn app/game đích khỏi đa nhiệm, kiểm tra trạng thái Lõi NOX KING rồi thử lại."
             case .unsafeTargetPath:
                 return "Đường dẫn đích trong gói \(pkgName) không hợp lệ hoặc container chưa được hỗ trợ."
             case .invalidPasswordOrCorruptedPackage:
-                return "Sai mật khẩu hoặc tệp \(pkgName) bị lỗi cấu trúc .3105."
+                return "Sai mật khẩu hoặc tệp \(pkgName) bị lỗi cấu trúc gói NOX KING."
             default:
-                return "Lỗi 3105 (\(pkgName)): \(patchErr.localizedDescription)"
+                return "Lỗi NOX KING (\(pkgName)): \(patchErr.localizedDescription)"
             }
         }
         return "Lỗi thực thi \(pkgName): \(error.localizedDescription)"
@@ -593,7 +636,13 @@ final class NoxKingEngine: ObservableObject {
         let enable = forceApply ? true : !appliedIDs.contains(pkg.id)
         busyID = pkg.id
         statusIsError = false
-        statusText = enable ? "Đang tải & áp dụng \(pkg.name)..." : "Đang khôi phục gốc cho \(pkg.name)..."
+        statusText = ""
+        showTopToast(
+            kind: .loading,
+            title: enable ? "Đang bật chức năng" : "Đang tắt chức năng",
+            message: pkg.name,
+            autoDismiss: nil
+        )
         defer { busyID = nil }
 
         await ensureExploitReady(appState: appState)
@@ -605,23 +654,25 @@ final class NoxKingEngine: ObservableObject {
                 try await NoxKingPatchBridge.applyPackage(packageID: pkg.id, data: fetched.data, password: effectivePassword)
                 appliedIDs.insert(pkg.id)
                 statusIsError = false
-                statusText = "Đã áp dụng thành công \(pkg.name)."
+                showTopToast(kind: .enabled, title: "Đã bật thành công", message: pkg.name, autoDismiss: 3.0)
             } else {
                 let cached = try? await fetchAndDecryptPackageWithRefresh(pkg, manifest: &currentManifest)
                 let effectivePassword = (password?.isEmpty == false) ? password : cached?.packagePassword
                 try await NoxKingPatchBridge.restorePackage(packageID: pkg.id, data: cached?.data, password: effectivePassword)
                 appliedIDs.remove(pkg.id)
                 statusIsError = false
-                statusText = "Đã khôi phục tệp gốc cho \(pkg.name)."
+                showTopToast(kind: .disabled, title: "Đã tắt & khôi phục gốc", message: pkg.name, autoDismiss: 3.0)
             }
             try? await syncPackageToggle(manifest: currentManifest, patchId: pkg.id, applied: enable)
         } catch let nsErr as NSError where nsErr.domain == "NoxKing" && nsErr.code == 401 {
             statusIsError = true
-            statusText = "Gói \(pkg.name) có đặt mật khẩu — vui lòng nhập mật khẩu để mở."
+            let msg = "Gói \(pkg.name) có mật khẩu — vui lòng nhập để mở."
+            showTopToast(kind: .error, title: "Yêu cầu mật khẩu", message: msg, autoDismiss: 3.5)
             passwordPromptPackage = pkg
         } catch {
             statusIsError = true
-            statusText = formatApplyError(error, pkgName: pkg.name)
+            let msg = formatApplyError(error, pkgName: pkg.name)
+            showTopToast(kind: .error, title: "Thao tác thất bại", message: msg, autoDismiss: 4.5)
         }
     }
 
@@ -724,12 +775,259 @@ final class NoxKingEngine: ObservableObject {
     }
 }
 
+private enum NoxTheme {
+    static let bgTop = Color(red: 0.020, green: 0.026, blue: 0.043)
+    static let bgBottom = Color(red: 0.042, green: 0.055, blue: 0.088)
+    static let card = Color(red: 0.062, green: 0.082, blue: 0.125)
+    static let cardElevated = Color(red: 0.090, green: 0.118, blue: 0.178)
+    static let cardDeep = Color(red: 0.038, green: 0.050, blue: 0.078)
+    static let gold = Color(red: 0.945, green: 0.745, blue: 0.295)
+    static let goldBright = Color(red: 0.995, green: 0.855, blue: 0.480)
+    static let goldDeep = Color(red: 0.780, green: 0.560, blue: 0.160)
+    static let goldSoft = Color(red: 0.945, green: 0.745, blue: 0.295).opacity(0.15)
+    static let border = Color.white.opacity(0.085)
+    static let borderGold = Color(red: 0.945, green: 0.745, blue: 0.295).opacity(0.42)
+    static let textPrimary = Color(red: 0.960, green: 0.972, blue: 0.992)
+    static let textMuted = Color(red: 0.560, green: 0.620, blue: 0.715)
+    static let emerald = Color(red: 0.230, green: 0.870, blue: 0.590)
+    static let sky = Color(red: 0.300, green: 0.760, blue: 0.990)
+    static let rose = Color(red: 0.960, green: 0.380, blue: 0.450)
+    static let danger = Color(red: 0.955, green: 0.355, blue: 0.415)
+
+    static var goldGradient: LinearGradient {
+        LinearGradient(colors: [goldBright, gold, goldDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    static var canvasGradient: LinearGradient {
+        LinearGradient(colors: [bgTop, bgBottom], startPoint: .top, endPoint: .bottom)
+    }
+
+    static func cardBorder(active: Bool = false) -> LinearGradient {
+        LinearGradient(
+            colors: active
+                ? [goldBright.opacity(0.65), gold.opacity(0.25), Color.white.opacity(0.05)]
+                : [Color.white.opacity(0.15), Color.white.opacity(0.04)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    static func typeColor(_ code: String?) -> Color {
+        switch (code ?? "vip").lowercased() {
+        case "tu_chien": return rose
+        case "sinh_ton": return emerald
+        case "phong": return sky
+        default: return gold
+        }
+    }
+
+    static func typeLabel(_ code: String?, fallback: String? = nil) -> String {
+        if let f = fallback, !f.isEmpty { return f }
+        switch (code ?? "vip").lowercased() {
+        case "tu_chien": return "Bắn Tử Chiến"
+        case "sinh_ton": return "Bắn Sinh Tồn"
+        case "phong": return "Bắn Phòng"
+        default: return "VIP"
+        }
+    }
+
+    static func typeIcon(_ code: String?) -> String {
+        switch (code ?? "vip").lowercased() {
+        case "tu_chien": return "flame.fill"
+        case "sinh_ton": return "scope"
+        case "phong": return "shield.fill"
+        default: return "crown.fill"
+        }
+    }
+}
+
+private func noxMaskedURL(_ raw: String) -> String {
+    let clean = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !clean.isEmpty else { return "Chưa cấu hình" }
+    if clean.hasPrefix("https://") { return "https://••••••••••••" }
+    if clean.hasPrefix("http://") { return "http://••••••••••••" }
+    return "••••••••••••"
+}
+
+private struct NoxTopToastBanner: View {
+    let toast: NoxToastItem
+    let onDismiss: () -> Void
+
+    private var accentColor: Color {
+        switch toast.kind {
+        case .loading: return NoxTheme.gold
+        case .enabled: return NoxTheme.emerald
+        case .disabled: return NoxTheme.gold
+        case .error: return NoxTheme.danger
+        }
+    }
+
+    private var iconName: String {
+        switch toast.kind {
+        case .loading: return "bolt.fill"
+        case .enabled: return "checkmark.circle.fill"
+        case .disabled: return "power.circle.fill"
+        case .error: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(accentColor.opacity(0.18))
+                    .frame(width: 36, height: 36)
+                if toast.kind == .loading {
+                    ProgressView()
+                        .tint(accentColor)
+                        .scaleEffect(0.85)
+                } else {
+                    Image(systemName: iconName)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(accentColor)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(toast.title)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(accentColor)
+                Text(toast.message)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(NoxTheme.textPrimary)
+                    .lineLimit(2)
+            }
+
+            Spacer(minLength: 4)
+
+            if toast.kind != .loading {
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(NoxTheme.textMuted)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .background(
+            RoundedRectangle(cornerRadius: 20)
+                .fill(NoxTheme.cardElevated.opacity(0.96))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(accentColor.opacity(0.50), lineWidth: 1.1)
+        )
+        .shadow(color: Color.black.opacity(0.55), radius: 18, y: 8)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .onTapGesture {
+            if toast.kind != .loading { onDismiss() }
+        }
+    }
+}
+
+private struct NoxServerSheet: View {
+    @ObservedObject var engine: NoxKingEngine
+    @Environment(.dismiss) private var dismiss
+    @State private var draftURL: String
+    @State private var revealURL = false
+
+    init(engine: NoxKingEngine) {
+        self.engine = engine
+        _draftURL = State(initialValue: engine.serverBaseURL)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                NoxTheme.canvasGradient.ignoresSafeArea()
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("LINK MÁY CHỦ KẾT NỐI")
+                            .font(.caption.weight(.bold))
+                            .tracking(1.3)
+                            .foregroundStyle(NoxTheme.gold)
+                        Text("Địa chỉ mặc định được ẩn để bảo vệ máy chủ. Bấm biểu tượng mắt để xem hoặc chỉnh sửa.")
+                            .font(.footnote)
+                            .foregroundStyle(NoxTheme.textMuted)
+                    }
+
+                    HStack(spacing: 10) {
+                        Group {
+                            if revealURL {
+                                TextField("https://ten-mien-cua-ban", text: $draftURL)
+                            } else {
+                                SecureField("https://ten-mien-cua-ban", text: $draftURL)
+                            }
+                        }
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .font(.callout.monospaced())
+                        .foregroundStyle(NoxTheme.textPrimary)
+
+                        Button { revealURL.toggle() } label: {
+                            Image(systemName: revealURL ? "eye.slash.fill" : "eye.fill")
+                                .font(.callout)
+                                .foregroundStyle(NoxTheme.gold)
+                                .frame(width: 36, height: 36)
+                                .background(NoxTheme.goldSoft, in: RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    .padding(12)
+                    .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(NoxTheme.borderGold, lineWidth: 1))
+
+                    HStack(spacing: 12) {
+                        Button {
+                            draftURL = NoxKingEngine.defaultServerBaseURL
+                            engine.updateServerURL(NoxKingEngine.defaultServerBaseURL)
+                            dismiss()
+                        } label: {
+                            Text("Mặc định")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(NoxTheme.cardElevated, in: RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(NoxTheme.border, lineWidth: 1))
+                                .foregroundStyle(NoxTheme.textPrimary)
+                        }
+
+                        Button {
+                            engine.updateServerURL(draftURL)
+                            dismiss()
+                        } label: {
+                            Text("Lưu máy chủ")
+                                .font(.subheadline.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(NoxTheme.goldGradient, in: RoundedRectangle(cornerRadius: 14))
+                                .foregroundStyle(.black)
+                        }
+                    }
+
+                    Spacer()
+                }
+                .padding(20)
+            }
+            .navigationTitle("Cài đặt máy chủ")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Đóng") { dismiss() }
+                        .foregroundStyle(NoxTheme.textMuted)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+        .presentationDetents([.medium])
+    }
+}
+
 struct NoxKingRootView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var engine = NoxKingEngine()
     @State private var inputKey = ""
-    @State private var showServerAlert = false
-    @State private var draftServerURL = ""
+    @State private var showServerSheet = false
+    @State private var secretTapCount = 0
 
     var body: some View {
         Group {
@@ -744,72 +1042,213 @@ struct NoxKingRootView: View {
                     NoxProfileTab(engine: engine, manifest: manifest, appState: appState)
                         .tabItem { Label("Hồ sơ", systemImage: "person.crop.circle.fill") }
                 }
-                .tint(Color(red: 0.94, green: 0.72, blue: 0.25))
+                .tint(NoxTheme.gold)
+                .overlay(alignment: .top) {
+                    if let toast = engine.topToast {
+                        NoxTopToastBanner(toast: toast) { engine.dismissTopToast() }
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .zIndex(999)
+                    }
+                }
+                .animation(.spring(response: 0.32, dampingFraction: 0.84), value: engine.topToast)
             } else {
                 NavigationStack {
                     ZStack {
-                        Color(red: 0.03, green: 0.04, blue: 0.07).ignoresSafeArea()
-                        VStack(spacing: 18) {
-                            Image(systemName: "crown.fill")
-                                .font(.system(size: 46))
-                                .foregroundStyle(Color(red: 0.94, green: 0.72, blue: 0.25))
-                            Text("NOX KING")
-                                .font(.title.bold())
-                                .tracking(2)
-                            Text("Kích hoạt Key độc quyền · Khoá 1 thiết bị")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                        NoxTheme.canvasGradient.ignoresSafeArea()
 
-                            TextField("NXK-XXXX-XXXX-XXXX", text: $inputKey)
-                                .textInputAutocapitalization(.characters)
-                                .autocorrectionDisabled()
-                                .font(.body.monospaced())
-                                .padding()
-                                .background(Color(red: 0.08, green: 0.10, blue: 0.15), in: RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.1), lineWidth: 1))
+                        RadialGradient(
+                            colors: [NoxTheme.gold.opacity(0.22), Color.clear],
+                            center: .top,
+                            startRadius: 10,
+                            endRadius: 360
+                        )
+                        .ignoresSafeArea()
 
-                            if !engine.statusText.isEmpty {
-                                Text(engine.statusText)
-                                    .font(.footnote)
-                                    .foregroundStyle(.red)
-                                    .multilineTextAlignment(.center)
+                        RadialGradient(
+                            colors: [NoxTheme.sky.opacity(0.08), Color.clear],
+                            center: .bottomTrailing,
+                            startRadius: 20,
+                            endRadius: 300
+                        )
+                        .ignoresSafeArea()
+
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 24) {
+                                Spacer(minLength: 32)
+
+                                VStack(spacing: 14) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 28)
+                                            .fill(NoxTheme.gold.opacity(0.12))
+                                            .frame(width: 104, height: 104)
+                                            .blur(radius: 10)
+
+                                        RoundedRectangle(cornerRadius: 26)
+                                            .fill(
+                                                LinearGradient(
+                                                    colors: [NoxTheme.cardElevated, NoxTheme.cardDeep],
+                                                    startPoint: .topLeading,
+                                                    endPoint: .bottomTrailing
+                                                )
+                                            )
+                                            .frame(width: 90, height: 90)
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 26)
+                                                    .stroke(NoxTheme.cardBorder(active: true), lineWidth: 1.5)
+                                            )
+                                            .shadow(color: NoxTheme.gold.opacity(0.28), radius: 20, y: 8)
+
+                                        Image(systemName: "crown.fill")
+                                            .font(.system(size: 40))
+                                            .foregroundStyle(NoxTheme.goldGradient)
+                                    }
+                                    .onTapGesture {
+                                        secretTapCount += 1
+                                        if secretTapCount >= 5 {
+                                            secretTapCount = 0
+                                            showServerSheet = true
+                                        }
+                                    }
+
+                                    VStack(spacing: 6) {
+                                        Text("EXCLUSIVE LUXURY EDITION")
+                                            .font(.caption2.weight(.bold))
+                                            .tracking(2.6)
+                                            .foregroundStyle(NoxTheme.gold)
+
+                                        Text("NOX KING")
+                                            .font(.system(size: 34, weight: .black, design: .rounded))
+                                            .tracking(2.0)
+                                            .foregroundStyle(NoxTheme.textPrimary)
+
+                                        Text("Kích hoạt Key độc quyền · Khoá 1 thiết bị")
+                                            .font(.footnote)
+                                            .foregroundStyle(NoxTheme.textMuted)
+                                    }
+                                }
+
+                                VStack(alignment: .leading, spacing: 16) {
+                                    HStack {
+                                        Text("KEY KÍCH HOẠT")
+                                            .font(.caption2.weight(.bold))
+                                            .tracking(1.4)
+                                            .foregroundStyle(NoxTheme.gold)
+                                        Spacer()
+                                        Text("VIP & THƯỜNG")
+                                            .font(.caption2.weight(.semibold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(NoxTheme.goldSoft, in: Capsule())
+                                            .foregroundStyle(NoxTheme.gold)
+                                    }
+
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "key.fill")
+                                            .foregroundStyle(NoxTheme.gold)
+                                        TextField("NXK-XXXX-XXXX-XXXX", text: $inputKey)
+                                            .textInputAutocapitalization(.characters)
+                                            .autocorrectionDisabled()
+                                            .font(.callout.monospaced().weight(.semibold))
+                                            .foregroundStyle(NoxTheme.textPrimary)
+
+                                        if !inputKey.isEmpty {
+                                            Button { inputKey = "" } label: {
+                                                Image(systemName: "xmark.circle.fill")
+                                                    .foregroundStyle(NoxTheme.textMuted)
+                                            }
+                                        } else {
+                                            Button {
+                                                if let clip = UIPasteboard.general.string {
+                                                    inputKey = clip.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                                                }
+                                            } label: {
+                                                Text("Dán")
+                                                    .font(.caption.weight(.bold))
+                                                    .padding(.horizontal, 11)
+                                                    .padding(.vertical, 5)
+                                                    .background(NoxTheme.goldSoft, in: Capsule())
+                                                    .foregroundStyle(NoxTheme.gold)
+                                            }
+                                        }
+                                    }
+                                    .padding(14)
+                                    .background(NoxTheme.cardDeep, in: RoundedRectangle(cornerRadius: 15))
+                                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(NoxTheme.border, lineWidth: 1))
+
+                                    if !engine.statusText.isEmpty {
+                                        HStack(alignment: .top, spacing: 8) {
+                                            Image(systemName: "exclamationmark.triangle.fill")
+                                                .foregroundStyle(NoxTheme.danger)
+                                                .font(.footnote)
+                                            Text(engine.statusText)
+                                                .font(.footnote)
+                                                .foregroundStyle(NoxTheme.danger)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                        .padding(12)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(NoxTheme.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(NoxTheme.danger.opacity(0.35), lineWidth: 1))
+                                    }
+
+                                    Button {
+                                        Task { await engine.activateKey(inputKey) }
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            if engine.isLoading {
+                                                ProgressView().tint(.black)
+                                            } else {
+                                                Image(systemName: "sparkles")
+                                                    .font(.subheadline.weight(.bold))
+                                            }
+                                            Text(engine.isLoading ? "Đang xác thực..." : "Kích hoạt ngay")
+                                                .font(.body.weight(.bold))
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 15)
+                                        .background(NoxTheme.goldGradient, in: RoundedRectangle(cornerRadius: 16))
+                                        .foregroundStyle(.black)
+                                        .shadow(color: NoxTheme.gold.opacity(0.32), radius: 14, y: 6)
+                                    }
+                                    .disabled(engine.isLoading)
+                                    .opacity(engine.isLoading ? 0.7 : 1)
+
+                                    Divider().background(NoxTheme.border)
+
+                                    HStack {
+                                        Label("\(AppInfo.hardwareDisplayName) · iOS \(AppInfo.osVersion)", systemImage: "iphone")
+                                            .font(.caption2)
+                                            .foregroundStyle(NoxTheme.textMuted)
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Label("NOX KING", systemImage: "checkmark.shield.fill")
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(NoxTheme.emerald)
+                                    }
+                                }
+                                .padding(22)
+                                .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 24))
+                                .overlay(RoundedRectangle(cornerRadius: 24).stroke(NoxTheme.cardBorder(active: true), lineWidth: 1))
+                                .shadow(color: Color.black.opacity(0.45), radius: 22, y: 12)
+
+                                if NoxKingEngine.showServerLinkButton {
+                                    Button { showServerSheet = true } label: {
+                                        Label("Cài đặt link máy chủ", systemImage: "server.rack")
+                                            .font(.caption.weight(.medium))
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 8)
+                                            .background(NoxTheme.card, in: Capsule())
+                                            .overlay(Capsule().stroke(NoxTheme.border, lineWidth: 1))
+                                            .foregroundStyle(NoxTheme.textMuted)
+                                    }
+                                }
                             }
-
-                            Button {
-                                Task { await engine.activateKey(inputKey) }
-                            } label: {
-                                Text(engine.isLoading ? "Đang xác thực..." : "Kích hoạt ngay")
-                                    .fontWeight(.semibold)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 13)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(Color(red: 0.94, green: 0.72, blue: 0.25))
-                            .foregroundStyle(.black)
-                            .disabled(engine.isLoading)
-
-                            Button {
-                                draftServerURL = engine.serverBaseURL
-                                showServerAlert = true
-                            } label: {
-                                Label("Cài đặt link máy chủ", systemImage: "server.rack")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.top, 4)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 32)
                         }
-                        .padding(24)
                     }
-                    .alert("Link máy chủ NOX KING", isPresented: $showServerAlert) {
-                        TextField("https://ten-mien-cua-ban", text: $draftServerURL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                        Button("Lưu") {
-                            engine.updateServerURL(draftServerURL)
-                        }
-                        Button("Huỷ", role: .cancel) {}
-                    } message: {
-                        Text("Nhập link máy chủ công khai (tên miền hosting hoặc Shared App URL ais-pre-...).")
+                    .sheet(isPresented: $showServerSheet) {
+                        NoxServerSheet(engine: engine)
                     }
                     .task {
                         if !engine.licenseKey.isEmpty {
@@ -829,11 +1268,22 @@ private struct NoxFeaturesTab: View {
     @ObservedObject var appState: AppState
 
     @State private var selectedMode = "mode1"
+    @State private var selectedFileType = "ALL"
     @State private var selectedCategory = "ALL"
     @State private var statusFilter = "all"
     @State private var searchText = ""
     @State private var passwordPromptPkg: NoxServerPackage?
     @State private var packagePassword = ""
+
+    private var isVipKey: Bool {
+        (manifest.key.keyType ?? "vip").lowercased() == "vip" || (manifest.key.keyTier ?? "").lowercased() == "vip"
+    }
+
+    private var availableFileTypes: [String] {
+        let order = ["tu_chien", "sinh_ton", "phong", "vip"]
+        let present = Set(manifest.patches.map { ($0.fileType ?? "vip").lowercased() })
+        return order.filter { present.contains($0) }
+    }
 
     var filtered: [NoxServerPackage] {
         manifest.patches.filter { pkg in
@@ -842,8 +1292,11 @@ private struct NoxFeaturesTab: View {
                 statusFilter == "all" ||
                 (statusFilter == "on" && isOn) ||
                 (statusFilter == "off" && !isOn)
+            let ft = (pkg.fileType ?? "vip").lowercased()
+            let matchesFileType = selectedFileType == "ALL" || ft == selectedFileType
             return pkg.modeKey == selectedMode &&
                 matchesStatus &&
+                matchesFileType &&
                 (selectedCategory == "ALL" || pkg.category == selectedCategory) &&
                 (searchText.isEmpty || pkg.name.localizedCaseInsensitiveContains(searchText) || pkg.targetAppName.localizedCaseInsensitiveContains(searchText))
         }
@@ -851,99 +1304,268 @@ private struct NoxFeaturesTab: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        Label("Lõi 3105", systemImage: appState.exploitStatus.isSuccess ? "checkmark.shield.fill" : "shield.lefthalf.filled")
-                            .font(.footnote.weight(.semibold))
-                        Spacer()
-                        if appState.kernelExploitRunning {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text(appState.exploitStatus.displayText)
-                                .font(.caption)
-                                .foregroundStyle(appState.exploitStatus.isSuccess ? .green : .secondary)
-                        }
-                    }
-                    if !engine.statusText.isEmpty {
-                        Text(engine.statusText)
-                            .font(.footnote)
-                            .foregroundStyle(engine.statusIsError ? .red : .green)
-                    }
-                }
+            ZStack {
+                NoxTheme.canvasGradient.ignoresSafeArea()
 
-                Section {
-                    Picker("Chế độ", selection: $selectedMode) {
-                        Text(manifest.config.mode1Label).tag("mode1")
-                        Text(manifest.config.mode2Label).tag("mode2")
-                    }
-                    .pickerStyle(.segmented)
+                RadialGradient(
+                    colors: [NoxTheme.gold.opacity(0.12), Color.clear],
+                    center: .top,
+                    startRadius: 0,
+                    endRadius: 280
+                )
+                .ignoresSafeArea()
 
-                    Picker("Danh mục", selection: $selectedCategory) {
-                        Text("Tất cả danh mục").tag("ALL")
-                        ForEach(manifest.config.categories, id: \.self) { cat in
-                            Text(cat).tag(cat)
-                        }
-                    }
-
-                    Picker("Trạng thái", selection: $statusFilter) {
-                        Text("Tất cả").tag("all")
-                        Text("Đang bật").tag("on")
-                        Text("Đã tắt").tag("off")
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                Section("Danh sách gói .3105 (\(filtered.count))") {
-                    if filtered.isEmpty {
-                        Text("Không có chức năng phù hợp bộ lọc.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(filtered) { pkg in
-                        let isOn = engine.appliedIDs.contains(pkg.id)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Toggle(isOn: Binding(
-                                get: { isOn },
-                                set: { _ in
-                                    Task { await engine.togglePackage(pkg, appState: appState) }
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 14) {
+                        // Luxury Hero Status Card
+                        VStack(spacing: 12) {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .fill(NoxTheme.goldSoft)
+                                        .frame(width: 44, height: 44)
+                                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(NoxTheme.borderGold, lineWidth: 1))
+                                    Image(systemName: NoxTheme.typeIcon(manifest.key.keyType))
+                                        .font(.title3)
+                                        .foregroundStyle(NoxTheme.typeColor(manifest.key.keyType))
                                 }
-                            )) {
+
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(pkg.name).font(.headline)
-                                    Text("Đích: \(pkg.targetAppName) · v\(pkg.version) · \(pkg.category)")
+                                    HStack(spacing: 6) {
+                                        Text("Lõi NOX KING")
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(NoxTheme.textPrimary)
+                                        Text(NoxTheme.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel))
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 2.5)
+                                            .background(NoxTheme.typeColor(manifest.key.keyType).opacity(0.18), in: Capsule())
+                                            .foregroundStyle(NoxTheme.typeColor(manifest.key.keyType))
+                                    }
+                                    Text(appState.exploitStatus.isSuccess ? "Hệ thống đã sẵn sàng · Đang bật \(engine.appliedIDs.count)/\(manifest.patches.count)" : "Sẵn sàng thực thi · \(manifest.patches.count) chức năng")
                                         .font(.caption)
-                                        .foregroundStyle(Color(red: 0.94, green: 0.72, blue: 0.25))
+                                        .foregroundStyle(appState.exploitStatus.isSuccess ? NoxTheme.emerald : NoxTheme.textMuted)
+                                        .lineLimit(1)
                                 }
-                            }
-                            .disabled(engine.busyID == pkg.id)
 
-                            if isOn {
-                                Button {
-                                    Task { await engine.togglePackage(pkg, forceApply: true, appState: appState) }
-                                } label: {
-                                    Label("Áp dụng lại tệp vào máy", systemImage: "arrow.triangle.2.circlepath")
-                                        .font(.caption.weight(.medium))
+                                Spacer()
+
+                                if appState.kernelExploitRunning {
+                                    ProgressView().tint(NoxTheme.gold)
+                                } else {
+                                    Circle()
+                                        .fill(appState.exploitStatus.isSuccess ? NoxTheme.emerald : NoxTheme.gold)
+                                        .frame(width: 9, height: 9)
+                                        .shadow(color: (appState.exploitStatus.isSuccess ? NoxTheme.emerald : NoxTheme.gold).opacity(0.8), radius: 5)
                                 }
-                                .buttonStyle(.borderless)
-                                .foregroundStyle(.cyan)
-                                .disabled(engine.busyID == pkg.id)
                             }
                         }
-                        .padding(.vertical, 2)
+                        .padding(15)
+                        .background(
+                            LinearGradient(colors: [NoxTheme.cardElevated, NoxTheme.card], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 20)
+                        )
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(active: true), lineWidth: 1))
+
+                        // Mode selector pill bar
+                        HStack(spacing: 6) {
+                            modePill(title: manifest.config.mode1Label, key: "mode1")
+                            modePill(title: manifest.config.mode2Label, key: "mode2")
+                        }
+                        .padding(5)
+                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(NoxTheme.border, lineWidth: 1))
+
+                        // Key Type / File Type filter pills (shown when VIP has multiple types)
+                        if isVipKey && availableFileTypes.count > 1 {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    fileTypeChip(label: "Tất cả dạng", value: "ALL", color: NoxTheme.gold)
+                                    ForEach(availableFileTypes, id: \.self) { ft in
+                                        fileTypeChip(label: NoxTheme.typeLabel(ft), value: ft, color: NoxTheme.typeColor(ft))
+                                    }
+                                }
+                            }
+                        }
+
+                        // Search bar
+                        HStack(spacing: 10) {
+                            Image(systemName: "magnifyingglass")
+                                .foregroundStyle(NoxTheme.gold.opacity(0.8))
+                            TextField("Tìm chức năng hoặc ứng dụng đích...", text: $searchText)
+                                .font(.subheadline)
+                                .foregroundStyle(NoxTheme.textPrimary)
+                            if !searchText.isEmpty {
+                                Button { searchText = "" } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundStyle(NoxTheme.textMuted)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 15))
+                        .overlay(RoundedRectangle(cornerRadius: 15).stroke(NoxTheme.border, lineWidth: 1))
+
+                        // Category chips
+                        if !manifest.config.categories.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    categoryChip(label: "Tất cả", value: "ALL")
+                                    ForEach(manifest.config.categories, id: \.self) { cat in
+                                        categoryChip(label: cat, value: cat)
+                                    }
+                                }
+                            }
+                        }
+
+                        // Status filter & count header
+                        HStack(spacing: 8) {
+                            Text("CHỨC NĂNG (\(filtered.count))")
+                                .font(.caption.weight(.bold))
+                                .tracking(1.1)
+                                .foregroundStyle(NoxTheme.textMuted)
+                            Spacer()
+                            statusChip(label: "Tất cả", value: "all")
+                            statusChip(label: "Đang bật", value: "on")
+                            statusChip(label: "Đã tắt", value: "off")
+                        }
+                        .padding(.top, 2)
+
+                        // Feature Cards
+                        if filtered.isEmpty {
+                            VStack(spacing: 10) {
+                                Image(systemName: "sparkles.rectangle.stack")
+                                    .font(.title2)
+                                    .foregroundStyle(NoxTheme.gold.opacity(0.6))
+                                Text("Không có chức năng phù hợp bộ lọc.")
+                                    .font(.footnote)
+                                    .foregroundStyle(NoxTheme.textMuted)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 38)
+                            .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.border, lineWidth: 1))
+                        } else {
+                            ForEach(filtered) { pkg in
+                                let isOn = engine.appliedIDs.contains(pkg.id)
+                                let ftColor = NoxTheme.typeColor(pkg.fileType)
+                                let ftLabel = NoxTheme.typeLabel(pkg.fileType, fallback: pkg.fileTypeLabel)
+                                VStack(alignment: .leading, spacing: 11) {
+                                    HStack(alignment: .center, spacing: 12) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 13)
+                                                .fill(isOn ? NoxTheme.goldSoft : NoxTheme.cardDeep)
+                                                .frame(width: 44, height: 44)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 13)
+                                                        .stroke(isOn ? NoxTheme.borderGold : NoxTheme.border, lineWidth: 1)
+                                                )
+                                            Image(systemName: NoxTheme.typeIcon(pkg.fileType))
+                                                .font(.callout.weight(.semibold))
+                                                .foregroundStyle(isOn ? NoxTheme.goldBright : ftColor)
+                                        }
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            HStack(spacing: 6) {
+                                                Text(pkg.name)
+                                                    .font(.subheadline.weight(.bold))
+                                                    .foregroundStyle(NoxTheme.textPrimary)
+                                                    .lineLimit(1)
+                                                Text(ftLabel)
+                                                    .font(.system(size: 10, weight: .bold))
+                                                    .padding(.horizontal, 7)
+                                                    .padding(.vertical, 2)
+                                                    .background(ftColor.opacity(0.16), in: Capsule())
+                                                    .foregroundStyle(ftColor)
+                                            }
+                                            HStack(spacing: 5) {
+                                                Text(pkg.targetAppName)
+                                                    .foregroundStyle(NoxTheme.gold)
+                                                    .fontWeight(.semibold)
+                                                Text("·").foregroundStyle(NoxTheme.textMuted)
+                                                Text("v\(pkg.version)").foregroundStyle(NoxTheme.textMuted)
+                                                Text("·").foregroundStyle(NoxTheme.textMuted)
+                                                Text(pkg.category).foregroundStyle(NoxTheme.textMuted)
+                                            }
+                                            .font(.caption)
+                                            .lineLimit(1)
+                                        }
+
+                                        Spacer(minLength: 4)
+
+                                        if engine.busyID == pkg.id {
+                                            ProgressView().tint(NoxTheme.gold)
+                                        } else {
+                                            Toggle("", isOn: Binding(
+                                                get: { isOn },
+                                                set: { _ in
+                                                    Task { await engine.togglePackage(pkg, appState: appState) }
+                                                }
+                                            ))
+                                            .labelsHidden()
+                                            .tint(NoxTheme.gold)
+                                        }
+                                    }
+
+                                    if isOn {
+                                        Divider().background(NoxTheme.border)
+                                        HStack {
+                                            Label("Đang hoạt động", systemImage: "checkmark.circle.fill")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(NoxTheme.emerald)
+                                            Spacer()
+                                            Button {
+                                                Task { await engine.togglePackage(pkg, forceApply: true, appState: appState) }
+                                            } label: {
+                                                Label("Áp dụng lại", systemImage: "arrow.triangle.2.circlepath")
+                                                    .font(.caption2.weight(.bold))
+                                                    .padding(.horizontal, 10)
+                                                    .padding(.vertical, 5)
+                                                    .background(NoxTheme.sky.opacity(0.14), in: Capsule())
+                                                    .foregroundStyle(NoxTheme.sky)
+                                            }
+                                            .disabled(engine.busyID == pkg.id)
+                                        }
+                                    }
+                                }
+                                .padding(14)
+                                .background(
+                                    isOn
+                                        ? LinearGradient(colors: [NoxTheme.cardElevated, NoxTheme.card], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                        : LinearGradient(colors: [NoxTheme.card, NoxTheme.card], startPoint: .top, endPoint: .bottom),
+                                    in: RoundedRectangle(cornerRadius: 20)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 20)
+                                        .stroke(NoxTheme.cardBorder(active: isOn), lineWidth: 1)
+                                )
+                                .shadow(color: isOn ? NoxTheme.gold.opacity(0.10) : Color.clear, radius: 12, y: 4)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
+                }
+            }
+            .navigationTitle("NOX KING")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task {
+                            engine.showTopToast(kind: .loading, title: "Đang đồng bộ", message: "Cập nhật danh sách NOX KING...", autoDismiss: nil)
+                            await engine.activateKey(manifest.key.code)
+                            engine.showTopToast(kind: .enabled, title: "Đồng bộ hoàn tất", message: "Dữ liệu NOX KING đã được cập nhật", autoDismiss: 2.5)
+                        }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(NoxTheme.gold)
                     }
                 }
             }
-            .searchable(text: $searchText, prompt: "Tìm chức năng...")
-            .navigationTitle(manifest.config.serverName)
-            .toolbar {
-                Button {
-                    Task { await engine.activateKey(manifest.key.code) }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-            }
-            .alert("Nhập mật khẩu gói .3105", isPresented: Binding(
+            .alert("Nhập mật khẩu gói NOX KING", isPresented: Binding(
                 get: { passwordPromptPkg != nil || engine.passwordPromptPackage != nil },
                 set: {
                     if !$0 {
@@ -968,6 +1590,64 @@ private struct NoxFeaturesTab: View {
             }
         }
     }
+
+    private func modePill(title: String, key: String) -> some View {
+        let active = selectedMode == key
+        return Button {
+            withAnimation(.easeInOut(duration: 0.18)) { selectedMode = key }
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(
+                    active ? AnyShapeStyle(NoxTheme.goldGradient) : AnyShapeStyle(Color.clear),
+                    in: RoundedRectangle(cornerRadius: 12)
+                )
+                .foregroundStyle(active ? .black : NoxTheme.textMuted)
+        }
+    }
+
+    private func fileTypeChip(label: String, value: String, color: Color) -> some View {
+        let active = selectedFileType == value
+        return Button {
+            withAnimation(.easeInOut(duration: 0.15)) { selectedFileType = value }
+        } label: {
+            Text(label)
+                .font(.caption.weight(.bold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(active ? color.opacity(0.20) : NoxTheme.card, in: Capsule())
+                .overlay(Capsule().stroke(active ? color.opacity(0.65) : NoxTheme.border, lineWidth: 1))
+                .foregroundStyle(active ? color : NoxTheme.textMuted)
+        }
+    }
+
+    private func categoryChip(label: String, value: String) -> some View {
+        let active = selectedCategory == value
+        return Button { selectedCategory = value } label: {
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(active ? NoxTheme.goldSoft : NoxTheme.card, in: Capsule())
+                .overlay(Capsule().stroke(active ? NoxTheme.borderGold : NoxTheme.border, lineWidth: 1))
+                .foregroundStyle(active ? NoxTheme.gold : NoxTheme.textMuted)
+        }
+    }
+
+    private func statusChip(label: String, value: String) -> some View {
+        let active = statusFilter == value
+        return Button { statusFilter = value } label: {
+            Text(label)
+                .font(.caption2.weight(.bold))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(active ? NoxTheme.goldSoft : NoxTheme.card, in: Capsule())
+                .overlay(Capsule().stroke(active ? NoxTheme.borderGold : NoxTheme.border, lineWidth: 1))
+                .foregroundStyle(active ? NoxTheme.gold : NoxTheme.textMuted)
+        }
+    }
 }
 
 private struct NoxGuidesTab: View {
@@ -975,22 +1655,77 @@ private struct NoxGuidesTab: View {
 
     var body: some View {
         NavigationStack {
-            List(guides) { guide in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(guide.title).font(.headline)
-                    if !guide.summary.isEmpty {
-                        Text(guide.summary).font(.subheadline).foregroundStyle(.secondary)
+            ZStack {
+                NoxTheme.canvasGradient.ignoresSafeArea()
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 14) {
+                        if guides.isEmpty {
+                            VStack(spacing: 8) {
+                                Image(systemName: "book.closed")
+                                    .font(.title2)
+                                    .foregroundStyle(NoxTheme.textMuted)
+                                Text("Chưa có bài hướng dẫn nào.")
+                                    .font(.footnote)
+                                    .foregroundStyle(NoxTheme.textMuted)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 42)
+                            .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.border, lineWidth: 1))
+                        } else {
+                            ForEach(Array(guides.enumerated()), id: \.element.id) { gIdx, guide in
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text("HƯỚNG DẪN \(String(format: "%02d", gIdx + 1))")
+                                        .font(.caption2.weight(.bold))
+                                        .tracking(1.3)
+                                        .foregroundStyle(NoxTheme.gold)
+
+                                    Text(guide.title)
+                                        .font(.headline)
+                                        .foregroundStyle(NoxTheme.textPrimary)
+
+                                    if !guide.summary.isEmpty {
+                                        Text(guide.summary)
+                                            .font(.subheadline)
+                                            .foregroundStyle(NoxTheme.textMuted)
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        ForEach(Array(guide.steps.enumerated()), id: \.offset) { idx, step in
+                                            HStack(alignment: .top, spacing: 9) {
+                                                Text("\(idx + 1)")
+                                                    .font(.caption2.weight(.bold))
+                                                    .frame(width: 22, height: 22)
+                                                    .background(NoxTheme.goldSoft, in: Circle())
+                                                    .foregroundStyle(NoxTheme.gold)
+                                                Text(step)
+                                                    .font(.footnote)
+                                                    .foregroundStyle(NoxTheme.textPrimary)
+                                            }
+                                        }
+                                    }
+
+                                    if let videoURL = URL(string: guide.videoUrl), !guide.videoUrl.isEmpty {
+                                        Link(destination: videoURL) {
+                                            Label("Xem video hướng dẫn", systemImage: "play.circle.fill")
+                                                .font(.caption.weight(.bold))
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 8)
+                                                .background(NoxTheme.goldSoft, in: Capsule())
+                                                .foregroundStyle(NoxTheme.gold)
+                                        }
+                                        .padding(.top, 4)
+                                    }
+                                }
+                                .padding(16)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                                .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(), lineWidth: 1))
+                            }
+                        }
                     }
-                    ForEach(Array(guide.steps.enumerated()), id: \.offset) { idx, step in
-                        Text("\(idx + 1). \(step)").font(.footnote)
-                    }
-                    if let videoURL = URL(string: guide.videoUrl), !guide.videoUrl.isEmpty {
-                        Link("Xem video hướng dẫn", destination: videoURL)
-                            .font(.footnote.bold())
-                            .foregroundStyle(Color(red: 0.94, green: 0.72, blue: 0.25))
-                    }
+                    .padding(16)
                 }
-                .padding(.vertical, 4)
             }
             .navigationTitle("Hướng dẫn")
         }
@@ -1002,6 +1737,9 @@ private struct NoxProfileTab: View {
     let manifest: NoxManifestResponse
     @ObservedObject var appState: AppState
     @State private var showFullKey = false
+    @State private var showServerURL = false
+    @State private var showServerSheet = false
+    @State private var copiedKey = false
 
     private var expiryDisplay: (dateText: String, remainingText: String) {
         guard let raw = manifest.key.expiresAt,
@@ -1015,60 +1753,263 @@ private struct NoxProfileTab: View {
         return (fmt.string(from: date), diff > 0 ? "\(days) ngày" : "Đã hết hạn")
     }
 
+    private var tierBadgeText: String {
+        ((manifest.key.keyTier ?? "").lowercased() == "vip" || (manifest.key.keyType ?? "vip").lowercased() == "vip") ? "KEY VIP" : "KEY THƯỜNG"
+    }
+
     var body: some View {
         NavigationStack {
-            List {
-                Section("Key kích hoạt") {
-                    LabeledContent("Gói", value: manifest.key.label)
-                    HStack {
-                        Text("Mã Key")
-                        Spacer()
-                        Text(showFullKey ? manifest.key.code : "••••  ••••  ••••")
-                            .font(.footnote.monospaced())
-                        Button {
-                            showFullKey.toggle()
-                        } label: {
-                            Image(systemName: showFullKey ? "eye.slash" : "eye")
+            ZStack {
+                NoxTheme.canvasGradient.ignoresSafeArea()
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 14) {
+                        // Black & Gold Luxury Membership Card
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(spacing: 14) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .fill(NoxTheme.goldSoft)
+                                        .frame(width: 56, height: 56)
+                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(NoxTheme.borderGold, lineWidth: 1))
+                                    Image(systemName: NoxTheme.typeIcon(manifest.key.keyType))
+                                        .font(.title2)
+                                        .foregroundStyle(NoxTheme.goldGradient)
+                                }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 6) {
+                                        Text("NOX KING")
+                                            .font(.headline.weight(.black))
+                                            .foregroundStyle(NoxTheme.textPrimary)
+                                        Text(tierBadgeText)
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(NoxTheme.goldGradient, in: Capsule())
+                                            .foregroundStyle(.black)
+                                    }
+                                    HStack(spacing: 6) {
+                                        Text(NoxTheme.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel))
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(NoxTheme.typeColor(manifest.key.keyType))
+                                        Text("·").foregroundStyle(NoxTheme.textMuted)
+                                        Text(manifest.key.label)
+                                            .font(.caption)
+                                            .foregroundStyle(NoxTheme.textMuted)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                Spacer()
+                            }
+
+                            HStack {
+                                Label("Đã xác thực · Khoá 1 máy", systemImage: "checkmark.seal.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(NoxTheme.emerald)
+                                Spacer()
+                                Text(expiryDisplay.remainingText)
+                                    .font(.caption.monospaced().weight(.bold))
+                                    .foregroundStyle(NoxTheme.gold)
+                            }
                         }
-                    }
-                    LabeledContent("Ngày hết hạn", value: expiryDisplay.dateText)
-                    LabeledContent("Còn lại", value: expiryDisplay.remainingText)
-                }
+                        .padding(18)
+                        .background(
+                            LinearGradient(colors: [NoxTheme.cardElevated, NoxTheme.cardDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 22)
+                        )
+                        .overlay(RoundedRectangle(cornerRadius: 22).stroke(NoxTheme.cardBorder(active: true), lineWidth: 1.2))
+                        .shadow(color: NoxTheme.gold.opacity(0.14), radius: 16, y: 6)
 
-                Section("Thiết bị đang khoá") {
-                    LabeledContent("Tên máy", value: AppInfo.hardwareDisplayName)
-                    LabeledContent("Hệ điều hành", value: "iOS \(AppInfo.osVersion)")
-                    LabeledContent("Lõi 3105", value: appState.exploitStatus.displayText)
-                    LabeledContent("Mã phần cứng", value: engine.hardwareDeviceID)
-                }
+                        // Key Card
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("KEY KÍCH HOẠT")
+                                .font(.caption2.weight(.bold))
+                                .tracking(1.3)
+                                .foregroundStyle(NoxTheme.gold)
 
-                Section("Đồng bộ & Bảo mật") {
-                    LabeledContent("Phiên bản lõi", value: "NOX KING v2.2 (Schema .3105 v1–v12+)")
-                    LabeledContent("Bảo vệ", value: "AES-256-GCM · Khoá 1 máy · Anti-Debug")
-                    Button("Kiểm tra cập nhật") {
-                        Task { await engine.activateKey(manifest.key.code) }
-                    }
-                }
+                            HStack(spacing: 8) {
+                                Text(showFullKey ? manifest.key.code : "••••  ••••  ••••")
+                                    .font(.subheadline.monospaced().weight(.semibold))
+                                    .foregroundStyle(NoxTheme.textPrimary)
+                                    .lineLimit(1)
+                                Spacer()
+                                Button { showFullKey.toggle() } label: {
+                                    Image(systemName: showFullKey ? "eye.slash" : "eye")
+                                        .foregroundStyle(NoxTheme.gold)
+                                        .frame(width: 34, height: 34)
+                                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 9))
+                                }
+                                Button {
+                                    UIPasteboard.general.string = manifest.key.code
+                                    copiedKey = true
+                                    engine.showTopToast(kind: .enabled, title: "Đã sao chép Key", message: "Mã Key đã được lưu vào bộ nhớ tạm", autoDismiss: 2.0)
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copiedKey = false }
+                                } label: {
+                                    Image(systemName: copiedKey ? "checkmark" : "doc.on.doc")
+                                        .foregroundStyle(copiedKey ? NoxTheme.emerald : NoxTheme.textMuted)
+                                        .frame(width: 34, height: 34)
+                                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 9))
+                                }
+                            }
+                            .padding(12)
+                            .background(NoxTheme.cardDeep, in: RoundedRectangle(cornerRadius: 13))
 
-                if !manifest.config.supportChannels.isEmpty {
-                    Section("Hỗ trợ") {
-                        ForEach(manifest.config.supportChannels) { ch in
-                            if let url = URL(string: ch.url) {
-                                Link(destination: url) {
-                                    LabeledContent(ch.title, value: ch.subtitle)
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Ngày hết hạn")
+                                        .font(.caption2)
+                                        .foregroundStyle(NoxTheme.textMuted)
+                                    Text(expiryDisplay.dateText)
+                                        .font(.subheadline.monospaced().weight(.semibold))
+                                        .foregroundStyle(NoxTheme.textPrimary)
+                                }
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text("Thời hạn còn lại")
+                                        .font(.caption2)
+                                        .foregroundStyle(NoxTheme.textMuted)
+                                    Text(expiryDisplay.remainingText)
+                                        .font(.subheadline.monospaced().weight(.bold))
+                                        .foregroundStyle(NoxTheme.gold)
                                 }
                             }
                         }
-                    }
-                }
+                        .padding(16)
+                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(), lineWidth: 1))
 
-                Section {
-                    Button("Đăng xuất Key", role: .destructive) {
-                        engine.logoutKey()
+                        // Device Card
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("THIẾT BỊ ĐANG KHOÁ")
+                                .font(.caption2.weight(.bold))
+                                .tracking(1.3)
+                                .foregroundStyle(NoxTheme.textMuted)
+                            profileRow("Tên máy", AppInfo.hardwareDisplayName)
+                            profileRow("Hệ điều hành", "iOS \(AppInfo.osVersion)")
+                            profileRow("Lõi NOX KING", appState.exploitStatus.isSuccess ? "Đã sẵn sàng" : "Chờ kích hoạt")
+                            profileRow("Mã phần cứng", engine.hardwareDeviceID)
+                        }
+                        .padding(16)
+                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(), lineWidth: 1))
+
+                        // Security & Sync Card
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("ĐỒNG BỘ & BẢO MẬT")
+                                .font(.caption2.weight(.bold))
+                                .tracking(1.3)
+                                .foregroundStyle(NoxTheme.textMuted)
+                            profileRow("Phiên bản", "NOX KING v2.4 Luxury")
+                            profileRow("Bảo vệ", "AES-256-GCM · Anti-Debug")
+
+                            if NoxKingEngine.showServerLinkButton {
+                                HStack(spacing: 8) {
+                                    Text("Link máy chủ")
+                                        .font(.footnote)
+                                        .foregroundStyle(NoxTheme.textMuted)
+                                    Spacer()
+                                    Text(showServerURL ? engine.serverBaseURL : noxMaskedURL(engine.serverBaseURL))
+                                        .font(.caption.monospaced())
+                                        .foregroundStyle(NoxTheme.textPrimary)
+                                        .lineLimit(1)
+                                    Button { showServerURL.toggle() } label: {
+                                        Image(systemName: showServerURL ? "eye.slash" : "eye")
+                                            .font(.caption)
+                                            .foregroundStyle(NoxTheme.gold)
+                                    }
+                                    Button { showServerSheet = true } label: {
+                                        Image(systemName: "slider.horizontal.3")
+                                            .font(.caption)
+                                            .foregroundStyle(NoxTheme.sky)
+                                    }
+                                }
+                            }
+
+                            Button {
+                                Task {
+                                    engine.showTopToast(kind: .loading, title: "Đang đồng bộ", message: "Kiểm tra dữ liệu NOX KING...", autoDismiss: nil)
+                                    await engine.activateKey(manifest.key.code)
+                                    engine.showTopToast(kind: .enabled, title: "Đã đồng bộ", message: "Danh sách NOX KING là mới nhất", autoDismiss: 2.5)
+                                }
+                            } label: {
+                                Label("Đồng bộ lại dữ liệu", systemImage: "arrow.clockwise")
+                                    .font(.subheadline.weight(.bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(NoxTheme.goldSoft, in: RoundedRectangle(cornerRadius: 13))
+                                    .foregroundStyle(NoxTheme.gold)
+                            }
+                            .padding(.top, 4)
+                        }
+                        .padding(16)
+                        .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(), lineWidth: 1))
+
+                        if !manifest.config.supportChannels.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("HỖ TRỢ")
+                                    .font(.caption2.weight(.bold))
+                                    .tracking(1.3)
+                                    .foregroundStyle(NoxTheme.textMuted)
+                                ForEach(manifest.config.supportChannels) { ch in
+                                    if let url = URL(string: ch.url) {
+                                        Link(destination: url) {
+                                            HStack {
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(ch.title)
+                                                        .font(.subheadline.weight(.semibold))
+                                                        .foregroundStyle(NoxTheme.textPrimary)
+                                                    Text(ch.subtitle)
+                                                        .font(.caption)
+                                                        .foregroundStyle(NoxTheme.textMuted)
+                                                }
+                                                Spacer()
+                                                Image(systemName: "arrow.up.right")
+                                                    .font(.caption.weight(.bold))
+                                                    .foregroundStyle(NoxTheme.gold)
+                                            }
+                                            .padding(12)
+                                            .background(NoxTheme.cardDeep, in: RoundedRectangle(cornerRadius: 13))
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(16)
+                            .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 20))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(NoxTheme.cardBorder(), lineWidth: 1))
+                        }
+
+                        Button {
+                            engine.logoutKey()
+                        } label: {
+                            Label("Đăng xuất Key", systemImage: "rectangle.portrait.and.arrow.right")
+                                .font(.subheadline.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(NoxTheme.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(NoxTheme.danger.opacity(0.35), lineWidth: 1))
+                                .foregroundStyle(NoxTheme.danger)
+                        }
                     }
+                    .padding(16)
                 }
             }
             .navigationTitle("Hồ sơ")
+            .sheet(isPresented: $showServerSheet) {
+                NoxServerSheet(engine: engine)
+            }
+        }
+    }
+
+    private func profileRow(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.footnote)
+                .foregroundStyle(NoxTheme.textMuted)
+            Spacer()
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(NoxTheme.textPrimary)
+                .lineLimit(1)
         }
     }
 }
