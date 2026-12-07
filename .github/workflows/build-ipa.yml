@@ -45,24 +45,6 @@ jobs:
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
               pbx.write_text(t, encoding="utf-8")
 
-          for loc_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("Localizable.strings")):
-              raw = loc_file.read_bytes()
-              try:
-                  d = plistlib.loads(raw)
-                  changed = False
-                  for k, v in list(d.items()):
-                      if isinstance(v, str) and ("3105" in v or "YangJiii" in v):
-                          d[k] = v.replace("YangJiii", "NOX KING").replace("3105", "NOX KING")
-                          changed = True
-                  if changed:
-                      plistlib.dump(d, loc_file.open("wb"))
-              except Exception:
-                  txt = raw.decode("utf-8", errors="ignore")
-                  new_txt = re.sub(r'(=\s*"[^"]*?)3105([^"]*?")', r'\1NOX KING\2', txt)
-                  new_txt = new_txt.replace("YangJiii", "NOX KING")
-                  if new_txt != txt:
-                      loc_file.write_text(new_txt, encoding="utf-8")
-
           # 100% syntax-safe replacements only (no risky multi-line regexes!)
           patched_files = []
           for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
@@ -71,6 +53,9 @@ jobs:
               orig = swift_file.read_text(encoding="utf-8", errors="ignore")
               txt = orig
               txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
+              txt = txt.replace("if showOnboarding {", "if false {")
+              txt = txt.replace("showOnboarding ? 0 : 1", "1")
+              txt = txt.replace(".allowsHitTesting(!showOnboarding)", ".allowsHitTesting(true)")
               txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
               txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
               txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
