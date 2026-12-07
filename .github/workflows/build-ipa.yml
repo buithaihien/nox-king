@@ -63,6 +63,7 @@ jobs:
                   if new_txt != txt:
                       loc_file.write_text(new_txt, encoding="utf-8")
 
+          # 100% syntax-safe replacements only (no risky multi-line regexes!)
           patched_files = []
           for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
               if swift_file.name == "ContentView.swift":
@@ -70,12 +71,9 @@ jobs:
               orig = swift_file.read_text(encoding="utf-8", errors="ignore")
               txt = orig
               txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
-              txt = re.sub(r"(@State\s+private\s+var\s+showOnboarding\s*(?::\s*Bool)?\s*=\s*)([^\n]+)", r"\1false", txt)
-              txt = re.sub(r"(\b_showOnboarding\s*=\s*State\(initialValue:\s*)([^\n]+)\)", r"\1false)", txt)
-              txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
               txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
               txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
-
+              txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
               if txt != orig:
                   swift_file.write_text(txt, encoding="utf-8")
                   patched_files.append(str(swift_file))
