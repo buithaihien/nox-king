@@ -421,14 +421,14 @@ enum NoxKingPatchBridge {
 
 @MainActor
 final class NoxKingEngine: ObservableObject {
-    static let defaultServerBaseURL = "https://demo.hrzsoft.com"
+    static let defaultServerBaseURL = "https://tanglikeff.scaninfo.vn"
 
     @Published var serverBaseURL: String = {
         let saved = UserDefaults.standard.string(forKey: "noxking.serverUrl")?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let saved, !saved.isEmpty {
             return saved
         }
-        return "https://demo.hrzsoft.com"
+        return "https://tanglikeff.scaninfo.vn"
     }()
     @Published var licenseKey: String = UserDefaults.standard.string(forKey: "noxking.key") ?? ""
     @Published var manifest: NoxManifestResponse?
