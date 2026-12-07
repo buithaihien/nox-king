@@ -2,12 +2,6 @@ name: Build NOX KING IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
-
-concurrency:
-  group: build-nox-king-ipa
-  cancel-in-progress: true
 
 jobs:
   build-ipa:
@@ -77,14 +71,11 @@ jobs:
               txt = orig
               txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
               txt = re.sub(r"(@State\s+private\s+var\s+showOnboarding\s*(?::\s*Bool)?\s*=\s*)([^\n]+)", r"\1false", txt)
-              txt = re.sub(r"(\b_showOnboarding\s*=\s*State\(initialValue:\s*)([^)]+)(\))", r"\1false\3", txt)
+              txt = re.sub(r"(\b_showOnboarding\s*=\s*State\(initialValue:\s*)([^\n]+)\)", r"\1false)", txt)
               txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
               txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
               txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
-              if "struct ThreeOneOSFiveApp" in txt and "_noxInitDefaults" not in txt:
-                  nl = chr(10)
-                  inject = r"\1" + nl + '    private static let _noxInitDefaults: Void = { let ud = UserDefaults.standard; if ud.string(forKey: "settings.language") == nil { ud.set("vi", forKey: "settings.language") }; if ud.string(forKey: "language") == nil { ud.set("vi", forKey: "language") } }()'
-                  txt = re.sub(r"(struct\s+ThreeOneOSFiveApp\s*:\s*App\s*\{)", inject, txt, count=1)
+
               if txt != orig:
                   swift_file.write_text(txt, encoding="utf-8")
                   patched_files.append(str(swift_file))
