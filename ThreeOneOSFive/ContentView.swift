@@ -1,6 +1,9 @@
+import CFNetwork
 import CommonCrypto
 import CryptoKit
 import Darwin
+import MachO
+import Security
 import SwiftUI
 import UIKit
 
@@ -82,6 +85,9 @@ struct NoxManifestResponse: Codable {
     let vaultKey: String?
     let config: NoxServerConfig
     let patches: [NoxServerPackage]
+    let secTs: Int?
+    let secNonce: String?
+    let secSig: String?
 }
 
 struct NoxEncryptedVaultPayload: Codable {
@@ -93,6 +99,58 @@ struct NoxEncryptedVaultPayload: Codable {
     let iv: String
     let tag: String
     let ciphertext: String
+}
+
+enum NoxKeychain {
+    private static let service = "com.noxking.secure.vault"
+    private static let keyAccount = "active_license_key"
+
+    static func saveKey(_ value: String) {
+        let data = Data(value.utf8)
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: keyAccount
+        ]
+        SecItemDelete(query as CFDictionary)
+        var add = query
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(add as CFDictionary, nil)
+        NoxKeychain.deleteKey()
+        NoxAntiTamper.wipeLocalTraces()
+    }
+
+    static func loadKey() -> String {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: keyAccount,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var out: AnyObject?
+        if SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess,
+           let data = out as? Data,
+           let str = String(data: data, encoding: .utf8), !str.isEmpty {
+            return str
+        }
+        if let legacy = UserDefaults.standard.string(forKey: "noxking.key"), !legacy.isEmpty {
+            saveKey(legacy)
+            return legacy
+        }
+        return ""
+    }
+
+    static func deleteKey() {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: keyAccount
+        ]
+        SecItemDelete(query as CFDictionary)
+        UserDefaults.standard.removeObject(forKey: "noxking.key")
+    }
 }
 
 enum NoxAntiTamper {
@@ -113,7 +171,101 @@ enum NoxAntiTamper {
 
     static func isDebuggerAttached() -> Bool {
         denyDebugger()
+        var info = kinfo_proc()
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        var size = MemoryLayout<kinfo_proc>.stride
+        let res = sysctl(&mib, UInt32(mib.count), &info, &size, nil, 0)
+        if res == 0 && (info.kp_proc.p_flag & P_TRACED) != 0 {
+            return true
+        }
         return false
+    }
+
+    static func hasSuspiciousDylib() -> Bool {
+        let blocked: [String] = [
+            "fri" + "da", "ssl" + "killswitch", "cyc" + "ript",
+            "flex" + "ing", "lib" + "flex", "reveal" + "server",
+            "igame" + "god", "sate" + "lla", "local" + "iapstore",
+            "bfde" + "crypt", "foulde" + "crypt", "dumpde" + "crypted",
+            "cyn" + "ject", "mobile" + "substrate", "substrate" + "loader",
+            "tweak" + "inject", "lib" + "hooker", "elle" + "kit", "sub" + "stitute"
+        ]
+        let count = _dyld_image_count()
+        for i in 0..<count {
+            guard let cName = _dyld_get_image_name(i) else { continue }
+            let lower = String(cString: cName).lowercased()
+            for token in blocked {
+                if lower.contains(token) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    static func isProxyActive() -> Bool {
+        guard let cfDict = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
+            return false
+        }
+        if let httpEn = cfDict["HTTPEnable"] as? Int, httpEn == 1,
+           let host = cfDict["HTTPProxy"] as? String, !host.isEmpty { return true }
+        if let httpsEn = cfDict["HTTPSEnable"] as? Int, httpsEn == 1,
+           let host = cfDict["HTTPSProxy"] as? String, !host.isEmpty { return true }
+        if let socksEn = cfDict["SOCKSEnable"] as? Int, socksEn == 1,
+           let host = cfDict["SOCKSProxy"] as? String, !host.isEmpty { return true }
+        if let pacEn = cfDict["ProxyAutoConfigEnable"] as? Int, pacEn == 1 { return true }
+        return false
+    }
+
+    static func isFridaPortOpen() -> Bool {
+        let sock = socket(AF_INET, SOCK_STREAM, 0)
+        guard sock >= 0 else { return false }
+        defer { close(sock) }
+        var tv = timeval(tv_sec: 0, tv_usec: 120_000)
+        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = UInt16(27042).bigEndian
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let result = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                connect(sock, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        return result == 0
+    }
+
+    static func securityThreatReason() -> String? {
+        if isDebuggerAttached() {
+            return "Phát hiện trình gỡ lỗi (Debugger) đang gắn vào ứng dụng."
+        }
+        if hasSuspiciousDylib() {
+            return "Phát hiện công cụ can thiệp / Hook / Crack trong bộ nhớ."
+        }
+        if isFridaPortOpen() {
+            return "Phát hiện dịch vụ phân tích bộ nhớ bất thường."
+        }
+        if isProxyActive() {
+            return "Phát hiện Proxy / công cụ bắt gói tin mạng đang bật. Vui lòng tắt Proxy rồi thử lại."
+        }
+        return nil
+    }
+
+    static func wipeLocalTraces() {
+        let fm = FileManager.default
+        if let appSup = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+            let legacyVault = appSup.appendingPathComponent("NoxKingVault", isDirectory: true)
+            if fm.fileExists(atPath: legacyVault.path) {
+                try? fm.removeItem(at: legacyVault)
+            }
+        }
+        let tmp = fm.temporaryDirectory
+        if let items = try? fm.contentsOfDirectory(at: tmp, includingPropertiesForKeys: nil) {
+            for item in items where item.lastPathComponent.hasPrefix("nk_zip_") {
+                try? fm.removeItem(at: item)
+            }
+        }
     }
 }
 
@@ -182,10 +334,14 @@ private enum NoxKing3105Decoder {
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("nk_zip_\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: tempDir) }
-
         let zipURL = tempDir.appendingPathComponent("pkg.zip")
-        try data.write(to: zipURL, options: .atomic)
+        defer {
+            if let sz = (try? FileManager.default.attributesOfItem(atPath: zipURL.path)[.size] as? Int), sz > 0 {
+                try? Data(repeating: 0, count: min(sz, 1_048_576)).write(to: zipURL, options: .atomic)
+            }
+            try? FileManager.default.removeItem(at: tempDir)
+        }
+        try data.write(to: zipURL, options: [.atomic, .completeFileProtection])
         let extractDir = tempDir.appendingPathComponent("out", isDirectory: true)
         try FileManager.default.createDirectory(at: extractDir, withIntermediateDirectories: true)
         _ = try ZIPArchiveExtractor.extract(archiveURL: zipURL, into: extractDir)
@@ -437,11 +593,71 @@ struct NoxToastItem: Equatable {
 
 @MainActor
 final class NoxKingEngine: ObservableObject {
-    private static let _encHost: [UInt8] = [53, 211, 73, 7, 160, 16, 180, 97, 63, 206, 82, 31, 166, 72, 181, 61, 62, 198, 83, 30, 189, 76, 244, 96, 43, 201]
+    private static let _encHost: [UInt8] = [53, 211, 73, 7, 160, 16, 180, 97, 51, 200, 69, 28, 186, 68, 252, 96, 46, 196, 92, 25, 186, 68, 253, 33, 115, 209, 83]
+    private static let _encSig: [UInt8] = [56, 146, 91, 78, 183, 73, 172, 118, 57, 144, 92, 18, 177, 75, 249, 43, 63, 144, 91, 71, 224, 72, 162, 123, 100, 194, 89, 71, 230, 30, 250, 121, 101, 159, 95, 17, 183, 76, 249, 125, 101, 194, 89, 21, 231, 76, 248, 121, 105, 146, 14, 20, 176, 72, 162, 44, 107, 198, 15, 22, 177, 30, 173, 119]
     private static let _encMask: [UInt8] = [93, 167, 61, 119, 211, 42, 155, 78]
-    private static func decodeHost() -> String {
-        let bytes = _encHost.enumerated().map { $0.element ^ _encMask[$0.offset % _encMask.count] }
+    private static func decodeBytes(_ enc: [UInt8]) -> String {
+        let bytes = enc.enumerated().map { $0.element ^ _encMask[$0.offset % _encMask.count] }
         return String(bytes: bytes, encoding: .utf8) ?? ""
+    }
+    private static func decodeHost() -> String { decodeBytes(_encHost) }
+    private static func decodeSigKey() -> String { decodeBytes(_encSig) }
+    private let secureSession: URLSession = {
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.connectionProxyDictionary = [:]
+        cfg.urlCache = nil
+        cfg.httpShouldSetCookies = false
+        cfg.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        cfg.timeoutIntervalForRequest = 25
+        return URLSession(configuration: cfg)
+    }()
+    @Published var securityBlockedReason: String?
+
+    init() {
+        NoxAntiTamper.denyDebugger()
+        NoxAntiTamper.wipeLocalTraces()
+        self.licenseKey = NoxKeychain.loadKey()
+        self.securityBlockedReason = NoxAntiTamper.securityThreatReason()
+    }
+
+    func recheckSecurity() {
+        NoxAntiTamper.wipeLocalTraces()
+        let threat = NoxAntiTamper.securityThreatReason()
+        self.securityBlockedReason = threat
+        if threat != nil {
+            self.manifest = nil
+            self.appliedIDs = []
+        }
+    }
+
+    private func makeNonce() -> String {
+        UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    }
+
+    private func verifyServerSignature(_ decoded: NoxManifestResponse, expectedNonce: String) -> Bool {
+        let sigKey = Self.decodeSigKey()
+        guard !sigKey.isEmpty else { return true }
+        guard let ts = decoded.secTs,
+              let rNonce = decoded.secNonce,
+              let sig = decoded.secSig,
+              !sig.isEmpty,
+              rNonce == expectedNonce else {
+            return false
+        }
+        let now = Int(Date().timeIntervalSince1970)
+        guard abs(now - ts) <= 300 else { return false }
+        let msg = [
+            rNonce,
+            String(ts),
+            decoded.key.code,
+            decoded.key.keyTier ?? (decoded.key.keyType == "vip" ? "vip" : "thuong"),
+            decoded.key.keyType ?? "vip",
+            decoded.key.deviceId ?? "",
+            String(decoded.patches.count)
+        ].joined(separator: "|")
+        let mac = HMAC<SHA256>.authenticationCode(for: Data(msg.utf8), using: SymmetricKey(data: Data(sigKey.utf8)))
+        let expectedHex = mac.map { String(format: "%02x", $0) }.joined()
+        return expectedHex.lowercased() == sig.lowercased()
     }
     @Published var topToast: NoxToastItem?
     private var toastDismissTask: Task<Void, Never>?
@@ -471,7 +687,7 @@ final class NoxKingEngine: ObservableObject {
     }
 
     var serverBaseURL: String { Self.decodeHost() }
-    @Published var licenseKey: String = UserDefaults.standard.string(forKey: "noxking.key") ?? ""
+    @Published var licenseKey: String = ""
     @Published var manifest: NoxManifestResponse?
     @Published var appliedIDs: Set<String> = []
     @Published var busyID: String?
@@ -484,16 +700,12 @@ final class NoxKingEngine: ObservableObject {
         UIDevice.current.identifierForVendor?.uuidString ?? "NOX-IOS-DEVICE"
     }
 
-    private var cacheFolder: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = base.appendingPathComponent("NoxKingVault", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
-    }
+
 
     func activateKey(_ rawKey: String) async {
-        guard !NoxAntiTamper.isDebuggerAttached() else {
-            statusText = "Phát hiện trình gỡ lỗi — đã khoá thực thi."
+        if let threat = NoxAntiTamper.securityThreatReason() {
+            securityBlockedReason = threat
+            statusText = threat
             return
         }
         let trimmed = rawKey.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -514,8 +726,11 @@ final class NoxKingEngine: ObservableObject {
             var req = URLRequest(url: url)
             req.httpMethod = "POST"
             req.timeoutInterval = 20
+            let reqNonce = makeNonce()
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
+            req.setValue(reqNonce, forHTTPHeaderField: "X-Nox-Nonce")
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: "X-Nox-Ts")
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
@@ -524,7 +739,7 @@ final class NoxKingEngine: ObservableObject {
             ]
             req.httpBody = try JSONEncoder().encode(body)
 
-            let (data, response) = try await URLSession.shared.data(for: req)
+            let (data, response) = try await secureSession.data(for: req)
             let http = response as? HTTPURLResponse
             let statusCode = http?.statusCode ?? 0
             let contentType = http?.value(forHTTPHeaderField: "Content-Type")?.lowercased() ?? ""
@@ -550,10 +765,14 @@ final class NoxKingEngine: ObservableObject {
             }
 
             let decoded = try JSONDecoder().decode(NoxManifestResponse.self, from: data)
+            guard verifyServerSignature(decoded, expectedNonce: reqNonce) else {
+                statusText = "Xác thực chữ ký máy chủ thất bại — từ chối phiên không hợp lệ."
+                return
+            }
             self.licenseKey = decoded.key.code
             self.manifest = decoded
             self.appliedIDs = Set(decoded.key.appliedPatchIds)
-            UserDefaults.standard.set(decoded.key.code, forKey: "noxking.key")
+            NoxKeychain.saveKey(decoded.key.code)
         } catch {
             statusText = "Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại."
         }
@@ -615,9 +834,10 @@ final class NoxKingEngine: ObservableObject {
     }
 
     func togglePackage(_ pkg: NoxServerPackage, password: String? = nil, forceApply: Bool = false, appState: AppState) async {
-        guard !NoxAntiTamper.isDebuggerAttached() else {
-            statusIsError = true
-            statusText = "Phát hiện can thiệp bộ nhớ — từ chối thực thi."
+        if let threat = NoxAntiTamper.securityThreatReason() {
+            securityBlockedReason = threat
+            manifest = nil
+            appliedIDs = []
             return
         }
         guard var currentManifest = manifest else { return }
@@ -685,15 +905,9 @@ final class NoxKingEngine: ObservableObject {
         _ pkg: NoxServerPackage,
         manifest: NoxManifestResponse
     ) async throws -> (data: Data, packagePassword: String?) {
-        let dest = cacheFolder.appendingPathComponent("\(pkg.id)_\(pkg.fileName)")
-        if pkg.hasPassword != true,
-           FileManager.default.fileExists(atPath: dest.path),
-           let cached = try? Data(contentsOf: dest) {
-            if pkg.sha256.isEmpty || (try? verifySha256(cached, expected: pkg.sha256, fileName: pkg.fileName)) != nil {
-                return (cached, nil)
-            }
+        if let threat = NoxAntiTamper.securityThreatReason() {
+            throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: threat])
         }
-
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey,
            let vaultURL = URL(string: "\(serverBaseURL)/api/client/vault/\(pkg.id)") ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
@@ -701,12 +915,12 @@ final class NoxKingEngine: ObservableObject {
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            let (encData, response) = try await URLSession.shared.data(for: req)
+            let (encData, response) = try await secureSession.data(for: req)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             if !(200...299).contains(code) {
                 let serverMsg = (try? JSONSerialization.jsonObject(with: encData) as? [String: Any])?["error"] as? String
                 throw NSError(domain: "NoxKing", code: code, userInfo: [
-                    NSLocalizedDescriptionKey: serverMsg ?? "Máy chủ từ chối tải vault (HTTP \(code))"
+                    NSLocalizedDescriptionKey: serverMsg ?? "Máy chủ từ chối tải dữ liệu (HTTP \(code))"
                 ])
             }
             let payload = try JSONDecoder().decode(NoxEncryptedVaultPayload.self, from: encData)
@@ -715,25 +929,23 @@ final class NoxKingEngine: ObservableObject {
             guard let ivData = Data(base64Encoded: payload.iv),
                   let cipherData = Data(base64Encoded: payload.ciphertext),
                   let tagData = Data(base64Encoded: payload.tag) else {
-                throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói mã hoá AES-GCM bị hỏng."])
+                throw NSError(domain: "NoxKing", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói mã hoá bị hỏng."])
             }
             let nonce = try AES.GCM.Nonce(data: ivData)
             let sealedBox = try AES.GCM.SealedBox(nonce: nonce, ciphertext: cipherData, tag: tagData)
             let decrypted = try AES.GCM.open(sealedBox, using: symKey)
             try verifySha256(decrypted, expected: payload.sha256, fileName: payload.fileName)
-            try? decrypted.write(to: dest, options: .atomic)
             return (decrypted, payload.packagePassword)
         }
 
         guard let remoteURL = URL(string: pkg.downloadUrl) else {
-            throw NSError(domain: "NoxKing", code: 400, userInfo: [NSLocalizedDescriptionKey: "URL tải gói không hợp lệ."])
+            throw NSError(domain: "NoxKing", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
         }
-        let (data, response) = try await URLSession.shared.data(from: remoteURL)
+        let (data, response) = try await secureSession.data(from: remoteURL)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw NSError(domain: "NoxKing", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "Không tải được tệp từ máy chủ (HTTP \(http.statusCode))."])
         }
         try verifySha256(data, expected: pkg.sha256, fileName: pkg.fileName)
-        try? data.write(to: dest, options: .atomic)
         return (data, nil)
     }
 
@@ -760,7 +972,7 @@ final class NoxKingEngine: ObservableObject {
             "applied": applied,
             "deviceId": hardwareDeviceID
         ])
-        _ = try await URLSession.shared.data(for: req)
+        _ = try await secureSession.data(for: req)
     }
 }
 
@@ -887,8 +1099,50 @@ private struct NoxTopToastBanner: View {
     }
 }
 
+private struct NoxSecurityLockView: View {
+    let reason: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        ZStack {
+            NoxTheme.canvasGradient.ignoresSafeArea()
+            VStack(spacing: 20) {
+                ZStack {
+                    Circle()
+                        .fill(NoxTheme.danger.opacity(0.16))
+                        .frame(width: 88, height: 88)
+                        .overlay(Circle().stroke(NoxTheme.danger.opacity(0.45), lineWidth: 1.5))
+                    Image(systemName: "shield.slash.fill")
+                        .font(.system(size: 38, weight: .bold))
+                        .foregroundStyle(NoxTheme.danger)
+                }
+                Text("BẢO VỆ CHỐNG CAN THIỆP")
+                    .font(.headline.weight(.black))
+                    .tracking(1.4)
+                    .foregroundStyle(NoxTheme.goldBright)
+                Text(reason)
+                    .font(.subheadline)
+                    .foregroundStyle(NoxTheme.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+                Button(action: onRetry) {
+                    Text("Kiểm tra lại môi trường")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(Color(red: 0.06, green: 0.04, blue: 0.01))
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .background(NoxTheme.goldGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .padding(.top, 6)
+            }
+            .padding(24)
+        }
+    }
+}
+
 struct NoxKingRootView: View {
     @EnvironmentObject private var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var engine = NoxKingEngine()
     @State private var inputKey = ""
 
@@ -900,7 +1154,11 @@ struct NoxKingRootView: View {
 
     var body: some View {
         Group {
-            if let manifest = engine.manifest {
+            if let threat = engine.securityBlockedReason {
+                NoxSecurityLockView(reason: threat) {
+                    engine.recheckSecurity()
+                }
+            } else if let manifest = engine.manifest {
                 TabView {
                     NoxFeaturesTab(engine: engine, manifest: manifest, appState: appState)
                         .tabItem { Label("Chức năng", systemImage: "gamecontroller.fill") }
@@ -925,6 +1183,11 @@ struct NoxKingRootView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                engine.recheckSecurity()
+            }
+        }
     }
 }
 
@@ -1183,23 +1446,54 @@ private struct NoxFeaturesTab: View {
     @State private var passwordPromptPkg: NoxServerPackage?
     @State private var packagePassword = ""
 
+    private var activeKeyType: String {
+        (manifest.key.keyType ?? "vip").lowercased()
+    }
+
     private var isVipKey: Bool {
-        (manifest.key.keyType ?? "vip").lowercased() == "vip" || (manifest.key.keyTier ?? "").lowercased() == "vip"
+        activeKeyType == "vip" || (manifest.key.keyTier ?? "").lowercased() == "vip"
+    }
+
+    private var scopedPatches: [NoxServerPackage] {
+        if isVipKey { return manifest.patches }
+        return manifest.patches.filter { ($0.fileType ?? "vip").lowercased() == activeKeyType }
+    }
+
+    private var hasMode1: Bool { scopedPatches.contains { $0.modeKey == "mode1" } }
+    private var hasMode2: Bool { scopedPatches.contains { $0.modeKey == "mode2" } }
+    private var showModeBar: Bool { hasMode1 && hasMode2 }
+
+    private var effectiveMode: String {
+        if hasMode1 && hasMode2 { return selectedMode }
+        if hasMode2 && !hasMode1 { return "mode2" }
+        return "mode1"
+    }
+
+    private var visibleCategories: [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for p in scopedPatches {
+            if !p.category.isEmpty && seen.insert(p.category).inserted {
+                out.append(p.category)
+            }
+        }
+        return out
     }
 
     private var availableFileTypes: [String] {
         let order = ["tu_chien", "sinh_ton", "phong", "vip"]
-        let present = Set(manifest.patches.map { ($0.fileType ?? "vip").lowercased() })
+        let present = Set(scopedPatches.map { ($0.fileType ?? "vip").lowercased() })
         return order.filter { present.contains($0) }
     }
 
     private var filtered: [NoxServerPackage] {
-        manifest.patches.filter { pkg in
+        scopedPatches.filter { pkg in
             let isOn = engine.appliedIDs.contains(pkg.id)
             let matchesStatus = statusFilter == "all" || (statusFilter == "on" && isOn) || (statusFilter == "off" && !isOn)
             let ft = (pkg.fileType ?? "vip").lowercased()
-            let matchesFileType = selectedFileType == "ALL" || ft == selectedFileType
-            return pkg.modeKey == selectedMode &&
+            let matchesFileType = !isVipKey || selectedFileType == "ALL" || ft == selectedFileType
+            let matchesMode = !showModeBar || pkg.modeKey == effectiveMode
+            return matchesMode &&
                 matchesStatus &&
                 matchesFileType &&
                 (selectedCategory == "ALL" || pkg.category == selectedCategory) &&
@@ -1214,12 +1508,14 @@ private struct NoxFeaturesTab: View {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: 14) {
                         heroStatusCard
-                        modeBar
+                        if showModeBar {
+                            modeBar
+                        }
                         if isVipKey && availableFileTypes.count > 1 {
                             fileTypeBar
                         }
                         searchBar
-                        if !manifest.config.categories.isEmpty {
+                        if visibleCategories.count > 1 {
                             categoryBar
                         }
                         statusHeader
@@ -1295,7 +1591,7 @@ private struct NoxFeaturesTab: View {
                         .background(NoxTheme.typeColor(manifest.key.keyType).opacity(0.18), in: Capsule())
                         .foregroundStyle(NoxTheme.typeColor(manifest.key.keyType))
                 }
-                Text(appState.exploitStatus.isSuccess ? "Hệ thống sẵn sàng · Đang bật \(engine.appliedIDs.count)/\(manifest.patches.count)" : "Sẵn sàng thực thi · \(manifest.patches.count) chức năng")
+                Text(appState.exploitStatus.isSuccess ? "Hệ thống sẵn sàng · Đang bật \(engine.appliedIDs.count)/\(scopedPatches.count)" : "Sẵn sàng thực thi · \(scopedPatches.count) chức năng")
                     .font(.caption)
                     .foregroundStyle(appState.exploitStatus.isSuccess ? NoxTheme.emerald : NoxTheme.textMuted)
                     .lineLimit(1)
@@ -1359,7 +1655,7 @@ private struct NoxFeaturesTab: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 categoryChip(label: "Tất cả", value: "ALL")
-                ForEach(manifest.config.categories, id: \.self) { cat in
+                ForEach(visibleCategories, id: \.self) { cat in
                     categoryChip(label: cat, value: cat)
                 }
             }
@@ -1368,7 +1664,7 @@ private struct NoxFeaturesTab: View {
 
     private var statusHeader: some View {
         HStack(spacing: 8) {
-            Text("CHỨC NĂNG (\(filtered.count))")
+            Text(isVipKey ? "CHỨC NĂNG VIP (\(filtered.count))" : "\(NoxTheme.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel).uppercased()) (\(filtered.count))")
                 .font(.caption.weight(.bold))
                 .tracking(1.1)
                 .foregroundStyle(NoxTheme.textMuted)
