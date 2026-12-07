@@ -31,12 +31,12 @@ jobs:
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
                       pl[k] = pl[k].replace("3105", "NOX KING")
-              for dt in pl.get("CFBundleDocumentTypes", []):
-                  if isinstance(dt, dict) and isinstance(dt.get("CFBundleTypeName"), str):
-                      dt["CFBundleTypeName"] = dt["CFBundleTypeName"].replace("3105", "NOX KING")
-              for ut in pl.get("UTExportedTypeDeclarations", []):
-                  if isinstance(ut, dict) and isinstance(ut.get("UTTypeDescription"), str):
-                      ut["UTTypeDescription"] = ut["UTTypeDescription"].replace("3105", "NOX KING")
+              # Chặn bên thứ 3 / app Tệp (Files) / PC soi file trong thư mục ứng dụng
+              pl["UIFileSharingEnabled"] = False
+              pl["LSSupportsOpeningDocumentsInPlace"] = False
+              pl["UISupportsDocumentBrowser"] = False
+              pl.pop("CFBundleDocumentTypes", None)
+              pl.pop("UTExportedTypeDeclarations", None)
               plistlib.dump(pl, p.open("wb"))
 
           pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
@@ -77,6 +77,10 @@ jobs:
             DEVELOPMENT_TEAM="" \
             SYMROOT="$PWD/build" \
             OBJROOT="$PWD/build/Intermediates" \
+            STRIP_INSTALLED_PRODUCT=YES \
+            DEPLOYMENT_POSTPROCESSING=YES \
+            DEAD_CODE_STRIPPING=YES \
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
 
       - name: Package IPA
