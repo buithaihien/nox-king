@@ -90,6 +90,14 @@ struct NoxManifestResponse: Codable {
     let secSig: String?
 }
 
+struct NoxWhitelistResponse: Codable {
+    let deviceId: String
+    let whitelisted: Bool
+    let secTs: Int?
+    let secNonce: String?
+    let secSig: String?
+}
+
 struct NoxEncryptedVaultPayload: Codable {
     let algorithm: String
     let id: String
@@ -612,21 +620,84 @@ final class NoxKingEngine: ObservableObject {
         return URLSession(configuration: cfg)
     }()
     @Published var securityBlockedReason: String?
+    @Published var isDeviceWhitelisted = false
+    @Published var isCheckingWhitelist = false
 
     init() {
         NoxAntiTamper.denyDebugger()
         NoxAntiTamper.wipeLocalTraces()
         self.licenseKey = NoxKeychain.loadKey()
-        self.securityBlockedReason = NoxAntiTamper.securityThreatReason()
+        let threat = NoxAntiTamper.securityThreatReason()
+        self.securityBlockedReason = threat
+        if threat != nil {
+            Task { @MainActor [weak self] in
+                await self?.verifyWhitelistWithServer()
+            }
+        }
+    }
+
+    func effectiveThreatReason() -> String? {
+        if isDeviceWhitelisted { return nil }
+        return NoxAntiTamper.securityThreatReason()
+    }
+
+    func verifyWhitelistWithServer() async {
+        guard let url = URL(string: "\(serverBaseURL)/api/client/whitelist-check") else { return }
+        isCheckingWhitelist = true
+        defer { isCheckingWhitelist = false }
+        do {
+            let reqNonce = makeNonce()
+            var req = URLRequest(url: url)
+            req.httpMethod = "POST"
+            req.timeoutInterval = 12
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("application/json", forHTTPHeaderField: "Accept")
+            req.setValue(reqNonce, forHTTPHeaderField: "X-Nox-Nonce")
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: "X-Nox-Ts")
+            req.httpBody = try JSONEncoder().encode(["deviceId": hardwareDeviceID])
+            let (data, response) = try await secureSession.data(for: req)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
+            let decoded = try JSONDecoder().decode(NoxWhitelistResponse.self, from: data)
+            let sigKey = Self.decodeSigKey()
+            if !sigKey.isEmpty {
+                guard let ts = decoded.secTs,
+                      let rNonce = decoded.secNonce,
+                      let sig = decoded.secSig,
+                      rNonce == reqNonce,
+                      abs(Int(Date().timeIntervalSince1970) - ts) <= 300 else {
+                    return
+                }
+                let msg = [rNonce, String(ts), decoded.deviceId, decoded.whitelisted ? "1" : "0"].joined(separator: "|")
+                let mac = HMAC<SHA256>.authenticationCode(for: Data(msg.utf8), using: SymmetricKey(data: Data(sigKey.utf8)))
+                let expectedHex = mac.map { String(format: "%02x", $0) }.joined()
+                guard expectedHex.lowercased() == sig.lowercased() else { return }
+            }
+            if decoded.whitelisted {
+                self.isDeviceWhitelisted = true
+                self.securityBlockedReason = nil
+            } else {
+                self.isDeviceWhitelisted = false
+                self.securityBlockedReason = NoxAntiTamper.securityThreatReason()
+            }
+        } catch {
+            // Keep existing local security state if offline
+        }
     }
 
     func recheckSecurity() {
         NoxAntiTamper.wipeLocalTraces()
+        if isDeviceWhitelisted {
+            self.securityBlockedReason = nil
+            return
+        }
         let threat = NoxAntiTamper.securityThreatReason()
         self.securityBlockedReason = threat
         if threat != nil {
             self.manifest = nil
             self.appliedIDs = []
+            Task { @MainActor [weak self] in
+                await self?.verifyWhitelistWithServer()
+            }
         }
     }
 
@@ -703,7 +774,7 @@ final class NoxKingEngine: ObservableObject {
 
 
     func activateKey(_ rawKey: String) async {
-        if let threat = NoxAntiTamper.securityThreatReason() {
+        if let threat = effectiveThreatReason() {
             securityBlockedReason = threat
             statusText = threat
             return
@@ -834,7 +905,7 @@ final class NoxKingEngine: ObservableObject {
     }
 
     func togglePackage(_ pkg: NoxServerPackage, password: String? = nil, forceApply: Bool = false, appState: AppState) async {
-        if let threat = NoxAntiTamper.securityThreatReason() {
+        if let threat = effectiveThreatReason() {
             securityBlockedReason = threat
             manifest = nil
             appliedIDs = []
@@ -905,7 +976,7 @@ final class NoxKingEngine: ObservableObject {
         _ pkg: NoxServerPackage,
         manifest: NoxManifestResponse
     ) async throws -> (data: Data, packagePassword: String?) {
-        if let threat = NoxAntiTamper.securityThreatReason() {
+        if let threat = effectiveThreatReason() {
             throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: threat])
         }
         if let token = manifest.clientToken,
@@ -1101,19 +1172,22 @@ private struct NoxTopToastBanner: View {
 
 private struct NoxSecurityLockView: View {
     let reason: String
+    let deviceUID: String
+    let isChecking: Bool
     let onRetry: () -> Void
+    @State private var copiedUID = false
 
     var body: some View {
         ZStack {
             NoxTheme.canvasGradient.ignoresSafeArea()
-            VStack(spacing: 20) {
+            VStack(spacing: 18) {
                 ZStack {
                     Circle()
                         .fill(NoxTheme.danger.opacity(0.16))
-                        .frame(width: 88, height: 88)
+                        .frame(width: 84, height: 84)
                         .overlay(Circle().stroke(NoxTheme.danger.opacity(0.45), lineWidth: 1.5))
                     Image(systemName: "shield.slash.fill")
-                        .font(.system(size: 38, weight: .bold))
+                        .font(.system(size: 36, weight: .bold))
                         .foregroundStyle(NoxTheme.danger)
                 }
                 Text("BẢO VỆ CHỐNG CAN THIỆP")
@@ -1124,18 +1198,61 @@ private struct NoxSecurityLockView: View {
                     .font(.subheadline)
                     .foregroundStyle(NoxTheme.textPrimary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-                Button(action: onRetry) {
-                    Text("Kiểm tra lại môi trường")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Color(red: 0.06, green: 0.04, blue: 0.01))
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                        .background(NoxTheme.goldGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 20)
+
+                VStack(spacing: 8) {
+                    Text("UID THIẾT BỊ (GỬI ADMIN ĐỂ CẤP QUYỀN)")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1.0)
+                        .foregroundStyle(NoxTheme.textMuted)
+                    Text(deviceUID)
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(NoxTheme.goldBright)
+                        .multilineTextAlignment(.center)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity)
+                        .background(NoxTheme.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(NoxTheme.borderGold, lineWidth: 1))
+
+                    Button {
+                        UIPasteboard.general.string = deviceUID
+                        copiedUID = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedUID = false }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: copiedUID ? "checkmark.circle.fill" : "doc.on.doc")
+                            Text(copiedUID ? "Đã sao chép UID" : "Sao chép UID gửi Admin")
+                        }
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(copiedUID ? NoxTheme.emerald : NoxTheme.gold)
+                        .padding(.vertical, 6)
+                    }
                 }
-                .padding(.top, 6)
+                .padding(14)
+                .background(NoxTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(NoxTheme.border, lineWidth: 1))
+                .padding(.horizontal, 12)
+
+                Button(action: onRetry) {
+                    HStack(spacing: 8) {
+                        if isChecking {
+                            ProgressView().tint(Color(red: 0.06, green: 0.04, blue: 0.01)).scaleEffect(0.85)
+                        }
+                        Text(isChecking ? "Đang kiểm tra cấp quyền..." : "Kiểm tra lại / Đã được cấp quyền")
+                            .font(.subheadline.weight(.bold))
+                    }
+                    .foregroundStyle(Color(red: 0.06, green: 0.04, blue: 0.01))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(NoxTheme.goldGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .disabled(isChecking)
+                .padding(.horizontal, 12)
+                .padding(.top, 4)
             }
-            .padding(24)
+            .padding(22)
         }
     }
 }
@@ -1155,7 +1272,11 @@ struct NoxKingRootView: View {
     var body: some View {
         Group {
             if let threat = engine.securityBlockedReason {
-                NoxSecurityLockView(reason: threat) {
+                NoxSecurityLockView(
+                    reason: threat,
+                    deviceUID: engine.hardwareDeviceID,
+                    isChecking: engine.isCheckingWhitelist
+                ) {
                     engine.recheckSecurity()
                 }
             } else if let manifest = engine.manifest {
