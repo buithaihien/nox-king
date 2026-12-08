@@ -86,8 +86,31 @@ jobs:
       - name: Package IPA
         run: |
           APP=$(find build -name "*.app" | head -n 1)
+          rm -rf Payload
           mkdir -p Payload
-          cp -R "$APP" Payload/
+          cp -R "$APP" Payload/NOXKING.app
+          python3 - << 'PY'
+          import os, pathlib, plistlib
+
+          app_dir = pathlib.Path("Payload/NOXKING.app")
+          plist_path = app_dir / "Info.plist"
+          pl = plistlib.load(plist_path.open("rb"))
+          old_exec = pl.get("CFBundleExecutable", "3105")
+          if old_exec and old_exec != "NOXKING":
+              old_bin = app_dir / old_exec
+              new_bin = app_dir / "NOXKING"
+              if old_bin.exists():
+                  old_bin.rename(new_bin)
+                  os.chmod(new_bin, 0o755)
+          pl["CFBundleExecutable"] = "NOXKING"
+          pl["CFBundleName"] = "NOX KING"
+          pl["CFBundleDisplayName"] = "NOX KING"
+          for k, v in list(pl.items()):
+              if isinstance(v, str) and "3105" in v:
+                  pl[k] = v.replace("3105", "NOX KING")
+          plistlib.dump(pl, plist_path.open("wb"))
+          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
+          PY
           zip -qry NOX_KING.ipa Payload
 
       - name: Upload artifact
