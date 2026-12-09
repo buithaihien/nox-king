@@ -78,16 +78,11 @@ jobs:
             SYMROOT="$PWD/build" \
             OBJROOT="$PWD/build/Intermediates" \
             STRIP_INSTALLED_PRODUCT=YES \
-            STRIP_STYLE=all \
             DEPLOYMENT_POSTPROCESSING=YES \
             DEAD_CODE_STRIPPING=YES \
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
-            GCC_SYMBOLS_PRIVATE_EXTERN=YES \
-            DEBUG_INFORMATION_FORMAT=dwarf \
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
-            SWIFT_COMPILATION_MODE=wholemodule \
-            SWIFT_REFLECTION_METADATA_LEVEL=none \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
 
       - name: Package IPA
@@ -118,7 +113,6 @@ jobs:
           plistlib.dump(pl, plist_path.open("wb"))
           print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
           PY
-          strip -x -S "Payload/NOXKING.app/NOXKING" 2>/dev/null || true
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
           zip -qry NOX_KING.ipa Payload
 
