@@ -3050,3 +3050,21 @@ private struct NoxProfileTab: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
     }
 }
+
+
+private extension Data {
+    init(hexString: String) {
+        var bytes = [UInt8]()
+        var idx = hexString.startIndex
+        while idx < hexString.endIndex {
+            guard let next = hexString.index(idx, offsetBy: 2, limitedBy: hexString.endIndex) else {
+                break
+            }
+            if let byte = UInt8(hexString[idx..<next], radix: 16) {
+                bytes.append(byte)
+            }
+            idx = next
+        }
+        self.init(bytes)
+    }
+}
