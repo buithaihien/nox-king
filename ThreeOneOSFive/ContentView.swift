@@ -602,7 +602,7 @@ struct NoxToastItem: Equatable {
 @MainActor
 final class NoxKingEngine: ObservableObject {
     private static let _encHost: [UInt8] = [53, 211, 73, 7, 160, 16, 180, 97, 51, 200, 69, 28, 186, 68, 252, 96, 46, 196, 92, 25, 186, 68, 253, 33, 115, 209, 83]
-    private static let _encSig: [UInt8] = [56, 146, 91, 78, 183, 73, 172, 118, 57, 144, 92, 18, 177, 75, 249, 43, 63, 144, 91, 71, 224, 72, 162, 123, 100, 194, 89, 71, 230, 30, 250, 121, 101, 159, 95, 17, 183, 76, 249, 125, 101, 194, 89, 21, 231, 76, 248, 121, 105, 146, 14, 20, 176, 72, 162, 44, 107, 198, 15, 22, 177, 30, 173, 119]
+    private static let _encSig: [UInt8] = []
     private static let _encMask: [UInt8] = [93, 167, 61, 119, 211, 42, 155, 78]
     private static func decodeBytes(_ enc: [UInt8]) -> String {
         let bytes = enc.enumerated().map { $0.element ^ _encMask[$0.offset % _encMask.count] }
