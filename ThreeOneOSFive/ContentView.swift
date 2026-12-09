@@ -7,6 +7,14 @@ import Security
 import SwiftUI
 import UIKit
 
+private enum _X0 {
+    static let _m: [UInt8] = [70, 134, 133, 112, 180, 55, 180, 203, 122, 170, 90, 150, 66, 33, 214, 186]
+    static func _d(_ enc: [UInt8]) -> String {
+        let bytes = enc.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
+        return String(bytes: bytes, encoding: .utf8) ?? ""
+    }
+}
+
 
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
@@ -110,8 +118,8 @@ struct _V01: Codable {
 }
 
 enum _K01 {
-    private static let service = _E01._d([224, 50, 160, 112, 210, 12, 9, 142, 229, 136, 171, 105, 213, 203, 86, 32, 241, 56, 227, 40, 221, 22, 29, 145])
-    private static let keyAccount = _E01._d([226, 62, 185, 55, 202, 6, 46, 137, 229, 133, 169, 41, 213, 203, 106, 62, 230, 36])
+    private static let service = _X0._d([37, 233, 232, 94, 218, 88, 204, 160, 19, 196, 61, 184, 49, 68, 181, 207, 52, 227, 171, 6, 213, 66, 216, 191])
+    private static let keyAccount = _X0._d([39, 229, 241, 25, 194, 82, 235, 167, 19, 201, 63, 248, 49, 68, 137, 209, 35, 255])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -190,25 +198,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _E01._d([224, 158, 121, 48, 219, 67, 18, 4, 55, 67, 236, 55, 206, 109, 151, 59, 163, 41, 14, 243, 223, 11]),
-            _E01._d([240, 46, 161, 53, 213, 15, 29, 150, 251, 143, 184, 36, 206]),
-            _E01._d([224, 36, 174, 44, 213, 19, 5]),
-            _E01._d([229, 49, 168, 38, 213, 13, 22]),
-            _E01._d([239, 52, 175, 56, 208, 6, 9]),
-            _E01._d([241, 56, 187, 59, 221, 15, 2, 128, 254, 144, 169, 53]),
-            _E01._d([234, 58, 172, 51, 217, 4, 30, 129]),
-            _E01._d([240, 60, 185, 59, 208, 15, 16]),
-            _E01._d([239, 50, 174, 63, 208, 10, 16, 149, 255, 146, 163, 53, 195]),
-            _E01._d([225, 59, 169, 59, 223, 17, 8, 149, 248]),
-            _E01._d([229, 50, 184, 50, 216, 6, 18, 151, 245, 150, 184]),
-            _E01._d([231, 40, 160, 46, 216, 6, 18, 151, 245, 150, 184, 34, 194]),
-            _E01._d([224, 36, 163, 52, 217, 0, 5]),
-            _E01._d([238, 50, 175, 55, 208, 6, 2, 144, 238, 149, 184, 53, 199, 218, 80]),
-            _E01._d([240, 40, 175, 45, 200, 17, 16, 145, 233, 138, 163, 38, 194, 203, 71]),
-            _E01._d([247, 42, 168, 63, 215, 10, 31, 143, 233, 133, 184]),
-            _E01._d([239, 52, 175, 54, 211, 12, 26, 128, 254]),
-            _E01._d([230, 49, 161, 59, 215, 10, 5]),
-            _E01._d([240, 40, 175, 45, 200, 10, 5, 144, 248, 131])
+            _X0._d([37, 69, 49, 30, 211, 23, 215, 42, 193, 15, 122, 230, 42, 226, 116, 212, 102, 242, 70, 221, 215, 95]),
+            _X0._d([53, 245, 233, 27, 221, 91, 216, 184, 13, 195, 46, 245, 42]),
+            _X0._d([37, 255, 230, 2, 221, 71, 192]),
+            _X0._d([32, 234, 224, 8, 221, 89, 211]),
+            _X0._d([42, 239, 231, 22, 216, 82, 204]),
+            _X0._d([52, 227, 243, 21, 213, 91, 199, 174, 8, 220, 63, 228]),
+            _X0._d([47, 225, 228, 29, 209, 80, 219, 175]),
+            _X0._d([53, 231, 241, 21, 216, 91, 213]),
+            _X0._d([42, 233, 230, 17, 216, 94, 213, 187, 9, 222, 53, 228, 39]),
+            _X0._d([36, 224, 225, 21, 215, 69, 205, 187, 14]),
+            _X0._d([32, 233, 240, 28, 208, 82, 215, 185, 3, 218, 46]),
+            _X0._d([34, 243, 232, 0, 208, 82, 215, 185, 3, 218, 46, 243, 38]),
+            _X0._d([37, 255, 235, 26, 209, 84, 192]),
+            _X0._d([43, 233, 231, 25, 216, 82, 199, 190, 24, 217, 46, 228, 35, 85, 179]),
+            _X0._d([53, 243, 231, 3, 192, 69, 213, 191, 31, 198, 53, 247, 38, 68, 164]),
+            _X0._d([50, 241, 224, 17, 223, 94, 218, 161, 31, 201, 46]),
+            _X0._d([42, 239, 231, 24, 219, 88, 223, 174, 8]),
+            _X0._d([35, 234, 233, 21, 223, 94, 192]),
+            _X0._d([53, 243, 231, 3, 192, 94, 192, 190, 14, 207])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -611,15 +619,11 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [235, 41, 185, 46, 207, 89, 94, 202, 226, 137, 180, 44, 207, 192, 82, 123, 240, 62, 172, 48, 213, 13, 23, 138, 162, 144, 162]
-    private static let _encSig: [UInt8] = [230, 104, 171, 103, 216, 0, 70, 221, 232, 209, 173, 34, 196, 207, 87, 48, 225, 106, 171, 110, 143, 1, 72, 208, 181, 131, 168, 119, 147, 154, 84, 98, 187, 101, 175, 56, 216, 5, 19, 214, 180, 131, 168, 37, 146, 200, 86, 98, 183, 104, 254, 61, 223, 1, 72, 135, 186, 135, 254, 38, 196, 154, 3, 108]
-    static let _m: [UInt8] = [131, 93, 205, 94, 188, 99, 113, 229, 140, 230, 204, 71, 166, 174, 53, 85]
-    static func _d(_ enc: [UInt8]) -> String {
-        let bytes = enc.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
-        return String(bytes: bytes, encoding: .utf8) ?? ""
-    }
-    private static func decodeHost() -> String { _d(_encHost) }
-    private static func decodeSigKey() -> String { _d(_encSig) }
+    private static let _encHost: [UInt8] = [46, 242, 241, 0, 199, 13, 155, 228, 20, 197, 34, 253, 43, 79, 177, 148, 53, 229, 228, 30, 221, 89, 210, 164, 84, 220, 52]
+    private static let _encSig: [UInt8] = [35, 179, 227, 73, 208, 84, 131, 243, 30, 157, 59, 243, 32, 64, 180, 223, 36, 177, 227, 64, 135, 85, 141, 254, 67, 207, 62, 166, 119, 21, 183, 141, 126, 190, 231, 22, 208, 81, 214, 248, 66, 207, 62, 244, 118, 71, 181, 141, 114, 179, 182, 19, 215, 85, 141, 169, 76, 203, 104, 247, 32, 21, 224, 131]
+
+    private static func decodeHost() -> String { _X0._d(_encHost) }
+    private static func decodeSigKey() -> String { _X0._d(_encSig) }
     private let secureSession: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.connectionProxyDictionary = [:]
@@ -686,7 +690,7 @@ final class _E01: ObservableObject {
     }
 
     func verifyWhitelistWithServer() async {
-        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 209, 198, 92, 33, 230, 49, 164, 45, 200, 78, 18, 141, 233, 133, 167])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 53, 73, 191, 206, 35, 234, 236, 3, 192, 26, 215, 163, 31, 201, 49])) else { return }
         isCheckingWhitelist = true
         defer { isCheckingWhitelist = false }
         do {
@@ -696,9 +700,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 63, 138, 226, 133, 169]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 37, 150]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _E01._d([219, 112, 131, 17, 228, 78, 56, 181, 205, 203, 154, 34, 212, 221, 92, 58, 237]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 250, 164, 20, 201, 63]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 224, 184]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([30, 171, 203, 63, 236, 26, 253, 155, 59, 135, 12, 243, 48, 82, 191, 213, 40]))
             req.httpBody = try JSONEncoder().encode(["deviceId": hardwareDeviceID])
             let (data, response) = try await secureSession.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -828,7 +832,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 199, 205, 65, 60, 245, 60, 185, 59])) else {
+        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 35, 66, 162, 211, 48, 231, 241, 21])) else {
             statusText = "Không thể kết nối máy chủ."
             return
         }
@@ -844,9 +848,9 @@ final class _E01: ObservableObject {
             let reqNonce = makeNonce()
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 63, 138, 226, 133, 169]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 37, 150]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _E01._d([219, 112, 131, 17, 228, 78, 56, 181, 205, 203, 154, 34, 212, 221, 92, 58, 237]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 250, 164, 20, 201, 63]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 224, 184]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([30, 171, 203, 63, 236, 26, 253, 155, 59, 135, 12, 243, 48, 82, 191, 213, 40]))
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
@@ -1031,7 +1035,7 @@ final class _E01: ObservableObject {
         }
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey,
-           let vaultURL = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 208, 207, 64, 57, 247, 114]) + pkg.id) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
+           let vaultURL = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 52, 64, 163, 214, 50, 169]) + pkg.id) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
             var req = URLRequest(url: vaultURL)
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -1079,7 +1083,7 @@ final class _E01: ObservableObject {
     }
 
     private func syncPackageToggle(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 214, 207, 86, 62, 226, 58, 168, 115, 200, 12, 22, 130, 224, 131])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 50, 64, 181, 209, 39, 225, 224, 93, 192, 88, 211, 172, 22, 207])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
