@@ -625,7 +625,7 @@ final class NoxKingEngine: ObservableObject {
     }()
     @Published var securityBlockedReason: String?
     @Published var isDeviceWhitelisted = false
-    static let ipaVersion = "2.0"
+    static let ipaVersion = "2.3"
     @Published var isCheckingWhitelist = false
     @Published var sessionLogs: [NoxSessionLog] = []
 
@@ -841,11 +841,13 @@ final class NoxKingEngine: ObservableObject {
             req.setValue("application/json", forHTTPHeaderField: "Accept")
             req.setValue(reqNonce, forHTTPHeaderField: "X-Nox-Nonce")
             req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: "X-Nox-Ts")
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: "X-NOX-IPA-Version")
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
                 "deviceSystem": "iOS \(AppInfo.osVersion)",
-                "deviceId": hardwareDeviceID
+                "deviceId": hardwareDeviceID,
+                "ipaVersion": Self.ipaVersion
             ]
             req.httpBody = try JSONEncoder().encode(body)
 
