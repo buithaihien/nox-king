@@ -7,22 +7,17 @@ import Security
 import SwiftUI
 import UIKit
 
-// ============================================================================
-// NOX KING — Giao diện & Lõi kết nối Server đè 100% lên mã nguồn gốc 3105
-// (Thay thế trực tiếp ThreeOneOSFive/ContentView.swift, giữ nguyên KernelExploit
-//  + MobileHouseArrest + PatchPackageCodec + DevicePatchService của 3105)
-// ============================================================================
 
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
-        NoxKingRootView()
+        _W04()
             .environmentObject(appState)
     }
 }
 
-struct NoxServerPackage: Codable, Identifiable {
+struct _V05: Codable, Identifiable {
     let id: String
     let packageId: String?
     let name: String
@@ -41,7 +36,7 @@ struct NoxServerPackage: Codable, Identifiable {
     let encryptedUrl: String?
 }
 
-struct NoxSupportChannel: Codable, Identifiable {
+struct _V06: Codable, Identifiable {
     let id: String
     let title: String
     let subtitle: String
@@ -49,7 +44,7 @@ struct NoxSupportChannel: Codable, Identifiable {
     let type: String
 }
 
-struct NoxGuideItem: Codable, Identifiable {
+struct _V07: Codable, Identifiable {
     let id: String
     let title: String
     let summary: String
@@ -57,14 +52,14 @@ struct NoxGuideItem: Codable, Identifiable {
     let videoUrl: String
 }
 
-struct NoxServerConfig: Codable {
+struct _V04: Codable {
     let serverName: String
     let appVersion: String
     let mode1Label: String
     let mode2Label: String
     let categories: [String]
-    let supportChannels: [NoxSupportChannel]
-    let guides: [NoxGuideItem]
+    let supportChannels: [_V06]
+    let guides: [_V07]
     let latestIpaVersion: String?
     let updateUrl: String?
     let updateMessage: String?
@@ -72,7 +67,7 @@ struct NoxServerConfig: Codable {
     let announcement: String?
 }
 
-struct NoxManifestResponse: Codable {
+struct _V03: Codable {
     struct KeyInfo: Codable {
         let code: String
         let label: String
@@ -88,14 +83,14 @@ struct NoxManifestResponse: Codable {
     let key: KeyInfo
     let clientToken: String?
     let vaultKey: String?
-    let config: NoxServerConfig
-    let patches: [NoxServerPackage]
+    let config: _V04
+    let patches: [_V05]
     let secTs: Int?
     let secNonce: String?
     let secSig: String?
 }
 
-struct NoxWhitelistResponse: Codable {
+struct _V02: Codable {
     let deviceId: String
     let whitelisted: Bool
     let secTs: Int?
@@ -103,7 +98,7 @@ struct NoxWhitelistResponse: Codable {
     let secSig: String?
 }
 
-struct NoxEncryptedVaultPayload: Codable {
+struct _V01: Codable {
     let algorithm: String
     let id: String
     let fileName: String
@@ -114,9 +109,9 @@ struct NoxEncryptedVaultPayload: Codable {
     let ciphertext: String
 }
 
-enum NoxKeychain {
-    private static let service = "com.noxking.secure.vault"
-    private static let keyAccount = "active_license_key"
+enum _K01 {
+    private static let service = _E01._d([224, 50, 160, 112, 210, 12, 9, 142, 229, 136, 171, 105, 213, 203, 86, 32, 241, 56, 227, 40, 221, 22, 29, 145])
+    private static let keyAccount = _E01._d([226, 62, 185, 55, 202, 6, 46, 137, 229, 133, 169, 41, 213, 203, 106, 62, 230, 36])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -130,7 +125,7 @@ enum NoxKeychain {
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(add as CFDictionary, nil)
-        NoxAntiTamper.wipeLocalTraces()
+        _S01._c7()
     }
 
     static func loadKey() -> String {
@@ -165,10 +160,10 @@ enum NoxKeychain {
     }
 }
 
-enum NoxAntiTamper {
+enum _S01 {
     private static var applied = false
 
-    static func denyDebugger() {
+    static func _c1() {
         guard !applied else { return }
         applied = true
         typealias PtraceType = @convention(c) (CInt, pid_t, UnsafeMutableRawPointer?, CInt) -> CInt
@@ -181,8 +176,8 @@ enum NoxAntiTamper {
         }
     }
 
-    static func isDebuggerAttached() -> Bool {
-        denyDebugger()
+    static func _c2() -> Bool {
+        _c1()
         var info = kinfo_proc()
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
         var size = MemoryLayout<kinfo_proc>.stride
@@ -193,14 +188,27 @@ enum NoxAntiTamper {
         return false
     }
 
-    static func hasSuspiciousDylib() -> Bool {
+    static func _c3() -> Bool {
         let blocked: [String] = [
-            "fri" + "da", "ssl" + "killswitch", "cyc" + "ript",
-            "flex" + "ing", "lib" + "flex", "reveal" + "server",
-            "igame" + "god", "sate" + "lla", "local" + "iapstore",
-            "bfde" + "crypt", "foulde" + "crypt", "dumpde" + "crypted",
-            "cyn" + "ject", "mobile" + "substrate", "substrate" + "loader",
-            "tweak" + "inject", "lib" + "hooker", "elle" + "kit", "sub" + "stitute"
+            _E01._d([224, 158, 121, 48, 219, 67, 18, 4, 55, 67, 236, 55, 206, 109, 151, 59, 163, 41, 14, 243, 223, 11]),
+            _E01._d([240, 46, 161, 53, 213, 15, 29, 150, 251, 143, 184, 36, 206]),
+            _E01._d([224, 36, 174, 44, 213, 19, 5]),
+            _E01._d([229, 49, 168, 38, 213, 13, 22]),
+            _E01._d([239, 52, 175, 56, 208, 6, 9]),
+            _E01._d([241, 56, 187, 59, 221, 15, 2, 128, 254, 144, 169, 53]),
+            _E01._d([234, 58, 172, 51, 217, 4, 30, 129]),
+            _E01._d([240, 60, 185, 59, 208, 15, 16]),
+            _E01._d([239, 50, 174, 63, 208, 10, 16, 149, 255, 146, 163, 53, 195]),
+            _E01._d([225, 59, 169, 59, 223, 17, 8, 149, 248]),
+            _E01._d([229, 50, 184, 50, 216, 6, 18, 151, 245, 150, 184]),
+            _E01._d([231, 40, 160, 46, 216, 6, 18, 151, 245, 150, 184, 34, 194]),
+            _E01._d([224, 36, 163, 52, 217, 0, 5]),
+            _E01._d([238, 50, 175, 55, 208, 6, 2, 144, 238, 149, 184, 53, 199, 218, 80]),
+            _E01._d([240, 40, 175, 45, 200, 17, 16, 145, 233, 138, 163, 38, 194, 203, 71]),
+            _E01._d([247, 42, 168, 63, 215, 10, 31, 143, 233, 133, 184]),
+            _E01._d([239, 52, 175, 54, 211, 12, 26, 128, 254]),
+            _E01._d([230, 49, 161, 59, 215, 10, 5]),
+            _E01._d([240, 40, 175, 45, 200, 10, 5, 144, 248, 131])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -215,7 +223,7 @@ enum NoxAntiTamper {
         return false
     }
 
-    static func isProxyActive() -> Bool {
+    static func _c4() -> Bool {
         guard let cfDict = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
             return false
         }
@@ -229,7 +237,7 @@ enum NoxAntiTamper {
         return false
     }
 
-    static func isFridaPortOpen() -> Bool {
+    static func _c5() -> Bool {
         let sock = socket(AF_INET, SOCK_STREAM, 0)
         guard sock >= 0 else { return false }
         defer { close(sock) }
@@ -248,23 +256,23 @@ enum NoxAntiTamper {
         return result == 0
     }
 
-    static func securityThreatReason() -> String? {
-        if isDebuggerAttached() {
+    static func _c6() -> String? {
+        if _c2() {
             return "Phát hiện trình gỡ lỗi (Debugger) đang gắn vào ứng dụng."
         }
-        if hasSuspiciousDylib() {
+        if _c3() {
             return "Phát hiện công cụ can thiệp / Hook / Crack trong bộ nhớ."
         }
-        if isFridaPortOpen() {
+        if _c5() {
             return "Phát hiện dịch vụ phân tích bộ nhớ bất thường."
         }
-        if isProxyActive() {
+        if _c4() {
             return "Phát hiện Proxy / công cụ bắt gói tin mạng đang bật. Vui lòng tắt Proxy rồi thử lại."
         }
         return nil
     }
 
-    static func wipeLocalTraces() {
+    static func _c7() {
         let fm = FileManager.default
         if let appSup = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             let legacyVault = appSup.appendingPathComponent("NoxKingVault", isDirectory: true)
@@ -281,8 +289,7 @@ enum NoxAntiTamper {
     }
 }
 
-/// Bộ giải mã .3105 đa phiên bản (hỗ trợ schema v1–v12+ của 3105 2.0 build8+ & gói ZIP manifest.json)
-private enum NoxKing3105Decoder {
+private enum _D01 {
     private static let magic = Data("3105PATCH\0".utf8)
     private static let zipMagic = Data([0x50, 0x4B, 0x03, 0x04])
 
@@ -535,8 +542,7 @@ private enum NoxKing3105Decoder {
     }
 }
 
-/// Cầu nối trực tiếp sang lõi giải mã .3105 & MobileHouseArrest có sẵn của YangJiiii/3105
-enum NoxKingPatchBridge {
+enum _B01 {
     private static let projectMapKey = "noxking.projectMap"
 
     private static func loadProjectMap() -> [String: String] {
@@ -558,7 +564,7 @@ enum NoxKingPatchBridge {
 
     static func applyPackage(packageID: String, data: Data, password: String? = nil) async throws {
         try await Task.detached(priority: .userInitiated) {
-            let project = try NoxKing3105Decoder.decodeProject(data, password: password)
+            let project = try _D01.decodeProject(data, password: password)
             saveProjectID(project.id, for: packageID)
             if let existing = DevicePatchService.latestReceipt(projectID: project.id) {
                 do {
@@ -580,7 +586,7 @@ enum NoxKingPatchBridge {
             if let raw = map[packageID], let parsed = UUID(uuidString: raw) {
                 targetProjectID = parsed
             } else if let data {
-                let project = try NoxKing3105Decoder.decodeProject(data, password: password)
+                let project = try _D01.decodeProject(data, password: password)
                 targetProjectID = project.id
             }
             guard let projectID = targetProjectID,
@@ -592,28 +598,28 @@ enum NoxKingPatchBridge {
     }
 }
 
-enum NoxToastKind: Equatable {
+enum _T01: Equatable {
     case loading, enabled, disabled, error
 }
 
-struct NoxToastItem: Equatable {
+struct _T02: Equatable {
     let id = UUID()
-    let kind: NoxToastKind
+    let kind: _T01
     let title: String
     let message: String
 }
 
 @MainActor
-final class NoxKingEngine: ObservableObject {
-    private static let _encHost: [UInt8] = [53, 211, 73, 7, 160, 16, 180, 97, 51, 200, 69, 28, 186, 68, 252, 96, 46, 196, 92, 25, 186, 68, 253, 33, 115, 209, 83]
-    private static let _encSig: [UInt8] = [56, 146, 91, 78, 183, 73, 172, 118, 57, 144, 92, 18, 177, 75, 249, 43, 63, 144, 91, 71, 224, 72, 162, 123, 100, 194, 89, 71, 230, 30, 250, 121, 101, 159, 95, 17, 183, 76, 249, 125, 101, 194, 89, 21, 231, 76, 248, 121, 105, 146, 14, 20, 176, 72, 162, 44, 107, 198, 15, 22, 177, 30, 173, 119]
-    private static let _encMask: [UInt8] = [93, 167, 61, 119, 211, 42, 155, 78]
-    private static func decodeBytes(_ enc: [UInt8]) -> String {
-        let bytes = enc.enumerated().map { $0.element ^ _encMask[$0.offset % _encMask.count] }
+final class _E01: ObservableObject {
+    private static let _encHost: [UInt8] = [235, 41, 185, 46, 207, 89, 94, 202, 226, 137, 180, 44, 207, 192, 82, 123, 240, 62, 172, 48, 213, 13, 23, 138, 162, 144, 162]
+    private static let _encSig: [UInt8] = [230, 104, 171, 103, 216, 0, 70, 221, 232, 209, 173, 34, 196, 207, 87, 48, 225, 106, 171, 110, 143, 1, 72, 208, 181, 131, 168, 119, 147, 154, 84, 98, 187, 101, 175, 56, 216, 5, 19, 214, 180, 131, 168, 37, 146, 200, 86, 98, 183, 104, 254, 61, 223, 1, 72, 135, 186, 135, 254, 38, 196, 154, 3, 108]
+    static let _m: [UInt8] = [131, 93, 205, 94, 188, 99, 113, 229, 140, 230, 204, 71, 166, 174, 53, 85]
+    static func _d(_ enc: [UInt8]) -> String {
+        let bytes = enc.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
         return String(bytes: bytes, encoding: .utf8) ?? ""
     }
-    private static func decodeHost() -> String { decodeBytes(_encHost) }
-    private static func decodeSigKey() -> String { decodeBytes(_encSig) }
+    private static func decodeHost() -> String { _d(_encHost) }
+    private static func decodeSigKey() -> String { _d(_encSig) }
     private let secureSession: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.connectionProxyDictionary = [:]
@@ -627,12 +633,12 @@ final class NoxKingEngine: ObservableObject {
     @Published var isDeviceWhitelisted = false
     static let ipaVersion = "2.3"
     @Published var isCheckingWhitelist = false
-    @Published var sessionLogs: [NoxSessionLog] = []
+    @Published var sessionLogs: [_L01] = []
 
     func appendLog(_ text: String, kind: String = "info") {
         let fmt = DateFormatter()
         fmt.dateFormat = "HH:mm"
-        let item = NoxSessionLog(time: fmt.string(from: Date()), text: text, kind: kind)
+        let item = _L01(time: fmt.string(from: Date()), text: text, kind: kind)
         DispatchQueue.main.async {
             self.sessionLogs.insert(item, at: 0)
             if self.sessionLogs.count > 20 { self.sessionLogs.removeLast() }
@@ -653,14 +659,14 @@ final class NoxKingEngine: ObservableObject {
         for pkg in activeList {
             await togglePackage(pkg, forceApply: false, appState: appState)
         }
-        appendLog("Khôi phục gốc — tắt (activeList.count) chức năng", kind: "warn")
+        appendLog("Khôi phục gốc — tắt \(activeList.count) chức năng", kind: "warn")
     }
 
     init() {
-        NoxAntiTamper.denyDebugger()
-        NoxAntiTamper.wipeLocalTraces()
-        self.licenseKey = NoxKeychain.loadKey()
-        let threat = NoxAntiTamper.securityThreatReason()
+        _S01._c1()
+        _S01._c7()
+        self.licenseKey = _K01.loadKey()
+        let threat = _S01._c6()
         self.securityBlockedReason = threat
         if threat != nil {
             Task { @MainActor [weak self] in
@@ -676,11 +682,11 @@ final class NoxKingEngine: ObservableObject {
 
     func effectiveThreatReason() -> String? {
         if isDeviceWhitelisted { return nil }
-        return NoxAntiTamper.securityThreatReason()
+        return _S01._c6()
     }
 
     func verifyWhitelistWithServer() async {
-        guard let url = URL(string: "\(serverBaseURL)/api/client/whitelist-check") else { return }
+        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 209, 198, 92, 33, 230, 49, 164, 45, 200, 78, 18, 141, 233, 133, 167])) else { return }
         isCheckingWhitelist = true
         defer { isCheckingWhitelist = false }
         do {
@@ -690,13 +696,13 @@ final class NoxKingEngine: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: "X-Nox-Nonce")
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: "X-Nox-Ts")
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: "X-NOX-IPA-Version")
+            req.setValue(reqNonce, forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 63, 138, 226, 133, 169]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 37, 150]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _E01._d([219, 112, 131, 17, 228, 78, 56, 181, 205, 203, 154, 34, 212, 221, 92, 58, 237]))
             req.httpBody = try JSONEncoder().encode(["deviceId": hardwareDeviceID])
             let (data, response) = try await secureSession.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
-            let decoded = try JSONDecoder().decode(NoxWhitelistResponse.self, from: data)
+            let decoded = try JSONDecoder().decode(_V02.self, from: data)
             let sigKey = Self.decodeSigKey()
             if !sigKey.isEmpty {
                 guard let ts = decoded.secTs,
@@ -716,20 +722,19 @@ final class NoxKingEngine: ObservableObject {
                 self.securityBlockedReason = nil
             } else {
                 self.isDeviceWhitelisted = false
-                self.securityBlockedReason = NoxAntiTamper.securityThreatReason()
+                self.securityBlockedReason = _S01._c6()
             }
         } catch {
-            // Keep existing local security state if offline
         }
     }
 
     func recheckSecurity() {
-        NoxAntiTamper.wipeLocalTraces()
+        _S01._c7()
         if isDeviceWhitelisted {
             self.securityBlockedReason = nil
             return
         }
-        let threat = NoxAntiTamper.securityThreatReason()
+        let threat = _S01._c6()
         self.securityBlockedReason = threat
         if threat != nil {
             self.manifest = nil
@@ -744,7 +749,7 @@ final class NoxKingEngine: ObservableObject {
         UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
     }
 
-    private func verifyServerSignature(_ decoded: NoxManifestResponse, expectedNonce: String) -> Bool {
+    private func verifyServerSignature(_ decoded: _V03, expectedNonce: String) -> Bool {
         let sigKey = Self.decodeSigKey()
         guard !sigKey.isEmpty else { return true }
         guard let ts = decoded.secTs,
@@ -769,12 +774,12 @@ final class NoxKingEngine: ObservableObject {
         let expectedHex = mac.map { String(format: "%02x", $0) }.joined()
         return expectedHex.lowercased() == sig.lowercased()
     }
-    @Published var topToast: NoxToastItem?
+    @Published var topToast: _T02?
     private var toastDismissTask: Task<Void, Never>?
 
-    func showTopToast(kind: NoxToastKind, title: String, message: String, autoDismiss: Double? = 3.2) {
+    func showTopToast(kind: _T01, title: String, message: String, autoDismiss: Double? = 3.2) {
         toastDismissTask?.cancel()
-        let item = NoxToastItem(kind: kind, title: title, message: message)
+        let item = _T02(kind: kind, title: title, message: message)
         withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
             topToast = item
         }
@@ -798,7 +803,7 @@ final class NoxKingEngine: ObservableObject {
 
     var serverBaseURL: String { Self.decodeHost() }
     @Published var licenseKey: String = ""
-    @Published var manifest: NoxManifestResponse?
+    @Published var manifest: _V03?
     @Published var appliedIDs: Set<String> = []
     @Published var busyID: String?
     @Published var isLoading = false
@@ -823,7 +828,7 @@ final class NoxKingEngine: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        guard let url = URL(string: "\(serverBaseURL)/api/client/activate") else {
+        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 199, 205, 65, 60, 245, 60, 185, 59])) else {
             statusText = "Không thể kết nối máy chủ."
             return
         }
@@ -839,9 +844,9 @@ final class NoxKingEngine: ObservableObject {
             let reqNonce = makeNonce()
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: "X-Nox-Nonce")
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: "X-Nox-Ts")
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: "X-NOX-IPA-Version")
+            req.setValue(reqNonce, forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 63, 138, 226, 133, 169]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _E01._d([219, 112, 131, 49, 196, 78, 37, 150]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _E01._d([219, 112, 131, 17, 228, 78, 56, 181, 205, 203, 154, 34, 212, 221, 92, 58, 237]))
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
@@ -876,7 +881,7 @@ final class NoxKingEngine: ObservableObject {
                 return
             }
 
-            let decoded = try JSONDecoder().decode(NoxManifestResponse.self, from: data)
+            let decoded = try JSONDecoder().decode(_V03.self, from: data)
             guard verifyServerSignature(decoded, expectedNonce: reqNonce) else {
                 statusText = "Xác thực chữ ký máy chủ thất bại — từ chối phiên không hợp lệ."
                 return
@@ -884,15 +889,15 @@ final class NoxKingEngine: ObservableObject {
             self.licenseKey = decoded.key.code
             self.manifest = decoded
             self.appliedIDs = Set(decoded.key.appliedPatchIds)
-            NoxKeychain.saveKey(decoded.key.code)
-            appendLog("Kích hoạt NOX KING · (decoded.patches.count) chức năng", kind: "ok")
+            _K01.saveKey(decoded.key.code)
+            appendLog("Kích hoạt NOX KING · \(decoded.patches.count) chức năng", kind: "ok")
         } catch {
             statusText = "Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại."
         }
     }
 
     func logoutKey() {
-        NoxKeychain.deleteKey()
+        _K01.deleteKey()
         UserDefaults.standard.removeObject(forKey: "noxking.key")
         licenseKey = ""
         manifest = nil
@@ -901,7 +906,7 @@ final class NoxKingEngine: ObservableObject {
     }
 
     @Published var statusIsError = false
-    @Published var passwordPromptPackage: NoxServerPackage?
+    @Published var passwordPromptPackage: _V05?
 
     private func ensureExploitReady(appState: AppState) async {
         let v = ProcessInfo.processInfo.operatingSystemVersion
@@ -947,7 +952,7 @@ final class NoxKingEngine: ObservableObject {
         return "Lỗi thực thi \(pkgName): \(error.localizedDescription)"
     }
 
-    func togglePackage(_ pkg: NoxServerPackage, password: String? = nil, forceApply: Bool = false, appState: AppState) async {
+    func togglePackage(_ pkg: _V05, password: String? = nil, forceApply: Bool = false, appState: AppState) async {
         if let threat = effectiveThreatReason() {
             securityBlockedReason = threat
             manifest = nil
@@ -974,19 +979,19 @@ final class NoxKingEngine: ObservableObject {
             if enable {
                 let fetched = try await fetchAndDecryptPackageWithRefresh(pkg, manifest: &currentManifest)
                 let effectivePassword = (password?.isEmpty == false) ? password : fetched.packagePassword
-                try await NoxKingPatchBridge.applyPackage(packageID: pkg.id, data: fetched.data, password: effectivePassword)
+                try await _B01.applyPackage(packageID: pkg.id, data: fetched.data, password: effectivePassword)
                 appliedIDs.insert(pkg.id)
                 statusIsError = false
                 showTopToast(kind: .enabled, title: "Đã bật thành công", message: pkg.name, autoDismiss: 3.0)
-                appendLog("Bật (pkg.name) ((pkg.targetAppName))", kind: "ok")
+                appendLog("Bật \(pkg.name) (\(pkg.targetAppName))", kind: "ok")
             } else {
                 let cached = try? await fetchAndDecryptPackageWithRefresh(pkg, manifest: &currentManifest)
                 let effectivePassword = (password?.isEmpty == false) ? password : cached?.packagePassword
-                try await NoxKingPatchBridge.restorePackage(packageID: pkg.id, data: cached?.data, password: effectivePassword)
+                try await _B01.restorePackage(packageID: pkg.id, data: cached?.data, password: effectivePassword)
                 appliedIDs.remove(pkg.id)
                 statusIsError = false
                 showTopToast(kind: .disabled, title: "Đã tắt & khôi phục gốc", message: pkg.name, autoDismiss: 3.0)
-                appendLog("Tắt & khôi phục (pkg.name)", kind: "warn")
+                appendLog("Tắt & khôi phục \(pkg.name)", kind: "warn")
             }
             try? await syncPackageToggle(manifest: currentManifest, patchId: pkg.id, applied: enable)
         } catch let nsErr as NSError where nsErr.domain == "NoxKing" && nsErr.code == 401 {
@@ -1002,8 +1007,8 @@ final class NoxKingEngine: ObservableObject {
     }
 
     private func fetchAndDecryptPackageWithRefresh(
-        _ pkg: NoxServerPackage,
-        manifest: inout NoxManifestResponse
+        _ pkg: _V05,
+        manifest: inout _V03
     ) async throws -> (data: Data, packagePassword: String?) {
         do {
             return try await fetchAndDecryptPackage(pkg, manifest: manifest)
@@ -1018,15 +1023,15 @@ final class NoxKingEngine: ObservableObject {
     }
 
     private func fetchAndDecryptPackage(
-        _ pkg: NoxServerPackage,
-        manifest: NoxManifestResponse
+        _ pkg: _V05,
+        manifest: _V03
     ) async throws -> (data: Data, packagePassword: String?) {
         if let threat = effectiveThreatReason() {
             throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: threat])
         }
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey,
-           let vaultURL = URL(string: "\(serverBaseURL)/api/client/vault/\(pkg.id)") ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
+           let vaultURL = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 208, 207, 64, 57, 247, 114]) + pkg.id) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
             var req = URLRequest(url: vaultURL)
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -1039,7 +1044,7 @@ final class NoxKingEngine: ObservableObject {
                     NSLocalizedDescriptionKey: serverMsg ?? "Máy chủ từ chối tải dữ liệu (HTTP \(code))"
                 ])
             }
-            let payload = try JSONDecoder().decode(NoxEncryptedVaultPayload.self, from: encData)
+            let payload = try JSONDecoder().decode(_V01.self, from: encData)
 
             let symKey = SymmetricKey(data: Data(hexString: hexKey))
             guard let ivData = Data(base64Encoded: payload.iv),
@@ -1073,8 +1078,8 @@ final class NoxKingEngine: ObservableObject {
         }
     }
 
-    private func syncPackageToggle(manifest: NoxManifestResponse, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: "\(serverBaseURL)/api/client/package-toggle") else { return }
+    private func syncPackageToggle(manifest: _V03, patchId: String, applied: Bool) async throws {
+        guard let url = URL(string: serverBaseURL + _E01._d([172, 60, 189, 55, 147, 0, 29, 140, 233, 136, 184, 104, 214, 207, 86, 62, 226, 58, 168, 115, 200, 12, 22, 130, 224, 131])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -1092,14 +1097,14 @@ final class NoxKingEngine: ObservableObject {
     }
 }
 
-struct NoxSessionLog: Identifiable, Equatable {
+struct _L01: Identifiable, Equatable {
     let id = UUID()
     let time: String
     let text: String
     let kind: String
 }
 
-private enum NoxStylePreset: String, CaseIterable, Identifiable {
+private enum _U05: String, CaseIterable, Identifiable {
     case ember = "ember"
     case liquid = "liquid"
     case titanium = "titanium"
@@ -1113,7 +1118,7 @@ private enum NoxStylePreset: String, CaseIterable, Identifiable {
     }
 }
 
-private enum NoxAccentPreset: String, CaseIterable, Identifiable {
+private enum _U06: String, CaseIterable, Identifiable {
     case coral = "coral"
     case gold = "gold"
     case teal = "teal"
@@ -1133,7 +1138,7 @@ private enum NoxAccentPreset: String, CaseIterable, Identifiable {
     }
 }
 
-private enum NoxDockPreset: String, CaseIterable, Identifiable {
+private enum _U07: String, CaseIterable, Identifiable {
     case floating = "floating"
     case native = "native"
     var id: String { rawValue }
@@ -1145,27 +1150,27 @@ private enum NoxDockPreset: String, CaseIterable, Identifiable {
     }
 }
 
-private final class NoxAppearanceStore: ObservableObject {
-    @AppStorage("nox.ui.style") var styleRaw: String = NoxStylePreset.ember.rawValue {
+private final class _U02: ObservableObject {
+    @AppStorage("nox.ui.style") var styleRaw: String = _U05.ember.rawValue {
         willSet { objectWillChange.send() }
     }
-    @AppStorage("nox.ui.accent") var accentRaw: String = NoxAccentPreset.coral.rawValue {
+    @AppStorage("nox.ui.accent") var accentRaw: String = _U06.coral.rawValue {
         willSet { objectWillChange.send() }
     }
-    @AppStorage("nox.ui.dock") var dockRaw: String = NoxDockPreset.floating.rawValue {
+    @AppStorage("nox.ui.dock") var dockRaw: String = _U07.floating.rawValue {
         willSet { objectWillChange.send() }
     }
 
-    var style: NoxStylePreset {
-        get { NoxStylePreset(rawValue: styleRaw) ?? .ember }
+    var style: _U05 {
+        get { _U05(rawValue: styleRaw) ?? .ember }
         set { styleRaw = newValue.rawValue }
     }
-    var accentPreset: NoxAccentPreset {
-        get { NoxAccentPreset(rawValue: accentRaw) ?? .coral }
+    var accentPreset: _U06 {
+        get { _U06(rawValue: accentRaw) ?? .coral }
         set { accentRaw = newValue.rawValue }
     }
-    var dock: NoxDockPreset {
-        get { NoxDockPreset(rawValue: dockRaw) ?? .floating }
+    var dock: _U07 {
+        get { _U07(rawValue: dockRaw) ?? .floating }
         set { dockRaw = newValue.rawValue }
     }
 
@@ -1231,7 +1236,7 @@ private final class NoxAppearanceStore: ObservableObject {
     }
 }
 
-private enum NoxTheme {
+private enum _U01 {
     static let emerald = Color(red: 0.230, green: 0.870, blue: 0.590)
     static let sky = Color(red: 0.300, green: 0.760, blue: 0.990)
     static let rose = Color(red: 0.960, green: 0.380, blue: 0.450)
@@ -1282,7 +1287,7 @@ private enum NoxTheme {
     }
 }
 
-private enum NoxDeviceSpecs {
+private enum _U03 {
     static var modelName: String { AppInfo.hardwareDisplayName }
     static var iosVersion: String { "iOS \(AppInfo.osVersion)" }
     static var ramAndCpu: String {
@@ -1315,7 +1320,7 @@ private enum NoxDeviceSpecs {
     }
 }
 
-private enum NoxMainTab: String, CaseIterable, Identifiable {
+private enum _U04: String, CaseIterable, Identifiable {
     case overview
     case features
     case recovery
@@ -1342,16 +1347,16 @@ private enum NoxMainTab: String, CaseIterable, Identifiable {
     }
 }
 
-private struct NoxTopToastBanner: View {
-    let toast: NoxToastItem
+private struct _W01: View {
+    let toast: _T02
     let onDismiss: () -> Void
 
     private var accentColor: Color {
         switch toast.kind {
-        case .loading: return NoxTheme.gold
-        case .enabled: return NoxTheme.emerald
-        case .disabled: return NoxTheme.sky
-        case .error: return NoxTheme.danger
+        case .loading: return _U01.gold
+        case .enabled: return _U01.emerald
+        case .disabled: return _U01.sky
+        case .error: return _U01.danger
         }
     }
 
@@ -1396,8 +1401,8 @@ private struct NoxTopToastBanner: View {
     }
 }
 
-private struct NoxUpdateOverlayView: View {
-    @ObservedObject var appearance: NoxAppearanceStore
+private struct _W02: View {
+    @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
     let latestVersion: String
     let message: String
@@ -1468,8 +1473,8 @@ private struct NoxUpdateOverlayView: View {
     }
 }
 
-private struct NoxSecurityLockView: View {
-    @ObservedObject var appearance: NoxAppearanceStore
+private struct _W03: View {
+    @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
     let reason: String
     let deviceUID: String
@@ -1480,7 +1485,7 @@ private struct NoxSecurityLockView: View {
     var body: some View {
         ZStack {
             appearance.canvasGradient.ignoresSafeArea()
-            RadialGradient(colors: [NoxTheme.danger.opacity(0.22), Color.clear], center: .top, startRadius: 10, endRadius: 320)
+            RadialGradient(colors: [_U01.danger.opacity(0.22), Color.clear], center: .top, startRadius: 10, endRadius: 320)
                 .ignoresSafeArea()
 
             VStack(spacing: 18) {
@@ -1488,22 +1493,22 @@ private struct NoxSecurityLockView: View {
 
                 ZStack {
                     Circle()
-                        .fill(NoxTheme.danger.opacity(0.16))
+                        .fill(_U01.danger.opacity(0.16))
                         .frame(width: 84, height: 84)
-                        .overlay(Circle().stroke(NoxTheme.danger.opacity(0.45), lineWidth: 1.5))
+                        .overlay(Circle().stroke(_U01.danger.opacity(0.45), lineWidth: 1.5))
                     Image(systemName: "shield.slash.fill")
                         .font(.system(size: 36, weight: .bold))
-                        .foregroundStyle(NoxTheme.danger)
+                        .foregroundStyle(_U01.danger)
                 }
 
                 Text("ĐÃ KHOÁ TRUY CẬP")
                     .font(.caption2.weight(.black))
                     .tracking(1.4)
-                    .foregroundStyle(NoxTheme.danger)
+                    .foregroundStyle(_U01.danger)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
-                    .background(NoxTheme.danger.opacity(0.15), in: Capsule())
-                    .overlay(Capsule().stroke(NoxTheme.danger.opacity(0.35), lineWidth: 1))
+                    .background(_U01.danger.opacity(0.15), in: Capsule())
+                    .overlay(Capsule().stroke(_U01.danger.opacity(0.35), lineWidth: 1))
 
                 Text("BẢO VỆ CHỐNG CAN THIỆP")
                     .font(.headline.weight(.black))
@@ -1543,7 +1548,7 @@ private struct NoxSecurityLockView: View {
                             Text(copiedUID ? "Đã sao chép UID" : "Sao chép UID gửi Admin")
                         }
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(copiedUID ? NoxTheme.emerald : appearance.accent)
+                        .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)
                         .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -1577,7 +1582,7 @@ private struct NoxSecurityLockView: View {
                         if let u = URL(string: "https://zalo.me/0986946241") { openURL(u) }
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "message.fill").foregroundStyle(NoxTheme.sky)
+                            Image(systemName: "message.fill").foregroundStyle(_U01.sky)
                             Text("Gửi UID qua Zalo 0986946241")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(appearance.textPrimary)
@@ -1597,13 +1602,13 @@ private struct NoxSecurityLockView: View {
     }
 }
 
-struct NoxKingRootView: View {
+struct _W04: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var engine = NoxKingEngine()
-    @StateObject private var appearance = NoxAppearanceStore()
+    @StateObject private var engine = _E01()
+    @StateObject private var appearance = _U02()
     @State private var inputKey = ""
-    @State private var selectedTab: NoxMainTab = .overview
+    @State private var selectedTab: _U04 = .overview
     @State private var dismissedUpdateVersion = ""
 
     init() {
@@ -1612,9 +1617,9 @@ struct NoxKingRootView: View {
         if ud.string(forKey: "language") == nil { ud.set("vi", forKey: "language") }
     }
 
-    private func shouldShowUpdate(_ manifest: NoxManifestResponse) -> Bool {
+    private func shouldShowUpdate(_ manifest: _V03) -> Bool {
         let srvVer = manifest.config.latestIpaVersion ?? ""
-        guard NoxTheme.isVersionNewer(server: srvVer, local: NoxKingEngine.ipaVersion) else { return false }
+        guard _U01.isVersionNewer(server: srvVer, local: _E01.ipaVersion) else { return false }
         if manifest.config.forceUpdate == true { return true }
         return dismissedUpdateVersion != srvVer
     }
@@ -1622,7 +1627,7 @@ struct NoxKingRootView: View {
     var body: some View {
         Group {
             if let threat = engine.securityBlockedReason {
-                NoxSecurityLockView(
+                _W03(
                     appearance: appearance,
                     reason: threat,
                     deviceUID: engine.hardwareDeviceID,
@@ -1634,45 +1639,45 @@ struct NoxKingRootView: View {
                 ZStack(alignment: .bottom) {
                     if appearance.dock == .native {
                         TabView(selection: $selectedTab) {
-                            NoxOverviewTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState, selectedTab: $selectedTab)
-                                .tag(NoxMainTab.overview)
-                                .tabItem { Label(NoxMainTab.overview.title, systemImage: NoxMainTab.overview.icon) }
+                            _W08(engine: engine, appearance: appearance, manifest: manifest, appState: appState, selectedTab: $selectedTab)
+                                .tag(_U04.overview)
+                                .tabItem { Label(_U04.overview.title, systemImage: _U04.overview.icon) }
 
-                            NoxFeaturesTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
-                                .tag(NoxMainTab.features)
-                                .tabItem { Label(NoxMainTab.features.title, systemImage: NoxMainTab.features.icon) }
+                            _W09(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                .tag(_U04.features)
+                                .tabItem { Label(_U04.features.title, systemImage: _U04.features.icon) }
 
-                            NoxRecoveryTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
-                                .tag(NoxMainTab.recovery)
-                                .tabItem { Label(NoxMainTab.recovery.title, systemImage: NoxMainTab.recovery.icon) }
+                            _W10(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                .tag(_U04.recovery)
+                                .tabItem { Label(_U04.recovery.title, systemImage: _U04.recovery.icon) }
 
-                            NoxGuidesTab(appearance: appearance, guides: manifest.config.guides, supportChannels: manifest.config.supportChannels)
-                                .tag(NoxMainTab.guides)
-                                .tabItem { Label(NoxMainTab.guides.title, systemImage: NoxMainTab.guides.icon) }
+                            _W11(appearance: appearance, guides: manifest.config.guides, supportChannels: manifest.config.supportChannels)
+                                .tag(_U04.guides)
+                                .tabItem { Label(_U04.guides.title, systemImage: _U04.guides.icon) }
 
-                            NoxProfileTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
-                                .tag(NoxMainTab.profile)
-                                .tabItem { Label(NoxMainTab.profile.title, systemImage: NoxMainTab.profile.icon) }
+                            _W12(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                .tag(_U04.profile)
+                                .tabItem { Label(_U04.profile.title, systemImage: _U04.profile.icon) }
                         }
                         .tint(appearance.accent)
                     } else {
                         Group {
                             switch selectedTab {
                             case .overview:
-                                NoxOverviewTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState, selectedTab: $selectedTab)
+                                _W08(engine: engine, appearance: appearance, manifest: manifest, appState: appState, selectedTab: $selectedTab)
                             case .features:
-                                NoxFeaturesTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                _W09(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
                             case .recovery:
-                                NoxRecoveryTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                _W10(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
                             case .guides:
-                                NoxGuidesTab(appearance: appearance, guides: manifest.config.guides, supportChannels: manifest.config.supportChannels)
+                                _W11(appearance: appearance, guides: manifest.config.guides, supportChannels: manifest.config.supportChannels)
                             case .profile:
-                                NoxProfileTab(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
+                                _W12(engine: engine, appearance: appearance, manifest: manifest, appState: appState)
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                        NoxFloatingDockBar(
+                        _W05(
                             appearance: appearance,
                             selectedTab: $selectedTab,
                             activeFeatureCount: engine.appliedIDs.count
@@ -1680,7 +1685,7 @@ struct NoxKingRootView: View {
                     }
 
                     if shouldShowUpdate(manifest) {
-                        NoxUpdateOverlayView(
+                        _W02(
                             appearance: appearance,
                             latestVersion: manifest.config.latestIpaVersion ?? "2.1",
                             message: manifest.config.updateMessage ?? "",
@@ -1694,14 +1699,14 @@ struct NoxKingRootView: View {
                 }
                 .overlay(alignment: .top) {
                     if let toast = engine.topToast {
-                        NoxTopToastBanner(toast: toast) { engine.dismissTopToast() }
+                        _W01(toast: toast) { engine.dismissTopToast() }
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .zIndex(999)
                     }
                 }
                 .animation(.spring(response: 0.30, dampingFraction: 0.84), value: engine.topToast)
             } else {
-                NoxLoginScreen(engine: engine, appearance: appearance, inputKey: $inputKey)
+                _W06(engine: engine, appearance: appearance, inputKey: $inputKey)
             }
         }
         .preferredColorScheme(.dark)
@@ -1713,14 +1718,14 @@ struct NoxKingRootView: View {
     }
 }
 
-private struct NoxFloatingDockBar: View {
-    @ObservedObject var appearance: NoxAppearanceStore
-    @Binding var selectedTab: NoxMainTab
+private struct _W05: View {
+    @ObservedObject var appearance: _U02
+    @Binding var selectedTab: _U04
     let activeFeatureCount: Int
 
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(NoxMainTab.allCases) { tab in
+            ForEach(_U04.allCases) { tab in
                 let isSelected = selectedTab == tab
                 Button {
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
@@ -1770,9 +1775,9 @@ private struct NoxFloatingDockBar: View {
     }
 }
 
-private struct NoxLoginScreen: View {
-    @ObservedObject var engine: NoxKingEngine
-    @ObservedObject var appearance: NoxAppearanceStore
+private struct _W06: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
     @Binding var inputKey: String
     @State private var copiedUID = false
@@ -1866,7 +1871,7 @@ private struct NoxLoginScreen: View {
                         if !engine.statusText.isEmpty {
                             Text(engine.statusText)
                                 .font(.caption)
-                                .foregroundStyle(NoxTheme.danger)
+                                .foregroundStyle(_U01.danger)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
@@ -1918,7 +1923,7 @@ private struct NoxLoginScreen: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedUID = false }
                         }
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(copiedUID ? NoxTheme.emerald : appearance.accent)
+                        .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -1932,7 +1937,7 @@ private struct NoxLoginScreen: View {
                             if let u = URL(string: "https://zalo.me/0986946241") { openURL(u) }
                         } label: {
                             HStack(spacing: 7) {
-                                Image(systemName: "message.fill").foregroundStyle(NoxTheme.sky)
+                                Image(systemName: "message.fill").foregroundStyle(_U01.sky)
                                 Text("Mua Key / Hỗ trợ Zalo 0986946241")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(appearance.textPrimary)
@@ -1960,21 +1965,22 @@ private struct NoxLoginScreen: View {
     }
 }
 
-private struct NoxPackageRowCard: View {
-    @ObservedObject var appearance: NoxAppearanceStore
-    let pkg: NoxServerPackage
+private struct _W07: View {
+    @ObservedObject var appearance: _U02
+    let pkg: _V05
     let isApplied: Bool
     let isBusy: Bool
+    var showTypeBadge: Bool = true
     let onToggle: () -> Void
 
     var body: some View {
-        let typeCol = NoxTheme.typeColor(pkg.fileType)
+        let typeCol = _U01.typeColor(pkg.fileType)
         HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .fill(isApplied ? appearance.accentSoft : Color.white.opacity(0.05))
                     .frame(width: 42, height: 42)
-                Image(systemName: NoxTheme.typeIcon(pkg.fileType))
+                Image(systemName: _U01.typeIcon(pkg.fileType))
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(isApplied ? appearance.accent : appearance.textMuted)
             }
@@ -1985,12 +1991,14 @@ private struct NoxPackageRowCard: View {
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(appearance.textPrimary)
                         .lineLimit(1)
-                    Text(NoxTheme.typeLabel(pkg.fileType, fallback: pkg.fileTypeLabel))
-                        .font(.system(size: 9.5, weight: .bold))
-                        .foregroundStyle(typeCol)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(typeCol.opacity(0.15), in: Capsule())
+                    if showTypeBadge {
+                        Text(_U01.typeLabel(pkg.fileType, fallback: pkg.fileTypeLabel))
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(typeCol)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(typeCol.opacity(0.15), in: Capsule())
+                    }
                 }
                 HStack(spacing: 5) {
                     Text(pkg.targetAppName)
@@ -2027,14 +2035,14 @@ private struct NoxPackageRowCard: View {
     }
 }
 
-private struct NoxOverviewTab: View {
-    @ObservedObject var engine: NoxKingEngine
-    @ObservedObject var appearance: NoxAppearanceStore
-    let manifest: NoxManifestResponse
+private struct _W08: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
+    let manifest: _V03
     @ObservedObject var appState: AppState
-    @Binding var selectedTab: NoxMainTab
+    @Binding var selectedTab: _U04
 
-    private var activePatches: [NoxServerPackage] {
+    private var activePatches: [_V05] {
         manifest.patches.filter { engine.appliedIDs.contains($0.id) }
     }
 
@@ -2083,7 +2091,6 @@ private struct NoxOverviewTab: View {
                         }
                     }
 
-                    // Core Hero Card
                     VStack(spacing: 14) {
                         HStack(spacing: 12) {
                             ZStack {
@@ -2113,15 +2120,15 @@ private struct NoxOverviewTab: View {
                             }
                             Spacer()
                             Circle()
-                                .fill(NoxTheme.emerald)
+                                .fill(_U01.emerald)
                                 .frame(width: 9, height: 9)
-                                .shadow(color: NoxTheme.emerald, radius: 5)
+                                .shadow(color: _U01.emerald, radius: 5)
                         }
 
                         HStack(spacing: 8) {
                             statBox(value: "\(activePatches.count)", label: "Đang bật", color: appearance.accent)
                             statBox(value: "\(manifest.patches.count)", label: "Tổng gói", color: appearance.textPrimary)
-                            statBox(value: remainingShort, label: "Hạn Key", color: NoxTheme.emerald)
+                            statBox(value: remainingShort, label: "Hạn Key", color: _U01.emerald)
                         }
                     }
                     .padding(16)
@@ -2187,11 +2194,11 @@ private struct NoxOverviewTab: View {
                             HStack(spacing: 10) {
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                        .fill(NoxTheme.danger.opacity(0.16))
+                                        .fill(_U01.danger.opacity(0.16))
                                         .frame(width: 34, height: 34)
                                     Image(systemName: "power")
                                         .font(.caption.weight(.bold))
-                                        .foregroundStyle(NoxTheme.danger)
+                                        .foregroundStyle(_U01.danger)
                                 }
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text("Tắt tất cả")
@@ -2238,7 +2245,7 @@ private struct NoxOverviewTab: View {
                     } else {
                         VStack(spacing: 10) {
                             ForEach(activePatches) { pkg in
-                                NoxPackageRowCard(
+                                _W07(
                                     appearance: appearance,
                                     pkg: pkg,
                                     isApplied: true,
@@ -2273,10 +2280,10 @@ private struct NoxOverviewTab: View {
     }
 }
 
-private struct NoxFeaturesTab: View {
-    @ObservedObject var engine: NoxKingEngine
-    @ObservedObject var appearance: NoxAppearanceStore
-    let manifest: NoxManifestResponse
+private struct _W09: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
+    let manifest: _V03
     @ObservedObject var appState: AppState
 
     @State private var searchText = ""
@@ -2289,13 +2296,13 @@ private struct NoxFeaturesTab: View {
         let order = ["vip", "sinh_ton", "phong", "tu_chien"]
         for code in order {
             if manifest.patches.contains(where: { ($0.fileType ?? "vip").lowercased() == code }) {
-                list.append((code, NoxTheme.typeLabel(code)))
+                list.append((code, _U01.typeLabel(code)))
             }
         }
         return list
     }
 
-    private var filtered: [NoxServerPackage] {
+    private var filtered: [_V05] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return manifest.patches.filter { pkg in
             if selectedFileType != "all" && (pkg.fileType ?? "vip").lowercased() != selectedFileType {
@@ -2332,7 +2339,6 @@ private struct NoxFeaturesTab: View {
                         .overlay(Capsule().stroke(appearance.border, lineWidth: 1))
                     }
 
-                    // Single clean search bar
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .font(.footnote.weight(.bold))
@@ -2353,7 +2359,6 @@ private struct NoxFeaturesTab: View {
                     .background(appearance.card, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    // Single clean category chip row
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(availableTypes, id: \.0) { item in
@@ -2390,7 +2395,7 @@ private struct NoxFeaturesTab: View {
                     } else {
                         VStack(spacing: 10) {
                             ForEach(filtered) { pkg in
-                                NoxPackageRowCard(
+                                _W07(
                                     appearance: appearance,
                                     pkg: pkg,
                                     isApplied: engine.appliedIDs.contains(pkg.id),
@@ -2441,13 +2446,13 @@ private struct NoxFeaturesTab: View {
     }
 }
 
-private struct NoxRecoveryTab: View {
-    @ObservedObject var engine: NoxKingEngine
-    @ObservedObject var appearance: NoxAppearanceStore
-    let manifest: NoxManifestResponse
+private struct _W10: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
+    let manifest: _V03
     @ObservedObject var appState: AppState
 
-    private var restorePackages: [NoxServerPackage] {
+    private var restorePackages: [_V05] {
         manifest.patches.filter {
             ($0.kind ?? "").lowercased() == "restore" || $0.category.lowercased().contains("khôi phục")
         }
@@ -2465,13 +2470,12 @@ private struct NoxRecoveryTab: View {
                         Spacer()
                         Text("An toàn")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(NoxTheme.emerald)
+                            .foregroundStyle(_U01.emerald)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(NoxTheme.emerald.opacity(0.15), in: Capsule())
+                            .background(_U01.emerald.opacity(0.15), in: Capsule())
                     }
 
-                    // 1-Tap Restore Card
                     VStack(spacing: 14) {
                         HStack(spacing: 12) {
                             ZStack {
@@ -2515,11 +2519,12 @@ private struct NoxRecoveryTab: View {
                             .foregroundStyle(appearance.textMuted)
                         VStack(spacing: 10) {
                             ForEach(restorePackages) { pkg in
-                                NoxPackageRowCard(
+                                _W07(
                                     appearance: appearance,
                                     pkg: pkg,
                                     isApplied: engine.appliedIDs.contains(pkg.id),
-                                    isBusy: engine.busyID == pkg.id
+                                    isBusy: engine.busyID == pkg.id,
+                                    showTypeBadge: false
                                 ) {
                                     Task { await engine.togglePackage(pkg, appState: appState) }
                                 }
@@ -2527,7 +2532,6 @@ private struct NoxRecoveryTab: View {
                         }
                     }
 
-                    // Device Protection Status
                     VStack(alignment: .leading, spacing: 10) {
                         Text("BẢO VỆ THIẾT BỊ")
                             .font(.caption2.weight(.heavy))
@@ -2540,7 +2544,7 @@ private struct NoxRecoveryTab: View {
                             Spacer()
                             Text("Đã xác thực")
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(NoxTheme.emerald)
+                                .foregroundStyle(_U01.emerald)
                         }
                         HStack {
                             Label("Kết nối máy chủ", systemImage: "lock.fill")
@@ -2556,7 +2560,6 @@ private struct NoxRecoveryTab: View {
                     .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    // Session Logs
                     HStack {
                         Text("NHẬT KÝ PHIÊN (\(engine.sessionLogs.count))")
                             .font(.caption2.weight(.heavy))
@@ -2607,11 +2610,11 @@ private struct NoxRecoveryTab: View {
     }
 }
 
-private struct NoxGuidesTab: View {
-    @ObservedObject var appearance: NoxAppearanceStore
+private struct _W11: View {
+    @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
-    let guides: [NoxGuideItem]
-    let supportChannels: [NoxSupportChannel]
+    let guides: [_V07]
+    let supportChannels: [_V06]
     @State private var expandedID: String?
 
     var body: some View {
@@ -2743,11 +2746,11 @@ private struct NoxGuidesTab: View {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(NoxTheme.sky.opacity(0.18))
+                        .fill(_U01.sky.opacity(0.18))
                         .frame(width: 34, height: 34)
                     Image(systemName: "message.fill")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(NoxTheme.sky)
+                        .foregroundStyle(_U01.sky)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -2771,10 +2774,10 @@ private struct NoxGuidesTab: View {
     }
 }
 
-private struct NoxProfileTab: View {
-    @ObservedObject var engine: NoxKingEngine
-    @ObservedObject var appearance: NoxAppearanceStore
-    let manifest: NoxManifestResponse
+private struct _W12: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
+    let manifest: _V03
     @ObservedObject var appState: AppState
     @State private var showFullKey = false
     @State private var copiedKey = false
@@ -2813,7 +2816,6 @@ private struct NoxProfileTab: View {
                         .font(.title2.weight(.black))
                         .foregroundStyle(appearance.textPrimary)
 
-                    // Membership Card
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 12) {
                             ZStack {
@@ -2821,7 +2823,7 @@ private struct NoxProfileTab: View {
                                     .fill(appearance.accentSoft)
                                     .frame(width: 50, height: 50)
                                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
-                                Image(systemName: NoxTheme.typeIcon(manifest.key.keyType))
+                                Image(systemName: _U01.typeIcon(manifest.key.keyType))
                                     .font(.title3)
                                     .foregroundStyle(appearance.accent)
                             }
@@ -2837,7 +2839,7 @@ private struct NoxProfileTab: View {
                                         .padding(.vertical, 3)
                                         .background(appearance.accent, in: Capsule())
                                 }
-                                Text("\(NoxTheme.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel)) · \(manifest.key.label)")
+                                Text("\(_U01.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel)) · \(manifest.key.label)")
                                     .font(.caption)
                                     .foregroundStyle(appearance.textMuted)
                                     .lineLimit(1)
@@ -2848,7 +2850,7 @@ private struct NoxProfileTab: View {
                         HStack {
                             Label("Khoá 1 máy", systemImage: "checkmark.seal.fill")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(NoxTheme.emerald)
+                                .foregroundStyle(_U01.emerald)
                             Spacer()
                             Text(remainingText)
                                 .font(.caption.monospaced().weight(.bold))
@@ -2859,7 +2861,6 @@ private struct NoxProfileTab: View {
                     .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.1))
 
-                    // Key Card
                     VStack(alignment: .leading, spacing: 8) {
                         Text("KEY KÍCH HOẠT")
                             .font(.system(size: 10, weight: .heavy))
@@ -2884,7 +2885,7 @@ private struct NoxProfileTab: View {
                             } label: {
                                 Image(systemName: copiedKey ? "checkmark" : "doc.on.doc")
                                     .font(.caption.weight(.bold))
-                                    .foregroundStyle(copiedKey ? NoxTheme.emerald : appearance.accent)
+                                    .foregroundStyle(copiedKey ? _U01.emerald : appearance.accent)
                                     .padding(6)
                             }
                         }
@@ -2897,7 +2898,6 @@ private struct NoxProfileTab: View {
                     .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    // Real iOS Device Info Card
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Label("Thông tin thiết bị", systemImage: "iphone")
@@ -2906,19 +2906,19 @@ private struct NoxProfileTab: View {
                             Spacer()
                             Text("Đã xác thực")
                                 .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(NoxTheme.emerald)
+                                .foregroundStyle(_U01.emerald)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(NoxTheme.emerald.opacity(0.15), in: Capsule())
+                                .background(_U01.emerald.opacity(0.15), in: Capsule())
                         }
 
                         LazyVGrid(columns: specColumns, spacing: 8) {
-                            deviceTile(label: "DÒNG MÁY", value: NoxDeviceSpecs.modelName)
-                            deviceTile(label: "PHIÊN BẢN IOS", value: NoxDeviceSpecs.iosVersion)
-                            deviceTile(label: "RAM / CPU", value: NoxDeviceSpecs.ramAndCpu)
-                            deviceTile(label: "BỘ NHỚ TRỐNG", value: NoxDeviceSpecs.storageSummary)
-                            deviceTile(label: "PIN THIẾT BỊ", value: NoxDeviceSpecs.batterySummary, valueColor: NoxTheme.emerald)
-                            deviceTile(label: "PHIÊN BẢN APP", value: "v\(NoxKingEngine.ipaVersion)")
+                            deviceTile(label: "DÒNG MÁY", value: _U03.modelName)
+                            deviceTile(label: "PHIÊN BẢN IOS", value: _U03.iosVersion)
+                            deviceTile(label: "RAM / CPU", value: _U03.ramAndCpu)
+                            deviceTile(label: "BỘ NHỚ TRỐNG", value: _U03.storageSummary)
+                            deviceTile(label: "PIN THIẾT BỊ", value: _U03.batterySummary, valueColor: _U01.emerald)
+                            deviceTile(label: "PHIÊN BẢN APP", value: "v\(_E01.ipaVersion)")
                         }
 
                         VStack(alignment: .leading, spacing: 5) {
@@ -2938,7 +2938,7 @@ private struct NoxProfileTab: View {
                                 } label: {
                                     Image(systemName: copiedUID ? "checkmark" : "doc.on.doc")
                                         .font(.caption.weight(.bold))
-                                        .foregroundStyle(copiedUID ? NoxTheme.emerald : appearance.accent)
+                                        .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                                 }
                             }
                             .padding(.horizontal, 11)
@@ -2950,7 +2950,6 @@ private struct NoxProfileTab: View {
                     .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    // In-App Appearance Customizer
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Label("Giao diện trong App", systemImage: "paintpalette.fill")
@@ -2963,7 +2962,7 @@ private struct NoxProfileTab: View {
                         }
 
                         HStack(spacing: 8) {
-                            ForEach(NoxStylePreset.allCases) { preset in
+                            ForEach(_U05.allCases) { preset in
                                 let active = appearance.style == preset
                                 Button(preset.title) {
                                     withAnimation(.easeInOut(duration: 0.2)) { appearance.style = preset }
@@ -2979,7 +2978,7 @@ private struct NoxProfileTab: View {
                         }
 
                         HStack(spacing: 8) {
-                            ForEach(NoxAccentPreset.allCases) { acc in
+                            ForEach(_U06.allCases) { acc in
                                 let active = appearance.accentPreset == acc
                                 Button {
                                     withAnimation(.easeInOut(duration: 0.2)) { appearance.accentPreset = acc }
@@ -2997,7 +2996,7 @@ private struct NoxProfileTab: View {
                         }
 
                         HStack(spacing: 8) {
-                            ForEach(NoxDockPreset.allCases) { d in
+                            ForEach(_U07.allCases) { d in
                                 let active = appearance.dock == d
                                 Button(d.title) {
                                     withAnimation(.easeInOut(duration: 0.2)) { appearance.dock = d }
@@ -3021,11 +3020,11 @@ private struct NoxProfileTab: View {
                     } label: {
                         Text("Đăng xuất Key")
                             .font(.footnote.weight(.bold))
-                            .foregroundStyle(NoxTheme.danger)
+                            .foregroundStyle(_U01.danger)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 13)
-                            .background(NoxTheme.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(NoxTheme.danger.opacity(0.32), lineWidth: 1))
+                            .background(_U01.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(_U01.danger.opacity(0.32), lineWidth: 1))
                     }
                 }
                 .padding(.horizontal, 16)
