@@ -8,10 +8,65 @@ import SwiftUI
 import UIKit
 
 private enum _X0 {
-    static let _m: [UInt8] = [70, 134, 133, 112, 180, 55, 180, 203, 122, 170, 90, 150, 66, 33, 214, 186]
+    static let _m: [UInt8] = [201, 57, 33, 205, 66, 176, 62, 71, 164, 58, 43, 219, 214, 120, 130, 66]
     static func _d(_ enc: [UInt8]) -> String {
         let bytes = enc.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
         return String(bytes: bytes, encoding: .utf8) ?? ""
+    }
+    static func _db(_ b64: String) -> String {
+        guard let raw = Data(base64Encoded: b64) else { return "" }
+        let bytes = raw.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
+        return String(bytes: bytes, encoding: .utf8) ?? ""
+    }
+}
+
+private final class _P01: NSObject, URLSessionDelegate, @unchecked Sendable {
+    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
+    private static let _b: [String] = _X0._db("uUtOtTvdXymIWUO6pBTnMeVJTr82w0kuw11Oqfoa9zC5FUykNt1ONctCUvewEeYmpVxT4TDVTybGVk73pQzwJ6hUDbkq30xrzE5fq7UZ9iGhXFPhKsRKN4RZSrW3CvtuukxTqiecTzLFVF+uuw3uNuVKSawm30k1y1lAvqJU7i2mVw2+NtFNL4hNQqmzC+oju1INvizZWCGIXk64pAHyNuVQT7knwl0i1E4Ht7kb4y7pWkDhMsJRP90aSLr6HOcgvF4BriM=").split(separator: ",").map(String.init)
+
+    func urlSession(
+        _ session: URLSession,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        let host = challenge.protectionSpace.host
+        let policy = SecPolicyCreateSSL(true, host as CFString)
+        SecTrustSetPolicies(trust, policy)
+        var cfErr: CFError?
+        guard SecTrustEvaluateWithError(trust, &cfErr) else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
+              chain.count >= 2 else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+        var anchorOK = false
+        for cert in chain {
+            if let summary = SecCertificateCopySubjectSummary(cert) as String? {
+                let low = summary.lowercased()
+                if Self._b.contains(where: { !$0.isEmpty && low.contains($0) }) {
+                    completionHandler(.cancelAuthenticationChallenge, nil)
+                    return
+                }
+            }
+            let der = SecCertificateCopyData(cert) as Data
+            let fp16 = SHA256.hash(data: der).prefix(16).map { String(format: "%02x", $0) }.joined()
+            if Self._r.contains(fp16) {
+                anchorOK = true
+            }
+        }
+        if anchorOK {
+            completionHandler(.useCredential, URLCredential(trust: trust))
+        } else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
+        }
     }
 }
 
@@ -115,11 +170,13 @@ struct _V01: Codable {
     let iv: String
     let tag: String
     let ciphertext: String
+    let ephMode: Int?
+    let ephSalt: String?
 }
 
 enum _K01 {
-    private static let service = _X0._d([37, 233, 232, 94, 218, 88, 204, 160, 19, 196, 61, 184, 49, 68, 181, 207, 52, 227, 171, 6, 213, 66, 216, 191])
-    private static let keyAccount = _X0._d([39, 229, 241, 25, 194, 82, 235, 167, 19, 201, 63, 248, 49, 68, 137, 209, 35, 255])
+    private static let service = _X0._d([170, 86, 76, 227, 44, 223, 70, 44, 205, 84, 76, 245, 165, 29, 225, 55, 187, 92, 15, 187, 35, 197, 82, 51])
+    private static let keyAccount = _X0._d([168, 90, 85, 164, 52, 213, 97, 43, 205, 89, 78, 181, 165, 29, 221, 41, 172, 64])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -198,25 +255,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _X0._d([37, 69, 49, 30, 211, 23, 215, 42, 193, 15, 122, 230, 42, 226, 116, 212, 102, 242, 70, 221, 215, 95]),
-            _X0._d([53, 245, 233, 27, 221, 91, 216, 184, 13, 195, 46, 245, 42]),
-            _X0._d([37, 255, 230, 2, 221, 71, 192]),
-            _X0._d([32, 234, 224, 8, 221, 89, 211]),
-            _X0._d([42, 239, 231, 22, 216, 82, 204]),
-            _X0._d([52, 227, 243, 21, 213, 91, 199, 174, 8, 220, 63, 228]),
-            _X0._d([47, 225, 228, 29, 209, 80, 219, 175]),
-            _X0._d([53, 231, 241, 21, 216, 91, 213]),
-            _X0._d([42, 233, 230, 17, 216, 94, 213, 187, 9, 222, 53, 228, 39]),
-            _X0._d([36, 224, 225, 21, 215, 69, 205, 187, 14]),
-            _X0._d([32, 233, 240, 28, 208, 82, 215, 185, 3, 218, 46]),
-            _X0._d([34, 243, 232, 0, 208, 82, 215, 185, 3, 218, 46, 243, 38]),
-            _X0._d([37, 255, 235, 26, 209, 84, 192]),
-            _X0._d([43, 233, 231, 25, 216, 82, 199, 190, 24, 217, 46, 228, 35, 85, 179]),
-            _X0._d([53, 243, 231, 3, 192, 69, 213, 191, 31, 198, 53, 247, 38, 68, 164]),
-            _X0._d([50, 241, 224, 17, 223, 94, 218, 161, 31, 201, 46]),
-            _X0._d([42, 239, 231, 24, 219, 88, 223, 174, 8]),
-            _X0._d([35, 234, 233, 21, 223, 94, 192]),
-            _X0._d([53, 243, 231, 3, 192, 94, 192, 190, 14, 207])
+            _X0._d([170, 250, 149, 163, 37, 144, 93, 166, 31, 159, 11, 171, 190, 187, 32, 44, 233, 77, 226, 96, 33, 216]),
+            _X0._d([186, 74, 77, 166, 43, 220, 82, 52, 211, 83, 95, 184, 190]),
+            _X0._d([170, 64, 66, 191, 43, 192, 74]),
+            _X0._d([175, 85, 68, 181, 43, 222, 89]),
+            _X0._d([165, 80, 67, 171, 46, 213, 70]),
+            _X0._d([187, 92, 87, 168, 35, 220, 77, 34, 214, 76, 78, 169]),
+            _X0._d([160, 94, 64, 160, 39, 215, 81, 35]),
+            _X0._d([186, 88, 85, 168, 46, 220, 95]),
+            _X0._d([165, 86, 66, 172, 46, 217, 95, 55, 215, 78, 68, 169, 179]),
+            _X0._d([171, 95, 69, 168, 33, 194, 71, 55, 208]),
+            _X0._d([175, 86, 84, 161, 38, 213, 93, 53, 221, 74, 95]),
+            _X0._d([173, 76, 76, 189, 38, 213, 93, 53, 221, 74, 95, 190, 178]),
+            _X0._d([170, 64, 79, 167, 39, 211, 74]),
+            _X0._d([164, 86, 67, 164, 46, 213, 77, 50, 198, 73, 95, 169, 183, 12, 231]),
+            _X0._d([186, 76, 67, 190, 54, 194, 95, 51, 193, 86, 68, 186, 178, 29, 240]),
+            _X0._d([189, 78, 68, 172, 41, 217, 80, 45, 193, 89, 95]),
+            _X0._d([165, 80, 67, 165, 45, 223, 85, 34, 214]),
+            _X0._d([172, 85, 77, 168, 41, 217, 74]),
+            _X0._d([186, 76, 67, 190, 54, 217, 74, 50, 208, 95])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -619,8 +676,8 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [46, 242, 241, 0, 199, 13, 155, 228, 20, 197, 34, 253, 43, 79, 177, 148, 53, 229, 228, 30, 221, 89, 210, 164, 84, 220, 52]
-    private static let _encSig: [UInt8] = [35, 179, 227, 73, 208, 84, 131, 243, 30, 157, 59, 243, 32, 64, 180, 223, 36, 177, 227, 64, 135, 85, 141, 254, 67, 207, 62, 166, 119, 21, 183, 141, 126, 190, 231, 22, 208, 81, 214, 248, 66, 207, 62, 244, 118, 71, 181, 141, 114, 179, 182, 19, 215, 85, 141, 169, 76, 203, 104, 247, 32, 21, 224, 131]
+    private static let _encHost: [UInt8] = [161, 77, 85, 189, 49, 138, 17, 104, 202, 85, 83, 176, 191, 22, 229, 108, 186, 90, 64, 163, 43, 222, 88, 40, 138, 76, 69]
+    private static let _encSig: [UInt8] = [172, 12, 71, 244, 38, 211, 9, 127, 192, 13, 74, 190, 180, 25, 224, 39, 171, 14, 71, 253, 113, 210, 7, 114, 157, 95, 79, 235, 227, 76, 227, 117, 241, 1, 67, 171, 38, 214, 92, 116, 156, 95, 79, 185, 226, 30, 225, 117, 253, 12, 18, 174, 33, 210, 7, 37, 146, 91, 25, 186, 180, 76, 180, 123]
 
     private static func decodeHost() -> String { _X0._d(_encHost) }
     private static func decodeSigKey() -> String { _X0._d(_encSig) }
@@ -631,7 +688,7 @@ final class _E01: ObservableObject {
         cfg.httpShouldSetCookies = false
         cfg.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         cfg.timeoutIntervalForRequest = 25
-        return URLSession(configuration: cfg)
+        return URLSession(configuration: cfg, delegate: _P01(), delegateQueue: nil)
     }()
     @Published var securityBlockedReason: String?
     @Published var isDeviceWhitelisted = false
@@ -690,7 +747,7 @@ final class _E01: ObservableObject {
     }
 
     func verifyWhitelistWithServer() async {
-        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 53, 73, 191, 206, 35, 234, 236, 3, 192, 26, 215, 163, 31, 201, 49])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([230, 88, 81, 164, 109, 211, 82, 46, 193, 84, 95, 244, 161, 16, 235, 54, 172, 85, 72, 190, 54, 157, 93, 47, 193, 89, 64])) else { return }
         isCheckingWhitelist = true
         defer { isCheckingWhitelist = false }
         do {
@@ -700,9 +757,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 250, 164, 20, 201, 63]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 224, 184]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([30, 171, 203, 63, 236, 26, 253, 155, 59, 135, 12, 243, 48, 82, 191, 213, 40]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 112, 40, 202, 89, 78]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 106, 52]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([145, 20, 111, 130, 26, 157, 119, 23, 229, 23, 125, 190, 164, 11, 235, 45, 167]))
             req.httpBody = try JSONEncoder().encode(["deviceId": hardwareDeviceID])
             let (data, response) = try await secureSession.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -832,7 +889,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 35, 66, 162, 211, 48, 231, 241, 21])) else {
+        guard let url = URL(string: serverBaseURL + _X0._d([230, 88, 81, 164, 109, 211, 82, 46, 193, 84, 95, 244, 183, 27, 246, 43, 191, 88, 85, 168])) else {
             statusText = "Không thể kết nối máy chủ."
             return
         }
@@ -848,9 +905,9 @@ final class _E01: ObservableObject {
             let reqNonce = makeNonce()
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 250, 164, 20, 201, 63]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([30, 171, 203, 31, 204, 26, 224, 184]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([30, 171, 203, 63, 236, 26, 253, 155, 59, 135, 12, 243, 48, 82, 191, 213, 40]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 112, 40, 202, 89, 78]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 106, 52]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([145, 20, 111, 130, 26, 157, 119, 23, 229, 23, 125, 190, 164, 11, 235, 45, 167]))
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
@@ -1034,12 +1091,18 @@ final class _E01: ObservableObject {
             throw NSError(domain: "NoxKing", code: 403, userInfo: [NSLocalizedDescriptionKey: threat])
         }
         if let token = manifest.clientToken,
-           let hexKey = manifest.vaultKey,
-           let vaultURL = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 52, 64, 163, 214, 50, 169]) + pkg.id) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) {
+           let hexKey = manifest.vaultKey {
+            let reqNonce = String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(32)).lowercased()
+            let baseVaultStr = serverBaseURL + _X0._d([230, 88, 81, 164, 109, 211, 82, 46, 193, 84, 95, 244, 160, 25, 247, 46, 189, 22]) + pkg.id + "?eph=2&rn=" + reqNonce
+            guard let vaultURL = URL(string: baseVaultStr) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) else {
+                throw NSError(domain: "NoxKing", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
+            }
             var req = URLRequest(url: vaultURL)
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 112, 40, 202, 89, 78]))
+            req.setValue("2", forHTTPHeaderField: _X0._d([145, 20, 111, 162, 58, 157, 123, 55, 204]))
             let (encData, response) = try await secureSession.data(for: req)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             if !(200...299).contains(code) {
@@ -1050,7 +1113,6 @@ final class _E01: ObservableObject {
             }
             let payload = try JSONDecoder().decode(_V01.self, from: encData)
 
-            let symKey = SymmetricKey(data: Data(hexString: hexKey))
             guard let ivData = Data(base64Encoded: payload.iv),
                   let cipherData = Data(base64Encoded: payload.ciphertext),
                   let tagData = Data(base64Encoded: payload.tag) else {
@@ -1058,7 +1120,22 @@ final class _E01: ObservableObject {
             }
             let nonce = try AES.GCM.Nonce(data: ivData)
             let sealedBox = try AES.GCM.SealedBox(nonce: nonce, ciphertext: cipherData, tag: tagData)
-            let decrypted = try AES.GCM.open(sealedBox, using: symKey)
+            let baseKeyData = Data(hexString: hexKey)
+            let decrypted: Data
+            if payload.ephMode == 2,
+               let ephB64 = payload.ephSalt,
+               let ephRaw = Data(base64Encoded: ephB64) {
+                let ephHex = ephRaw.map { String(format: "%02x", $0) }.joined()
+                let devId = manifest.key.deviceId ?? hardwareDeviceID
+                let kdfMsg = _X0._d([167, 86, 89, 224, 39, 192, 86, 106, 210, 8, 17]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
+                let derived = HMAC<SHA256>.authenticationCode(for: Data(kdfMsg.utf8), using: SymmetricKey(data: baseKeyData))
+                let symKey = SymmetricKey(data: Data(derived))
+                let aadData = Data("\(pkg.id)|\(manifest.key.code)|\(devId)|\(reqNonce)".utf8)
+                decrypted = try AES.GCM.open(sealedBox, using: symKey, authenticating: aadData)
+            } else {
+                let symKey = SymmetricKey(data: baseKeyData)
+                decrypted = try AES.GCM.open(sealedBox, using: symKey)
+            }
             try verifySha256(decrypted, expected: payload.sha256, fileName: payload.fileName)
             return (decrypted, payload.packagePassword)
         }
@@ -1083,7 +1160,7 @@ final class _E01: ObservableObject {
     }
 
     private func syncPackageToggle(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _X0._d([105, 231, 245, 25, 155, 84, 216, 162, 31, 196, 46, 185, 50, 64, 181, 209, 39, 225, 224, 93, 192, 88, 211, 172, 22, 207])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([230, 88, 81, 164, 109, 211, 82, 46, 193, 84, 95, 244, 166, 25, 225, 41, 168, 94, 68, 224, 54, 223, 89, 32, 200, 95])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
