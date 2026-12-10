@@ -10,67 +10,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Clone 3105 if missing
+      - name: Build unsigned Sandbox IPA (iOS 15.0+)
         run: |
-          if [ ! -d "ThreeOneOSFive.xcodeproj" ]; then
-            git clone --depth 1 https://github.com/YangJiiii/3105.git /tmp/u3105
-            cp -R /tmp/u3105/ThreeOneOSFive.xcodeproj .
-            rsync -a --ignore-existing /tmp/u3105/ThreeOneOSFive/ ThreeOneOSFive/
-          fi
-
-      - name: Rebrand to NOX KING & skip 3105 prompts
-        run: |
-          python3 - << 'PY'
-          import pathlib, plistlib, re
-
-          p = pathlib.Path("ThreeOneOSFive/Info.plist")
-          if p.exists():
-              pl = plistlib.load(p.open("rb"))
-              pl["CFBundleDisplayName"] = "NOX KING"
-              pl["CFBundleName"] = "NOX KING"
-              for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
-                  if isinstance(pl.get(k), str):
-                      pl[k] = pl[k].replace("3105", "NOX KING")
-              # Chặn bên thứ 3 / app Tệp (Files) / PC soi file trong thư mục ứng dụng
-              pl["UIFileSharingEnabled"] = False
-              pl["LSSupportsOpeningDocumentsInPlace"] = False
-              pl["UISupportsDocumentBrowser"] = False
-              pl.pop("CFBundleDocumentTypes", None)
-              pl.pop("UTExportedTypeDeclarations", None)
-              plistlib.dump(pl, p.open("wb"))
-
-          pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
-          if pbx.exists():
-              t = pbx.read_text(encoding="utf-8", errors="ignore")
-              t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              pbx.write_text(t, encoding="utf-8")
-
-          # 100% syntax-safe replacements only (no risky multi-line regexes!)
-          patched_files = []
-          for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
-              if swift_file.name == "ContentView.swift":
-                  continue
-              orig = swift_file.read_text(encoding="utf-8", errors="ignore")
-              txt = orig
-              txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
-              txt = txt.replace("if showOnboarding {", "if false {")
-              txt = txt.replace("showOnboarding ? 0 : 1", "1")
-              txt = txt.replace(".allowsHitTesting(!showOnboarding)", ".allowsHitTesting(true)")
-              txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
-              txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
-              txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
-              if txt != orig:
-                  swift_file.write_text(txt, encoding="utf-8")
-                  patched_files.append(str(swift_file))
-          print("Patched 3105 Swift files:", patched_files)
-          PY
-
-      - name: Build unsigned
-        run: |
-          xcodebuild -project ThreeOneOSFive.xcodeproj \
-            -target 3105 \
+          xcodebuild -project SandboxFilesApp.xcodeproj \
+            -scheme SandboxFilesApp \
             -configuration Release \
             -sdk iphoneos \
+            -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -82,39 +28,21 @@ jobs:
             DEAD_CODE_STRIPPING=YES \
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
             ENABLE_TESTABILITY=NO \
-            SWIFT_OPTIMIZATION_LEVEL=-O \
-            INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
+            SWIFT_OPTIMIZATION_LEVEL=-O
 
-      - name: Package IPA
+      - name: Package NOX_KING.ipa
         run: |
           APP=$(find build -name "*.app" | head -n 1)
-          rm -rf Payload
+          if [ -z "$APP" ]; then
+            echo "Error: Built .app bundle not found!"
+            exit 1
+          fi
+          rm -rf Payload NOX_KING.ipa
           mkdir -p Payload
-          cp -R "$APP" Payload/NOXKING.app
-          python3 - << 'PY'
-          import os, pathlib, plistlib
-
-          app_dir = pathlib.Path("Payload/NOXKING.app")
-          plist_path = app_dir / "Info.plist"
-          pl = plistlib.load(plist_path.open("rb"))
-          old_exec = pl.get("CFBundleExecutable", "3105")
-          if old_exec and old_exec != "NOXKING":
-              old_bin = app_dir / old_exec
-              new_bin = app_dir / "NOXKING"
-              if old_bin.exists():
-                  old_bin.rename(new_bin)
-                  os.chmod(new_bin, 0o755)
-          pl["CFBundleExecutable"] = "NOXKING"
-          pl["CFBundleName"] = "NOX KING"
-          pl["CFBundleDisplayName"] = "NOX KING"
-          for k, v in list(pl.items()):
-              if isinstance(v, str) and "3105" in v:
-                  pl[k] = v.replace("3105", "NOX KING")
-          plistlib.dump(pl, plist_path.open("wb"))
-          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
-          PY
-          find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
+          cp -R "$APP" Payload/SandboxFilesApp.app
+          find Payload/SandboxFilesApp.app \( -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" \) -exec rm -rf {} + 2>/dev/null || true
           zip -qry NOX_KING.ipa Payload
+          ls -lh NOX_KING.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
