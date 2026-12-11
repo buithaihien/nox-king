@@ -28,6 +28,7 @@ jobs:
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
+              pl["CFBundleIdentifier"] = "noxking.scaninfo.vn"
               pl["CFBundleShortVersionString"] = "2.5"
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
@@ -45,6 +46,7 @@ jobs:
               t = pbx.read_text(encoding="utf-8", errors="ignore")
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
               t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.5;", t)
+              t = re.sub(r"PRODUCT_BUNDLE_IDENTIFIER = [^;]+;", "PRODUCT_BUNDLE_IDENTIFIER = noxking.scaninfo.vn;", t)
               pbx.write_text(t, encoding="utf-8")
 
           # 100% syntax-safe replacements only (no risky multi-line regexes!)
@@ -86,6 +88,7 @@ jobs:
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
+            PRODUCT_BUNDLE_IDENTIFIER=noxking.scaninfo.vn \
             MARKETING_VERSION=2.5
 
       - name: Package IPA
@@ -110,13 +113,14 @@ jobs:
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
+          pl["CFBundleIdentifier"] = "noxking.scaninfo.vn"
           pl["CFBundleShortVersionString"] = "2.5"
           pl["CFBundleVersion"] = "2.5"
           for k, v in list(pl.items()):
               if isinstance(v, str) and "3105" in v:
                   pl[k] = v.replace("3105", "NOX KING")
           plistlib.dump(pl, plist_path.open("wb"))
-          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
+          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"], "bundleId:", pl["CFBundleIdentifier"])
           PY
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
           zip -qry NOX_KING.ipa Payload
