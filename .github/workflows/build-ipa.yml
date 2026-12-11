@@ -28,6 +28,7 @@ jobs:
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
+              pl["CFBundleShortVersionString"] = "2.5"
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
                       pl[k] = pl[k].replace("3105", "NOX KING")
@@ -43,6 +44,7 @@ jobs:
           if pbx.exists():
               t = pbx.read_text(encoding="utf-8", errors="ignore")
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
+              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.5;", t)
               pbx.write_text(t, encoding="utf-8")
 
           # 100% syntax-safe replacements only (no risky multi-line regexes!)
@@ -83,7 +85,8 @@ jobs:
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
-            INFOPLIST_KEY_CFBundleDisplayName="NOX KING"
+            INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
+            MARKETING_VERSION=2.5
 
       - name: Package IPA
         run: |
@@ -107,6 +110,8 @@ jobs:
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
+          pl["CFBundleShortVersionString"] = "2.5"
+          pl["CFBundleVersion"] = "2.5"
           for k, v in list(pl.items()):
               if isinstance(v, str) and "3105" in v:
                   pl[k] = v.replace("3105", "NOX KING")
