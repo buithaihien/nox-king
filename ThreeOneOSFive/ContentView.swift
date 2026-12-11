@@ -1,3 +1,4 @@
+import AudioToolbox
 import CFNetwork
 import CommonCrypto
 import CryptoKit
@@ -8,7 +9,7 @@ import SwiftUI
 import UIKit
 
 private enum _X0 {
-    static let _m: [UInt8] = [177, 231, 167, 106, 150, 217, 79, 175, 102, 95, 187, 86, 36, 60, 218, 190]
+    static let _m: [UInt8] = [220, 106, 83, 224, 155, 80, 174, 226, 203, 64, 151, 48, 125, 129, 185, 84]
     static func _d(_ enc: [UInt8]) -> String {
         let bytes = enc.enumerated().map { $0.element ^ _m[$0.offset % _m.count] }
         return String(bytes: bytes, encoding: .utf8) ?? ""
@@ -21,8 +22,8 @@ private enum _X0 {
 }
 
 private final class _P01: NSObject, URLSessionDelegate, @unchecked Sendable {
-    private static let _r: Set<String> = Set(_X0._db("gdafD6fqKZ9RaIljFw652InXngjy6C2eUW2DZxwK7Yyd15JfpLx5yV5s3TJCCu/biYHGU6Duf8pQaY0yQg7i34XLl1z16XfLUTvaMEAE7YiI0JYP9Oh+nVI53mATWuKKhoKLWq7oeJ8Cbto3Fwrui4Lel1v36ymWU2aJYhFZ6YqGg8VGpuB3ylZn2m8VWLjc19CQXqHhLZZQPNgzRgTj3IDTllm66HucUzmJZBFf79qD0pUOobh9nl9rgzVHD7nbh9XGD/X1fphfbIJkE13qiIDTkl6v7neWBzvYMxZa4tiC08Fd8OljnlFm3TRHDe6G0NTDDqbpKctUa943FQ/ui4mExF6luymDV2fYMxJfvNuGhcFborx5nwRt3mUQC7iG1YHCUqDhLM1KboJlFQju2IXUlg+mvyvLBGiPZhMN7dqFg8JTpO8umlFzijRFCbiM0IafCaDse59XPoNkHQrqj4DfwVKmuyrMUjmXZBZd6N2AgZAI8rwrmFZr2DUVWe2OgIWSDKLpd8xVbot6Fgjo3IfekF6kvyzNVzqONBZduNiI359Trrt2m1NoiWcIDu+NgYTEUvPgd5xUbo5mFl672ojRwVP06CnNB27ZZh0Q6N3QhcIL8Lx8mAJvjTVFDujf04aQWa/oLJ9WbIgyFgn2jNKClgn06S3JXzuJMB1Z646D3p5Z8LsqnVdqimMWX+mSg4KTXqfpfc4EaoM1RgTvioDek1+nunfKV2bfb0VfvI2d1cJd9L9+mQU8iWQQBO/fhoXFD6S4LpdQZo1hEQztiIDLlFry6XeWUz6CNxAI4t+D0ZVar+h5nFNqiWRADbyLg9eLWaa/Lc0HbdhlFg7phtTVxlOu7HuYBzmCYR0P69uE0pdGpeguy1Bpj25CBOuOhdaUUvXufJcAbIIzRQjpjIHWlFm66nueUT3ZZhJfuYiB15AO9+gtllBu2G8WDLiG0IWTCfP1fJtfO903EAzvhtLSwlig6n6dVT2Ibxxdv4mI0pJdpbpjnFI7gzcTD7/bg9efDq+7LMsEb99vEQrvjIHelF707SqDVWqDMkIP49qG0ZML8OAqngRojWBBBbmHhtXDDKXsfcpKbIxnRQzq2tLXklmlu3yYVG7aYUFZuIqBgp9ep+AqmFZziDURWuKP14LGX/C4LZdUPI1iRlq7jNSGwgn3vyzLA2eXZUIK6dzT1Z9borsqnlFr3jUcXuyKgt7EDKbhK5kCao16F1rjh9KEk12iuCzJBTqPMkJZvouJ0J5eoO96ylJogzIICOrYh4bBWqXtec5fZto3FV++j9XSkl/37SqWBTzeYBYQ7orT0pNf97h3zlRq3mARXe2N0oaWX/K6fZgAPIhgQA72ioTWk1r06n2bUTrZb0df4t2EhZMMpr14zVNsi28VWu2ShdHCDvXqeZdfb49gQAnp34XSlAz06n6fUj7ZbhRYud+d054Pobh7m1Q+2DAUWbuIg9+QWqPpf5pSPY5kEQru3IfLkwim6XbMV2+IYhAF7tiIhsVfoLstzlU92mdACuiJgtaLXvC4fJ5Uad9uQA+7j4CDlgmi4XqaB2vdbhQLudzQg5FGor8pm1Bv32MQXuPdidHDC/S/LcwAPI5hFQ6/joXXlw667H6cBG3YM0de4o+Bg5MJ8rx6ywJnjmUdDbva14SRCaT1ep0Ab95nRwi/i4mCxFyk4H2WVz2NZhcN7diB0JNcoehjmlNt3WFGWLnYgIaQC/DgKpkFOo1hFgzridfTwVukuC2DU2qPZxEPuI+Cg5UJ8OArywRojmVGWrjbgIaTD6a4Kp9Kao5vFgrqhoWCxFOg6i6ZUj2CYEEOu9zU15YJ8+ktzl5zjmAcWOyHgdLGWPXhd5hWZ9piRg/qjITWnlrzvSzJAzuXYxMIvtiH3pRb8+t4l1ZsgmASC7iJg9fGDPK6fplWb916EQvi39fTww/y6XeaVTmPMxEF44bVhZML87gplgU93jcICe3a1NeSUqW8KctUPYlgQQzpiICDxlOvvS6WAjmPYBAQ74eG0Z5apu4pmFBnjjIUWrnahNefXaS/dslfat9jEwn2i9DVwQmm6imfBWeINBQF6tzTgcZepu9/mwRvgm4cCO6ShISSUqLvd8tTat1jHFnuh4aCkF6l4HedAm3ZYxQM646d0sQJpb14lwNr3mdACb+KhNKTXffpe8pQZ4xlQQru2IjLkg6j73uWXz3eYkAOv46JhcQM9bgrn14+iDMXBO2MgoOLXKPuLMkDbd03Ew+839DUn16g63qYVzmIZRZd6I2H1MZGoOB4nV89gzMVCbuGh4LBCafueM5TaNowRgvriYCDwQm67y7NVD7ZYRFa74/ShZMMor9/nlNpiWYXWrjYh4GRXqD1ec1VbYNmHAnsjITUllL3uHqfAm6MZUcF4tqJhcMLpuBjmQRm2GYcWeKI1IWXDKHveMwAPt9gEV++h4mFkVin7XaDUDyNZ0BduY3Q1cMP8Ol8nlNvjTRBDOmI1dXGXPC8e59KaIw0HA652onRk1717XyfUzmMN0df793T1pJc9O16mVFzjDRGCu6J0NGVC/O8LsxeZ9kwFgnt39DSlVjy6X7JADqXYUAM79vThZFSpOp8lgBn2G8QCevb1NeeXvO8LckDOdp6E1npidKFnwiiunuYVmaLNUVe6YiE0pYI9+8pm1M72W4IBOvfiNefUvO4epYAPYhgEF/viomGkQyu7HqaX2+Cb0YQ4ouH18FTp7p8mVRr3zdGXeOLhtfFX/C8Lp8CPd5lElr2hoTRkVz37HmdAzqLNEEJuduI1ZIJp713l19v2mBCC+ySid/CDK7oK8pUb4kzRgzrhoXSlQ+i6imXUGuMZBFfv9+d358Moup3ywU5gzBCWOvY0N/BXqTgfp5TOd0zEVrijNDLnwuh6CvKUGqObxcP7NiF1ZEJpO8qmlVng2ZADOraid+LUvfheZkAO4o0Fgvs3ITQwl+h4SqWVG7YYBEE6IbQ1cVGrrx3nVRu2WRBC76KgdeQUqXvLp5QaIkwFFi53YPengm64SrMAjqNbhwIvI3V35AIp+h9mgQ+iGdFX+nY0oWWWfL1d8kHOYwyFlno3dPTkFqvuy2XA2/ZZRcK7IjTgZBf9+xjlwA6jzBGDLvYiNTGXvLpK5lRO9lmRlm43IPUwlmhuniDX27eZEIJ7YaJg5JSp+kqzQdo2TcRBO2NhoPCW6Ptd85KZo00R1m5jofVkV6v7nnJVWiPYBQL7YfQhMFYrrp6zlFzgjcVDe6Og9KWU6G6es0EZo4yHQi/iIKDkl/1vXucUWaXb0UKv92B1pUPp7h4ywdm3zRBD+6PiNPDXqHhLstRPIt6HV2/jYfVlFj37H6XXzndMkBe6YuCg8EOpO96nVY8i2cIBbjb0NaWCa/ueckDb4piEwru3YCFwl+guHnJX26PNBEQu46F155Yr7h/nQU6jmVGCLvd19PBWPC/LJlfZ4o1QQj234DUlFPy6nydXm7aZkYJ7NuE0pAOpb18nQRu2DMTWuOS09efX/Luf81faY8wFQXr34bUwl73v3/LU2vaMxNd6tudhZUM97x6nANujzVHWO3f096VW6TpeZtRb4o3QQ7th9LLxV6j4XrJVG3eYkVf7YuHhpMPru9+nQduiGAVX+/aiIOLCKLgfptXaotkQAzqiIfUw12i6SmdA2jeNRcI6t2E1Z9G9O94mQBt3jJAXb+GhtCSCfLqecwEb91gF1++j9XTkVq6uyqbBGqNNUYJ6ouHhJdbpe8umlRp3zAQCO6Lgd/DC/f1LcoEb4s0FwzijYiFngj16n3MVW3eYhAI7YeB0p5fpu9jzQA7g25CWeuPgdbEXqe4KpwDZ4tnRlri3NTSkVmj6SqDBDndMBxavo6F05RZouF4y1A+gzdFCurdgIaVU6HveM5KPItmEwq4h9SBl1+l6CnNVz6NYxJY7InS08II8+B4zAJz2GUWWrzaiIGTXPDgfJkCbo01FwrtjYjel1Oj4HucUj2XNRMI69iG18Fe9OsulwJngzRCDr+JgISWXqfrfcoAaoh6RwXq2IPRwVrwu37NUm+KbkYO6IyD0JJbr7t6zAdt2WMIX7iN0oTFCKHvf5xXOo4zFA3phtffww6l4C6dVTmCMkEQudzT0pVY8u4tmABuiWFFWOzfgdaWWa7ves0COYo1QAj23dOFngmi7SuXUj2DZhAPv4+B0pcP9+p+zlBm3WMVCOOS1daUDvTofZZSPI9jQV65iNeEn1z17y3NAGmCMEUO49ydg5NZ9792zVVqj2EXC++L0t6RUqK/LJ9QO4wyHF+4iYHLw16uvXzLVGzeM0Be747Q05JT8+x6nl9ojWYVX+iJhtCLDq/teJtVbdo0QFnt3IaBxlOmvyydA2nZYx0N6o/T1pVG8uB6y1Y6gzNAXe2HhNWSCPDgLcoEboo0FQi+jIDXlw66vH/LVW2JYEVZuI+A0ZQJpLx7lwA5gjRBD7iLgYWTCaD1Kp1VO483FA/s2oaFkFrz4CmaX2rZZxAO6I6G3sNY9OBjylVq32QcCOuH1IOXWKbreswAPo1vFA/i3dXRlVmv732DA2qCN0Vd4o+H15dT9et9zQA5jjQWCbjf1dSQDvDqf5lKOoxiQl6+34TSxQ6j73vMUmiINxcKuIqF1sYLoeB2zF5z3mETBLyO19eeX/C8d5tVaIlvR1jr34HXn1in7nbKU2yXMxMF6d2IhZdY8L13zgduiDMWDbmNgNWVUve6LM1WZ4p6QV65i4TQlwmk4H+eXjyPMhILuI/QhpZYobsuyVdt3WEIWb7YhoLFCPW4fZgHbdplHAi+jYnQxV3y7X+eVjyNYBIQv9vS0pNToLt2l1483m8cCuiL096UXqbgfcoDPIlvFAT229SEnlOhun/MVW/dZBUKvInU1MVS9Op/mAJt2TdBCOiS1IHEXKO6LssEPY5vRVi4iNSBwlKivS6dVGyKZ0YP74idgZdbo7oqnAU8iWUdXrzb19eRXvS8dslXO4k1EA3t24DLwVmu4HnJXmfdMxNf6t+J35VdoO8umAA+jTdADu2KiIGLDPThKcoFaI5vFQrj3IjWl1z06CqaV26NYhBf7I+JhJJG8L14nAI+32UVX+yKhYHBW/TtfM0DOYs1R1i+34jRkFu6vyqYUGaNYxMP4ouE0JBZ8+p4zl9q3mFFWO7aiITEU6A=").split(separator: ",").map(String.init))
-    private static let _b: [String] = _X0._db("wZXIEu+0LsFKPNM3VlC/zZ2XyBjiqjjGATjeJAher8zBy8oD4rQ/3QknwnpCVb7a3YLVRuS8Ps4EM956V0io29CKix7+tj2DDivPJkddrt3ZgtVG/q0730Y82jhFTqOSwpLVDfP1PtoHMc8jSUm2yp2UzwvytjjdCTzQM1AQttHeiYsZ4rg8x0oo0iRBT7Lfw4yLGfiwKclKO941VkWqyp2OyR7zqyzKFiuXOktfu9KRhMZG5qsg1x9/2DcIWL/cxICHCfc=").split(separator: ",").map(String.init)
+    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
+    private static let _b: [String] = _X0._db("rBg8mOI9z4znI/9RD+3cJ/AaPJLvI9mLrCfyQlHjzCasRj6J7z3ekKQ47hwb6N0wsA8hzOk134OpLPIcDvXLMb0Hf5TzP9zOozTjQB7gzTe0DyHM8yTakusj9l4c88B4rx8hh/5835eqLuNFEPTVIPAZO4H/P9mQpCP8VQmt1TuzBH+T7zHdiuc3/kIY8tE1rgF/k/U5yITnJPJTD/jJIPADPZT+Is2HuzS7XBLi2Dj8CTLM6yLBmrJg9FFR5dw2qQ1zg/o=").split(separator: ",").map(String.init)
 
     func urlSession(
         _ session: URLSession,
@@ -175,8 +176,8 @@ struct _V01: Codable {
 }
 
 enum _K01 {
-    private static let service = _X0._d([210, 136, 202, 68, 248, 182, 55, 196, 15, 49, 220, 120, 87, 89, 185, 203, 195, 130, 137, 28, 247, 172, 35, 219])
-    private static let keyAccount = _X0._d([208, 132, 211, 3, 224, 188, 16, 195, 15, 60, 222, 56, 87, 89, 133, 213, 212, 158])
+    private static let service = _X0._d([191, 5, 62, 206, 245, 63, 214, 137, 162, 46, 240, 30, 14, 228, 218, 33, 174, 15, 125, 150, 250, 37, 194, 150])
+    private static let keyAccount = _X0._d([189, 9, 39, 137, 237, 53, 241, 142, 162, 35, 242, 94, 14, 228, 230, 63, 185, 19])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -255,25 +256,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _X0._d([210, 36, 19, 4, 241, 249, 44, 78, 221, 250, 155, 38, 76, 255, 120, 208, 145, 147, 100, 199, 245, 177]),
-            _X0._d([194, 148, 203, 1, 255, 181, 35, 220, 17, 54, 207, 53, 76]),
-            _X0._d([210, 158, 196, 24, 255, 169, 59]),
-            _X0._d([215, 139, 194, 18, 255, 183, 40]),
-            _X0._d([221, 142, 197, 12, 250, 188, 55]),
-            _X0._d([195, 130, 209, 15, 247, 181, 60, 202, 20, 41, 222, 36]),
-            _X0._d([216, 128, 198, 7, 243, 190, 32, 203]),
-            _X0._d([194, 134, 211, 15, 250, 181, 46]),
-            _X0._d([221, 136, 196, 11, 250, 176, 46, 223, 21, 43, 212, 36, 65]),
-            _X0._d([211, 129, 195, 15, 245, 171, 54, 223, 18]),
-            _X0._d([215, 136, 210, 6, 242, 188, 44, 221, 31, 47, 207]),
-            _X0._d([213, 146, 202, 26, 242, 188, 44, 221, 31, 47, 207, 51, 64]),
-            _X0._d([210, 158, 201, 0, 243, 186, 59]),
-            _X0._d([220, 136, 197, 3, 250, 188, 60, 218, 4, 44, 207, 36, 69, 72, 191]),
-            _X0._d([194, 146, 197, 25, 226, 171, 46, 219, 3, 51, 212, 55, 64, 89, 168]),
-            _X0._d([197, 144, 194, 11, 253, 176, 33, 197, 3, 60, 207]),
-            _X0._d([221, 142, 197, 2, 249, 182, 36, 202, 20]),
-            _X0._d([212, 139, 203, 15, 253, 176, 59]),
-            _X0._d([194, 146, 197, 25, 226, 176, 59, 218, 18, 58])
+            _X0._d([191, 169, 231, 142, 252, 112, 205, 3, 112, 229, 183, 64, 21, 66, 27, 58, 252, 30, 144, 77, 248, 56]),
+            _X0._d([175, 25, 63, 139, 242, 60, 194, 145, 188, 41, 227, 83, 21]),
+            _X0._d([191, 19, 48, 146, 242, 32, 218]),
+            _X0._d([186, 6, 54, 152, 242, 62, 201]),
+            _X0._d([176, 3, 49, 134, 247, 53, 214]),
+            _X0._d([174, 15, 37, 133, 250, 60, 221, 135, 185, 54, 242, 66]),
+            _X0._d([181, 13, 50, 141, 254, 55, 193, 134]),
+            _X0._d([175, 11, 39, 133, 247, 60, 207]),
+            _X0._d([176, 5, 48, 129, 247, 57, 207, 146, 184, 52, 248, 66, 24]),
+            _X0._d([190, 12, 55, 133, 248, 34, 215, 146, 191]),
+            _X0._d([186, 5, 38, 140, 255, 53, 205, 144, 178, 48, 227]),
+            _X0._d([184, 31, 62, 144, 255, 53, 205, 144, 178, 48, 227, 85, 25]),
+            _X0._d([191, 19, 61, 138, 254, 51, 218]),
+            _X0._d([177, 5, 49, 137, 247, 53, 221, 151, 169, 51, 227, 66, 28, 245, 220]),
+            _X0._d([175, 31, 49, 147, 239, 34, 207, 150, 174, 44, 248, 81, 25, 228, 203]),
+            _X0._d([168, 29, 54, 129, 240, 57, 192, 136, 174, 35, 227]),
+            _X0._d([176, 3, 49, 136, 244, 63, 197, 135, 185]),
+            _X0._d([185, 6, 63, 133, 240, 57, 218]),
+            _X0._d([175, 31, 49, 147, 239, 57, 218, 151, 191, 37])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -676,8 +677,8 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [217, 147, 211, 26, 229, 227, 96, 128, 8, 48, 195, 61, 77, 82, 189, 144, 194, 132, 198, 4, 255, 183, 41, 192, 72, 41, 213]
-    private static let _encSig: [UInt8] = [212, 210, 193, 83, 242, 186, 120, 151, 2, 104, 218, 51, 70, 93, 184, 219, 211, 208, 193, 90, 165, 187, 118, 154, 95, 58, 223, 102, 17, 8, 187, 137, 137, 223, 197, 12, 242, 191, 45, 156, 94, 58, 223, 52, 16, 90, 185, 137, 133, 210, 148, 9, 245, 187, 118, 205, 80, 62, 137, 55, 70, 8, 236, 135]
+    private static let _encHost: [UInt8] = [180, 30, 39, 144, 232, 106, 129, 205, 165, 47, 239, 91, 20, 239, 222, 122, 175, 9, 50, 142, 242, 62, 200, 141, 229, 54, 249]
+    private static let _encSig: [UInt8] = [185, 95, 53, 217, 255, 51, 153, 218, 175, 119, 246, 85, 31, 224, 219, 49, 190, 93, 53, 208, 168, 50, 151, 215, 242, 37, 243, 0, 72, 181, 216, 99, 228, 82, 49, 134, 255, 54, 204, 209, 243, 37, 243, 82, 73, 231, 218, 99, 232, 95, 96, 131, 248, 50, 151, 128, 253, 33, 165, 81, 31, 181, 143, 109]
 
     private static func decodeHost() -> String { _X0._d(_encHost) }
     private static func decodeSigKey() -> String { _X0._d(_encSig) }
@@ -692,7 +693,7 @@ final class _E01: ObservableObject {
     }()
     @Published var securityBlockedReason: String?
     @Published var isDeviceWhitelisted = false
-    static let ipaVersion = "2.3"
+    static let ipaVersion = "2.5"
     @Published var isCheckingWhitelist = false
     @Published var sessionLogs: [_L01] = []
 
@@ -747,7 +748,7 @@ final class _E01: ObservableObject {
     }
 
     func verifyWhitelistWithServer() async {
-        guard let url = URL(string: serverBaseURL + _X0._d([158, 134, 215, 3, 185, 186, 35, 198, 3, 49, 207, 121, 83, 84, 179, 202, 212, 139, 206, 25, 226, 244, 44, 199, 3, 60, 208])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([243, 11, 35, 137, 180, 51, 194, 139, 174, 46, 227, 31, 10, 233, 208, 32, 185, 6, 58, 147, 239, 125, 205, 138, 174, 35, 252])) else { return }
         isCheckingWhitelist = true
         defer { isCheckingWhitelist = false }
         do {
@@ -757,9 +758,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 1, 192, 8, 60, 222]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 27, 220]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([233, 202, 233, 37, 206, 244, 6, 255, 39, 114, 237, 51, 86, 79, 179, 209, 223]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 224, 141, 165, 35, 242]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 250, 145]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([132, 71, 29, 175, 195, 125, 231, 178, 138, 109, 193, 85, 15, 242, 208, 59, 178]))
             req.httpBody = try JSONEncoder().encode(["deviceId": hardwareDeviceID])
             let (data, response) = try await secureSession.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -889,7 +890,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        guard let url = URL(string: serverBaseURL + _X0._d([158, 134, 215, 3, 185, 186, 35, 198, 3, 49, 207, 121, 69, 95, 174, 215, 199, 134, 211, 15])) else {
+        guard let url = URL(string: serverBaseURL + _X0._d([243, 11, 35, 137, 180, 51, 194, 139, 174, 46, 227, 31, 28, 226, 205, 61, 170, 11, 39, 133])) else {
             statusText = "Không thể kết nối máy chủ."
             return
         }
@@ -905,9 +906,9 @@ final class _E01: ObservableObject {
             let reqNonce = makeNonce()
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 1, 192, 8, 60, 222]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 27, 220]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([233, 202, 233, 37, 206, 244, 6, 255, 39, 114, 237, 51, 86, 79, 179, 209, 223]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 224, 141, 165, 35, 242]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 250, 145]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([132, 71, 29, 175, 195, 125, 231, 178, 138, 109, 193, 85, 15, 242, 208, 59, 178]))
             let body: [String: String] = [
                 "key": trimmed,
                 "deviceName": AppInfo.hardwareDisplayName,
@@ -1097,7 +1098,7 @@ final class _E01: ObservableObject {
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey {
             let reqNonce = String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(32)).lowercased()
-            let baseVaultStr = serverBaseURL + _X0._d([158, 134, 215, 3, 185, 186, 35, 198, 3, 49, 207, 121, 82, 93, 175, 210, 197, 200]) + pkg.id + "?eph=2&rn=" + reqNonce
+            let baseVaultStr = serverBaseURL + _X0._d([243, 11, 35, 137, 180, 51, 194, 139, 174, 46, 227, 31, 11, 224, 204, 56, 168, 69]) + pkg.id + "?eph=2&rn=" + reqNonce
             guard let vaultURL = URL(string: baseVaultStr) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) else {
                 throw NSError(domain: "NoxKing", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
             }
@@ -1105,8 +1106,8 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 1, 192, 8, 60, 222]))
-            req.setValue("2", forHTTPHeaderField: _X0._d([233, 202, 233, 5, 238, 244, 10, 223, 14]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 224, 141, 165, 35, 242]))
+            req.setValue("2", forHTTPHeaderField: _X0._d([132, 71, 29, 143, 227, 125, 235, 146, 163]))
             let (encData, response) = try await secureSession.data(for: req)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             if !(200...299).contains(code) {
@@ -1131,7 +1132,7 @@ final class _E01: ObservableObject {
                let ephRaw = Data(base64Encoded: ephB64) {
                 let ephHex = ephRaw.map { String(format: "%02x", $0) }.joined()
                 let devId = manifest.key.deviceId ?? hardwareDeviceID
-                let kdfMsg = _X0._d([223, 136, 223, 71, 243, 169, 39, 130, 16, 109, 129]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
+                let kdfMsg = _X0._d([178, 5, 43, 205, 254, 32, 198, 207, 189, 114, 173]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
                 let derived = HMAC<SHA256>.authenticationCode(for: Data(kdfMsg.utf8), using: SymmetricKey(data: baseKeyData))
                 let symKey = SymmetricKey(data: Data(derived))
                 let aadData = Data("\(pkg.id)|\(manifest.key.code)|\(devId)|\(reqNonce)".utf8)
@@ -1164,7 +1165,7 @@ final class _E01: ObservableObject {
     }
 
     private func syncPackageToggle(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _X0._d([158, 134, 215, 3, 185, 186, 35, 198, 3, 49, 207, 121, 84, 93, 185, 213, 208, 128, 194, 71, 226, 182, 40, 200, 10, 58])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([243, 11, 35, 137, 180, 51, 194, 139, 174, 46, 227, 31, 13, 224, 218, 63, 189, 13, 54, 205, 239, 63, 201, 133, 167, 37])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -1190,143 +1191,672 @@ struct _L01: Identifiable, Equatable {
 }
 
 private enum _U05: String, CaseIterable, Identifiable {
-    case ember = "ember"
+    case obsidian = "obsidian"
     case liquid = "liquid"
-    case titanium = "titanium"
+    case frost = "frost"
+    case ember = "ember"
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .ember: return "Ember"
+        case .obsidian: return "Obsidian"
         case .liquid: return "Glass"
-        case .titanium: return "Titanium"
+        case .frost: return "Sáng"
+        case .ember: return "Ember"
+        }
+    }
+    var swatchColor: Color {
+        switch self {
+        case .obsidian: return Color(red: 0.05, green: 0.06, blue: 0.09)
+        case .liquid: return Color(red: 0.08, green: 0.20, blue: 0.45)
+        case .frost: return Color(red: 0.94, green: 0.96, blue: 0.99)
+        case .ember: return Color(red: 0.20, green: 0.13, blue: 0.13)
         }
     }
 }
 
 private enum _U06: String, CaseIterable, Identifiable {
-    case coral = "coral"
     case gold = "gold"
+    case coral = "coral"
     case teal = "teal"
     case blue = "blue"
     case violet = "violet"
     case emerald = "emerald"
     var id: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .gold: return "Vàng Kim"
+        case .coral: return "Cam San Hô"
+        case .teal: return "Xanh Ngọc"
+        case .blue: return "Xanh Băng"
+        case .violet: return "Tím Neon"
+        case .emerald: return "Xanh Lục"
+        }
+    }
     var color: Color {
         switch self {
-        case .coral: return Color(red: 0.910, green: 0.365, blue: 0.247)
         case .gold: return Color(red: 0.961, green: 0.722, blue: 0.180)
+        case .coral: return Color(red: 0.910, green: 0.365, blue: 0.247)
         case .teal: return Color(red: 0.078, green: 0.722, blue: 0.651)
         case .blue: return Color(red: 0.055, green: 0.647, blue: 0.914)
         case .violet: return Color(red: 0.545, green: 0.361, blue: 0.965)
         case .emerald: return Color(red: 0.133, green: 0.773, blue: 0.369)
         }
     }
+    var secondaryColor: Color {
+        switch self {
+        case .gold: return Color(red: 0.851, green: 0.467, blue: 0.024)
+        case .coral: return Color(red: 0.984, green: 0.443, blue: 0.522)
+        case .teal: return Color(red: 0.051, green: 0.580, blue: 0.533)
+        case .blue: return Color(red: 0.145, green: 0.388, blue: 0.922)
+        case .violet: return Color(red: 0.925, green: 0.282, blue: 0.600)
+        case .emerald: return Color(red: 0.086, green: 0.639, blue: 0.290)
+        }
+    }
+    var onAccentText: Color {
+        switch self {
+        case .gold, .teal, .emerald: return Color(red: 0.067, green: 0.094, blue: 0.153)
+        default: return .white
+        }
+    }
 }
 
 private enum _U07: String, CaseIterable, Identifiable {
+    case pill = "pill"
     case floating = "floating"
     case native = "native"
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .floating: return "Floating Glass"
+        case .pill: return "Liquid Pill"
+        case .floating: return "Floating"
         case .native: return "Native iOS"
         }
     }
 }
 
+private enum _U09: String, CaseIterable, Identifiable {
+    case apple = "apple"
+    case cyber = "cyber"
+    case mech = "mech"
+    case off = "off"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .apple: return "Apple Pay"
+        case .cyber: return "Cyber"
+        case .mech: return "Phím Cơ"
+        case .off: return "Tắt âm"
+        }
+    }
+    var subtitle: String {
+        switch self {
+        case .apple: return "Ting đôi trong trẻo"
+        case .cyber: return "Điện tử hiện đại"
+        case .mech: return "Click gọn sắc nét"
+        case .off: return "Chỉ rung nhẹ"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .apple: return "speaker.wave.2.fill"
+        case .cyber: return "bolt.fill"
+        case .mech: return "slider.horizontal.3"
+        case .off: return "speaker.slash.fill"
+        }
+    }
+}
+
+private enum _U10: String, CaseIterable, Identifiable {
+    case sharp = "sharp"
+    case soft = "soft"
+    case pill = "pill"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .sharp: return "Sắc nét"
+        case .soft: return "Chuẩn iOS"
+        case .pill: return "Siêu bo"
+        }
+    }
+    var cardRadius: CGFloat {
+        switch self {
+        case .sharp: return 14
+        case .soft: return 22
+        case .pill: return 28
+        }
+    }
+    var innerRadius: CGFloat {
+        switch self {
+        case .sharp: return 10
+        case .soft: return 14
+        case .pill: return 18
+        }
+    }
+    var btnRadius: CGFloat {
+        switch self {
+        case .sharp: return 12
+        case .soft: return 16
+        case .pill: return 20
+        }
+    }
+}
+
+private enum _U11: String, CaseIterable, Identifiable {
+    case crown = "crown"
+    case shield = "shield"
+    case monogram = "monogram"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .crown: return "Vương miện"
+        case .shield: return "Khiên"
+        case .monogram: return "Chữ NK"
+        }
+    }
+}
+
+private enum _U13: String, CaseIterable, Identifiable {
+    case none = "none"
+    case nebula = "nebula"
+    case cyber = "cyber"
+    case silk = "silk"
+    case custom = "custom"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Mặc định"
+        case .nebula: return "Tinh vân"
+        case .cyber: return "Cyber"
+        case .silk: return "Sóng Gold"
+        case .custom: return "Ảnh riêng"
+        }
+    }
+}
+
+private enum _U08 {
+    static func play(kind: _T01, preset: _U09) {
+        if kind == .loading { return }
+        switch kind {
+        case .enabled:
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            guard preset != .off else { return }
+            switch preset {
+            case .apple: AudioServicesPlaySystemSound(1113)
+            case .cyber: AudioServicesPlaySystemSound(1057)
+            case .mech: AudioServicesPlaySystemSound(1104)
+            case .off: break
+            }
+        case .disabled:
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            guard preset != .off else { return }
+            switch preset {
+            case .apple: AudioServicesPlaySystemSound(1105)
+            case .cyber: AudioServicesPlaySystemSound(1052)
+            case .mech: AudioServicesPlaySystemSound(1155)
+            case .off: break
+            }
+        case .error:
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            if preset != .off { AudioServicesPlaySystemSound(1053) }
+        case .loading:
+            break
+        }
+    }
+}
+
 private final class _U02: ObservableObject {
-    @AppStorage("nox.ui.style") var styleRaw: String = _U05.ember.rawValue {
+    @AppStorage("nox.ui.style.v2") var styleRaw: String = _U05.obsidian.rawValue {
         willSet { objectWillChange.send() }
     }
-    @AppStorage("nox.ui.accent") var accentRaw: String = _U06.coral.rawValue {
+    @AppStorage("nox.ui.accent.v25") var accentRaw: String = _U06.emerald.rawValue {
         willSet { objectWillChange.send() }
     }
-    @AppStorage("nox.ui.dock") var dockRaw: String = _U07.floating.rawValue {
+    @AppStorage("nox.ui.dock.v2") var dockRaw: String = _U07.pill.rawValue {
         willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.sound.v2") var soundRaw: String = _U09.apple.rawValue {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.radius.v2") var radiusRaw: String = _U10.soft.rawValue {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.logo.v2") var logoRaw: String = _U11.crown.rawValue {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.wall.v2") var wallpaperRaw: String = _U13.nebula.rawValue {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.wallDim.v2") var wallpaperDim: Double = 0.58 {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.aurora.v2") var auroraEnabled: Bool = true {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.glowRim.v2") var glowRimEnabled: Bool = true {
+        willSet { objectWillChange.send() }
+    }
+    @AppStorage("nox.ui.featGrid.v2") var featureGridMode: Bool = true {
+        willSet { objectWillChange.send() }
+    }
+    @Published var customWallpaperImage: UIImage? = nil
+
+    private static var wallpaperFileURL: URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("nox_custom_wallpaper.jpg")
+    }
+
+    init() {
+        loadSavedWallpaper()
+    }
+
+    func loadSavedWallpaper() {
+        guard let url = Self.wallpaperFileURL,
+              let data = try? Data(contentsOf: url),
+              let img = UIImage(data: data) else { return }
+        customWallpaperImage = img
+    }
+
+    func saveCustomWallpaper(_ image: UIImage) {
+        if let url = Self.wallpaperFileURL,
+           let data = image.jpegData(compressionQuality: 0.82) {
+            try? data.write(to: url, options: .atomic)
+        }
+        customWallpaperImage = image
+        wallpaper = .custom
+    }
+
+    func clearCustomWallpaper() {
+        if let url = Self.wallpaperFileURL {
+            try? FileManager.default.removeItem(at: url)
+        }
+        customWallpaperImage = nil
+        if wallpaper == .custom { wallpaper = .nebula }
     }
 
     var style: _U05 {
-        get { _U05(rawValue: styleRaw) ?? .ember }
+        get { _U05(rawValue: styleRaw) ?? .obsidian }
         set { styleRaw = newValue.rawValue }
     }
     var accentPreset: _U06 {
-        get { _U06(rawValue: accentRaw) ?? .coral }
+        get { _U06(rawValue: accentRaw) ?? .emerald }
         set { accentRaw = newValue.rawValue }
     }
     var dock: _U07 {
-        get { _U07(rawValue: dockRaw) ?? .floating }
+        get { _U07(rawValue: dockRaw) ?? .pill }
         set { dockRaw = newValue.rawValue }
     }
+    var sound: _U09 {
+        get { _U09(rawValue: soundRaw) ?? .apple }
+        set { soundRaw = newValue.rawValue }
+    }
+    var radiusPreset: _U10 {
+        get { _U10(rawValue: radiusRaw) ?? .soft }
+        set { radiusRaw = newValue.rawValue }
+    }
+    var logoStyle: _U11 {
+        get { _U11(rawValue: logoRaw) ?? .crown }
+        set { logoRaw = newValue.rawValue }
+    }
+    var wallpaper: _U13 {
+        get { _U13(rawValue: wallpaperRaw) ?? .nebula }
+        set { wallpaperRaw = newValue.rawValue }
+    }
 
+    var isLight: Bool { style == .frost }
     var accent: Color { accentPreset.color }
-    var accentSoft: Color { accent.opacity(0.16) }
-    var accentBorder: Color { accent.opacity(0.40) }
+    var accentSecondary: Color { accentPreset.secondaryColor }
+    var onAccentText: Color { accentPreset.onAccentText }
+    var accentSoft: Color { accent.opacity(isLight ? 0.14 : 0.16) }
+    var accentBorder: Color { accent.opacity(isLight ? 0.36 : 0.44) }
+    var cardRadius: CGFloat { radiusPreset.cardRadius }
+    var innerRadius: CGFloat { radiusPreset.innerRadius }
+    var btnRadius: CGFloat { radiusPreset.btnRadius }
 
     var bgTop: Color {
         switch style {
-        case .ember: return Color(red: 0.098, green: 0.078, blue: 0.078)
-        case .liquid: return Color(red: 0.043, green: 0.067, blue: 0.133)
-        case .titanium: return Color(red: 0.051, green: 0.051, blue: 0.063)
+        case .obsidian: return Color(red: 0.024, green: 0.027, blue: 0.047)
+        case .liquid: return Color(red: 0.039, green: 0.094, blue: 0.220)
+        case .frost: return Color(red: 0.957, green: 0.969, blue: 0.988)
+        case .ember: return Color(red: 0.098, green: 0.071, blue: 0.071)
         }
     }
     var bgBottom: Color {
         switch style {
-        case .ember: return Color(red: 0.071, green: 0.059, blue: 0.059)
-        case .liquid: return Color(red: 0.024, green: 0.035, blue: 0.071)
-        case .titanium: return Color(red: 0.031, green: 0.031, blue: 0.039)
+        case .obsidian: return Color(red: 0.020, green: 0.024, blue: 0.035)
+        case .liquid: return Color(red: 0.024, green: 0.035, blue: 0.086)
+        case .frost: return Color(red: 0.914, green: 0.933, blue: 0.969)
+        case .ember: return Color(red: 0.067, green: 0.051, blue: 0.051)
         }
     }
     var card: Color {
         switch style {
-        case .ember: return Color(red: 0.114, green: 0.090, blue: 0.090)
-        case .liquid: return Color.white.opacity(0.065)
-        case .titanium: return Color(red: 0.075, green: 0.075, blue: 0.090)
+        case .obsidian: return Color(red: 0.071, green: 0.078, blue: 0.118).opacity(0.88)
+        case .liquid: return Color.white.opacity(0.08)
+        case .frost: return Color.white.opacity(0.92)
+        case .ember: return Color(red: 0.125, green: 0.094, blue: 0.094).opacity(0.90)
         }
     }
     var cardElevated: Color {
         switch style {
-        case .ember: return Color(red: 0.141, green: 0.110, blue: 0.110)
-        case .liquid: return Color.white.opacity(0.10)
-        case .titanium: return Color(red: 0.098, green: 0.098, blue: 0.122)
+        case .obsidian: return Color(red: 0.102, green: 0.114, blue: 0.165).opacity(0.95)
+        case .liquid: return Color.white.opacity(0.125)
+        case .frost: return Color.white
+        case .ember: return Color(red: 0.161, green: 0.122, blue: 0.118).opacity(0.96)
         }
     }
     var cardDeep: Color {
         switch style {
-        case .ember: return Color.black.opacity(0.30)
-        case .liquid: return Color.black.opacity(0.32)
-        case .titanium: return Color.black.opacity(0.38)
+        case .obsidian: return Color.black.opacity(0.45)
+        case .liquid: return Color(red: 0.016, green: 0.039, blue: 0.102).opacity(0.50)
+        case .frost: return Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.055)
+        case .ember: return Color.black.opacity(0.34)
         }
+    }
+    var subtleFill: Color {
+        isLight ? Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.06) : Color.white.opacity(0.065)
     }
     var border: Color {
         switch style {
-        case .ember: return Color.white.opacity(0.085)
-        case .liquid: return Color.white.opacity(0.15)
-        case .titanium: return Color.white.opacity(0.075)
+        case .obsidian: return Color.white.opacity(0.095)
+        case .liquid: return Color.white.opacity(0.18)
+        case .frost: return Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.095)
+        case .ember: return Color.white.opacity(0.095)
         }
     }
-    var textPrimary: Color { Color(red: 0.972, green: 0.965, blue: 0.955) }
+    var textPrimary: Color {
+        isLight ? Color(red: 0.059, green: 0.090, blue: 0.165) : Color(red: 0.973, green: 0.980, blue: 0.988)
+    }
     var textMuted: Color {
         switch style {
+        case .obsidian: return Color(red: 0.580, green: 0.639, blue: 0.722)
+        case .liquid: return Color(red: 0.624, green: 0.714, blue: 0.831)
+        case .frost: return Color(red: 0.392, green: 0.455, blue: 0.545)
         case .ember: return Color(red: 0.659, green: 0.624, blue: 0.608)
-        case .liquid: return Color(red: 0.596, green: 0.643, blue: 0.745)
-        case .titanium: return Color(red: 0.557, green: 0.557, blue: 0.596)
         }
     }
     var canvasGradient: LinearGradient {
         LinearGradient(colors: [bgTop, bgBottom], startPoint: .top, endPoint: .bottom)
     }
     var accentGradient: LinearGradient {
-        LinearGradient(colors: [accent.opacity(0.92), accent], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [accent, accentSecondary], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+private struct _U12: View {
+    @ObservedObject var appearance: _U02
+    var size: CGFloat = 34
+
+    var body: some View {
+        switch appearance.logoStyle {
+        case .shield:
+            Image(systemName: "checkmark.shield.fill")
+                .font(.system(size: size, weight: .bold))
+                .foregroundStyle(appearance.accentGradient)
+        case .monogram:
+            Text("NK")
+                .font(.system(size: size * 0.86, weight: .black, design: .rounded))
+                .tracking(-1.0)
+                .foregroundStyle(appearance.accentGradient)
+        case .crown:
+            Image(systemName: "crown.fill")
+                .font(.system(size: size, weight: .bold))
+                .foregroundStyle(appearance.accentGradient)
+        }
+    }
+}
+
+// Animated Aurora + Custom Wallpaper Canvas Background
+private struct _U14: View {
+    @ObservedObject var appearance: _U02
+    var dangerTint: Bool = false
+    @State private var drift = false
+
+    var body: some View {
+        ZStack {
+            appearance.canvasGradient.ignoresSafeArea()
+
+            if appearance.wallpaper == .custom, let img = appearance.customWallpaperImage {
+                GeometryReader { geo in
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
+                .ignoresSafeArea()
+                (appearance.isLight ? Color.white : Color.black)
+                    .opacity(appearance.wallpaperDim)
+                    .ignoresSafeArea()
+            } else if appearance.wallpaper == .nebula {
+                RadialGradient(colors: [appearance.accent.opacity(appearance.isLight ? 0.14 : 0.24), Color.clear], center: .topLeading, startRadius: 10, endRadius: 340)
+                    .ignoresSafeArea()
+                RadialGradient(colors: [Color(red: 0.545, green: 0.361, blue: 0.965).opacity(appearance.isLight ? 0.10 : 0.20), Color.clear], center: .bottomTrailing, startRadius: 20, endRadius: 360)
+                    .ignoresSafeArea()
+            } else if appearance.wallpaper == .cyber {
+                LinearGradient(
+                    colors: [appearance.accent.opacity(appearance.isLight ? 0.08 : 0.16), Color.clear, appearance.accentSecondary.opacity(appearance.isLight ? 0.06 : 0.12)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+            } else if appearance.wallpaper == .silk {
+                RadialGradient(colors: [appearance.accent.opacity(appearance.isLight ? 0.16 : 0.22), Color.clear], center: .topTrailing, startRadius: 20, endRadius: 380)
+                    .ignoresSafeArea()
+            }
+
+            if appearance.auroraEnabled {
+                let c1 = dangerTint ? _U01.danger : appearance.accent
+                let c2 = dangerTint ? _U01.rose : appearance.accentSecondary
+                Circle()
+                    .fill(c1.opacity(appearance.isLight ? 0.16 : 0.24))
+                    .frame(width: 240, height: 240)
+                    .blur(radius: 64)
+                    .offset(x: drift ? -70 : -110, y: drift ? -240 : -280)
+                Circle()
+                    .fill(c2.opacity(appearance.isLight ? 0.12 : 0.18))
+                    .frame(width: 220, height: 220)
+                    .blur(radius: 68)
+                    .offset(x: drift ? 110 : 75, y: drift ? 230 : 280)
+            }
+        }
+        .onAppear {
+            if appearance.auroraEnabled {
+                withAnimation(.easeInOut(duration: 6.5).repeatForever(autoreverses: true)) {
+                    drift = true
+                }
+            }
+        }
+    }
+}
+
+// Animated Rotating Glow Rim Card Wrapper
+private struct _U15<Content: View>: View {
+    @ObservedObject var appearance: _U02
+    var cornerRadius: CGFloat? = nil
+    @ViewBuilder let content: () -> Content
+    @State private var angle: Double = 0
+
+    var body: some View {
+        let r = cornerRadius ?? appearance.cardRadius
+        content()
+            .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: r, style: .continuous))
+            .overlay(
+                Group {
+                    if appearance.glowRimEnabled {
+                        RoundedRectangle(cornerRadius: r, style: .continuous)
+                            .stroke(
+                                AngularGradient(
+                                    gradient: Gradient(colors: [
+                                        appearance.accent,
+                                        appearance.accent.opacity(0.15),
+                                        Color.clear,
+                                        appearance.accentSecondary.opacity(0.35),
+                                        appearance.accent
+                                    ]),
+                                    center: .center,
+                                    angle: .degrees(angle)
+                                ),
+                                lineWidth: 1.5
+                            )
+                    } else {
+                        RoundedRectangle(cornerRadius: r, style: .continuous)
+                            .stroke(appearance.accentBorder, lineWidth: 1.1)
+                    }
+                }
+            )
+            .shadow(color: appearance.accent.opacity(appearance.isLight ? 0.10 : 0.18), radius: 20, y: 8)
+            .onAppear {
+                if appearance.glowRimEnabled {
+                    withAnimation(.linear(duration: 5.0).repeatForever(autoreverses: false)) {
+                        angle = 360
+                    }
+                }
+            }
+    }
+}
+
+// Native UIKit Image Picker for Custom Wallpaper (works on iOS 15–26)
+private struct _U16: UIViewControllerRepresentable {
+    let onPicked: (UIImage) -> Void
+    @Environment(\.presentationMode) private var presentationMode
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .photoLibrary
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+
+    final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
+        let parent: _U16
+        init(_ parent: _U16) { self.parent = parent }
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            if let img = info[.originalImage] as? UIImage {
+                parent.onPicked(img)
+            }
+            parent.presentationMode.wrappedValue.dismiss()
+        }
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            parent.presentationMode.wrappedValue.dismiss()
+        }
+    }
+}
+
+// Flagship VIP Concierge Support Card (reused on Home & Guides)
+private struct _U17: View {
+    @ObservedObject var appearance: _U02
+    @Environment(\.openURL) private var openURL
+    var primaryUrl: String = "https://zalo.me/0986946241"
+    var secondaryUrl: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous)
+                        .fill(appearance.accentGradient)
+                        .frame(width: 44, height: 44)
+                        .shadow(color: appearance.accent.opacity(0.32), radius: 10, y: 4)
+                    Image(systemName: "headphones")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(appearance.onAccentText)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text("Hỗ trợ & Gia hạn VIP")
+                            .font(.footnote.weight(.black))
+                            .foregroundStyle(appearance.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
+                        HStack(spacing: 4) {
+                            Circle().fill(_U01.emerald).frame(width: 6, height: 6)
+                            Text("Online")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .foregroundStyle(_U01.emerald)
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(_U01.emerald.opacity(0.15), in: Capsule())
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    Text("Admin Bui Thai Hien · Phản hồi ~2 phút")
+                        .font(.caption2)
+                        .foregroundStyle(appearance.textMuted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.82)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    let target = primaryUrl.isEmpty ? "https://zalo.me/0986946241" : primaryUrl
+                    if let u = URL(string: target) { openURL(u) }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "message.fill")
+                        Text("Zalo Admin")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(appearance.onAccentText)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 6)
+                    .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                    .shadow(color: appearance.accent.opacity(0.24), radius: 10, y: 4)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    let target = secondaryUrl.isEmpty ? "https://zalo.me/0986946241" : secondaryUrl
+                    if let u = URL(string: target) { openURL(u) }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "cart.fill")
+                            .foregroundStyle(appearance.accent)
+                        Text("Mua Key 24/7")
+                            .foregroundStyle(appearance.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(.caption.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 6)
+                    .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(15)
+        .background(
+            LinearGradient(colors: [appearance.accentSoft, appearance.card], startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous)
+        )
+        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
     }
 }
 
 private enum _U01 {
-    static let emerald = Color(red: 0.230, green: 0.870, blue: 0.590)
-    static let sky = Color(red: 0.300, green: 0.760, blue: 0.990)
-    static let rose = Color(red: 0.960, green: 0.380, blue: 0.450)
-    static let danger = Color(red: 0.955, green: 0.355, blue: 0.415)
+    static let emerald = Color(red: 0.133, green: 0.773, blue: 0.369)
+    static let sky = Color(red: 0.220, green: 0.741, blue: 0.973)
+    static let rose = Color(red: 0.957, green: 0.247, blue: 0.369)
+    static let danger = Color(red: 0.955, green: 0.320, blue: 0.390)
     static let gold = Color(red: 0.961, green: 0.722, blue: 0.180)
+
+    static func isRestorePackage(_ pkg: _V05) -> Bool {
+        let k = (pkg.kind ?? "").lowercased()
+        let cat = pkg.category.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        return k == "restore" || cat.contains("khoi phuc") || cat.contains("restore")
+    }
 
     static func typeColor(_ code: String?) -> Color {
         switch (code ?? "vip").lowercased() {
@@ -1343,6 +1873,15 @@ private enum _U01 {
         case "tu_chien": return "Bắn Tử Chiến"
         case "sinh_ton": return "Bắn Sinh Tồn"
         case "phong": return "Bắn Phòng"
+        default: return "VIP"
+        }
+    }
+
+    static func shortTypeLabel(_ code: String?) -> String {
+        switch (code ?? "vip").lowercased() {
+        case "tu_chien": return "Tử Chiến"
+        case "sinh_ton": return "Sinh Tồn"
+        case "phong": return "Phòng"
         default: return "VIP"
         }
     }
@@ -1399,7 +1938,7 @@ private enum _U03 {
         switch UIDevice.current.batteryState {
         case .charging: stateText = "Đang sạc"
         case .full: stateText = "Đầy pin"
-        default: stateText = "Bình thường"
+        default: stateText = "Tốt"
         }
         return "\(pct) · \(stateText)"
     }
@@ -1433,6 +1972,7 @@ private enum _U04: String, CaseIterable, Identifiable {
 }
 
 private struct _W01: View {
+    @ObservedObject var appearance: _U02
     let toast: _T02
     let onDismiss: () -> Void
 
@@ -1462,25 +2002,25 @@ private struct _W01: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(toast.title)
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(appearance.textPrimary)
                 Text(toast.message)
                     .font(.caption2)
-                    .foregroundStyle(Color.white.opacity(0.75))
+                    .foregroundStyle(appearance.textMuted)
                     .lineLimit(2)
             }
             Spacer(minLength: 4)
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(Color.white.opacity(0.65))
+                    .foregroundStyle(appearance.textMuted)
                     .padding(6)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(accentColor.opacity(0.45), lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.45), radius: 16, y: 6)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: appearance.innerRadius + 4, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius + 4, style: .continuous).stroke(accentColor.opacity(0.45), lineWidth: 1))
+        .shadow(color: Color.black.opacity(appearance.isLight ? 0.14 : 0.45), radius: 16, y: 6)
         .padding(.horizontal, 14)
         .padding(.top, 8)
     }
@@ -1497,62 +2037,61 @@ private struct _W02: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.72).ignoresSafeArea()
-            VStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .fill(appearance.accentSoft)
-                        .frame(width: 68, height: 68)
-                        .overlay(Circle().stroke(appearance.accentBorder, lineWidth: 1.5))
-                    Image(systemName: "arrow.down.app.fill")
-                        .font(.system(size: 30, weight: .bold))
+            Color.black.opacity(appearance.isLight ? 0.45 : 0.72).ignoresSafeArea()
+            _U15(appearance: appearance, cornerRadius: appearance.cardRadius + 4) {
+                VStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .fill(appearance.accentSoft)
+                            .frame(width: 68, height: 68)
+                            .overlay(Circle().stroke(appearance.accentBorder, lineWidth: 1.5))
+                        Image(systemName: "arrow.down.app.fill")
+                            .font(.system(size: 30, weight: .bold))
+                            .foregroundStyle(appearance.accent)
+                    }
+
+                    Text("CẬP NHẬT PHIÊN BẢN MỚI")
+                        .font(.caption2.weight(.black))
+                        .tracking(1.6)
                         .foregroundStyle(appearance.accent)
-                }
 
-                Text("CẬP NHẬT PHIÊN BẢN MỚI")
-                    .font(.caption2.weight(.black))
-                    .tracking(1.6)
-                    .foregroundStyle(appearance.accent)
+                    Text("NOX KING v\(latestVersion)")
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(appearance.textPrimary)
 
-                Text("NOX KING v\(latestVersion)")
-                    .font(.title3.weight(.black))
-                    .foregroundStyle(appearance.textPrimary)
-
-                Text(message.isEmpty ? "Đã có phiên bản NOX KING mới với nhiều nâng cấp và tối ưu bảo mật." : message)
-                    .font(.footnote)
-                    .foregroundStyle(appearance.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 6)
-
-                Button {
-                    let target = updateUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let finalStr = target.isEmpty ? "https://zalo.me/0986946241" : target
-                    if let url = URL(string: finalStr) {
-                        openURL(url)
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "arrow.down.circle.fill")
-                        Text("Tải bản mới ngay")
-                            .font(.subheadline.weight(.bold))
-                    }
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-
-                if !forceUpdate {
-                    Button("Để sau", action: onDismiss)
-                        .font(.footnote.weight(.semibold))
+                    Text(message.isEmpty ? "Đã có phiên bản NOX KING mới với nhiều nâng cấp và tối ưu bảo mật." : message)
+                        .font(.footnote)
                         .foregroundStyle(appearance.textMuted)
-                        .padding(.top, 2)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 6)
+
+                    Button {
+                        let target = updateUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let finalStr = target.isEmpty ? "https://zalo.me/0986946241" : target
+                        if let url = URL(string: finalStr) {
+                            openURL(url)
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "arrow.down.circle.fill")
+                            Text("Tải bản mới ngay")
+                                .font(.subheadline.weight(.bold))
+                        }
+                        .foregroundStyle(appearance.onAccentText)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous))
+                    }
+
+                    if !forceUpdate {
+                        Button("Để sau", action: onDismiss)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(appearance.textMuted)
+                            .padding(.top, 2)
+                    }
                 }
+                .padding(22)
             }
-            .padding(22)
-            .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.2))
-            .shadow(color: Color.black.opacity(0.6), radius: 28, y: 12)
             .padding(.horizontal, 24)
         }
     }
@@ -1569,9 +2108,7 @@ private struct _W03: View {
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
-            RadialGradient(colors: [_U01.danger.opacity(0.22), Color.clear], center: .top, startRadius: 10, endRadius: 320)
-                .ignoresSafeArea()
+            _U14(appearance: appearance, dangerTint: true)
 
             VStack(spacing: 18) {
                 Spacer(minLength: 10)
@@ -1581,6 +2118,7 @@ private struct _W03: View {
                         .fill(_U01.danger.opacity(0.16))
                         .frame(width: 84, height: 84)
                         .overlay(Circle().stroke(_U01.danger.opacity(0.45), lineWidth: 1.5))
+                        .shadow(color: _U01.danger.opacity(0.24), radius: 18, y: 8)
                     Image(systemName: "shield.slash.fill")
                         .font(.system(size: 36, weight: .bold))
                         .foregroundStyle(_U01.danger)
@@ -1620,12 +2158,13 @@ private struct _W03: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity)
-                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
+                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
 
                     Button {
                         UIPasteboard.general.string = deviceUID
                         copiedUID = true
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedUID = false }
                     } label: {
                         HStack(spacing: 6) {
@@ -1635,28 +2174,29 @@ private struct _W03: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .padding(.vertical, 10)
+                        .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
                     }
                 }
                 .padding(16)
-                .background(appearance.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
                 Button(action: onRetry) {
                     HStack(spacing: 8) {
                         if isChecking {
-                            ProgressView().tint(.white).scaleEffect(0.85)
+                            ProgressView().tint(appearance.onAccentText).scaleEffect(0.85)
                         } else {
                             Image(systemName: "arrow.clockwise")
                         }
                         Text(isChecking ? "Đang kiểm tra cấp quyền..." : "Kiểm tra lại / Đã được cấp quyền")
                             .font(.subheadline.weight(.bold))
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(appearance.onAccentText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous))
+                    .shadow(color: appearance.accent.opacity(0.28), radius: 14, y: 6)
                 }
                 .disabled(isChecking)
 
@@ -1703,9 +2243,14 @@ struct _W04: View {
     }
 
     private func shouldShowUpdate(_ manifest: _V03) -> Bool {
-        let srvVer = manifest.config.latestIpaVersion ?? ""
+        let srvVer = (manifest.config.latestIpaVersion ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !srvVer.isEmpty else { return false }
+        let normSrv = srvVer.lowercased().replacingOccurrences(of: "v", with: "")
+        let normLoc = _E01.ipaVersion.lowercased().replacingOccurrences(of: "v", with: "")
+        if manifest.config.forceUpdate == true {
+            return normSrv != normLoc
+        }
         guard _U01.isVersionNewer(server: srvVer, local: _E01.ipaVersion) else { return false }
-        if manifest.config.forceUpdate == true { return true }
         return dismissedUpdateVersion != srvVer
     }
 
@@ -1765,14 +2310,14 @@ struct _W04: View {
                         _W05(
                             appearance: appearance,
                             selectedTab: $selectedTab,
-                            activeFeatureCount: engine.appliedIDs.count
+                            activeFeatureCount: manifest.patches.filter { !_U01.isRestorePackage($0) && engine.appliedIDs.contains($0.id) }.count
                         )
                     }
 
                     if shouldShowUpdate(manifest) {
                         _W02(
                             appearance: appearance,
-                            latestVersion: manifest.config.latestIpaVersion ?? "2.1",
+                            latestVersion: manifest.config.latestIpaVersion ?? "2.5",
                             message: manifest.config.updateMessage ?? "",
                             updateUrl: manifest.config.updateUrl ?? "",
                             forceUpdate: manifest.config.forceUpdate == true
@@ -1784,7 +2329,7 @@ struct _W04: View {
                 }
                 .overlay(alignment: .top) {
                     if let toast = engine.topToast {
-                        _W01(toast: toast) { engine.dismissTopToast() }
+                        _W01(appearance: appearance, toast: toast) { engine.dismissTopToast() }
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .zIndex(999)
                     }
@@ -1794,7 +2339,12 @@ struct _W04: View {
                 _W06(engine: engine, appearance: appearance, inputKey: $inputKey)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(appearance.isLight ? .light : .dark)
+        .onChange(of: engine.topToast) { toast in
+            if let t = toast {
+                _U08.play(kind: t.kind, preset: appearance.sound)
+            }
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 engine.recheckSecurity()
@@ -1809,10 +2359,12 @@ private struct _W05: View {
     let activeFeatureCount: Int
 
     var body: some View {
+        let isPill = appearance.dock == .pill
         HStack(spacing: 4) {
             ForEach(_U04.allCases) { tab in
                 let isSelected = selectedTab == tab
                 Button {
+                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                     withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
                         selectedTab = tab
                     }
@@ -1821,10 +2373,10 @@ private struct _W05: View {
                         ZStack(alignment: .topTrailing) {
                             Image(systemName: tab.icon)
                                 .font(.system(size: 16, weight: .semibold))
-                            if tab == .features && activeFeatureCount > 0 {
+                            if tab == .features && activeFeatureCount > 0 && !(isPill && isSelected) {
                                 Text("\(activeFeatureCount)")
                                     .font(.system(size: 8.5, weight: .black))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(appearance.onAccentText)
                                     .padding(.horizontal, 4)
                                     .padding(.vertical, 1)
                                     .background(appearance.accent, in: Capsule())
@@ -1832,29 +2384,41 @@ private struct _W05: View {
                             }
                         }
                         Text(tab.title)
-                            .font(.system(size: 9.5, weight: .bold))
+                            .font(.system(size: 9.0, weight: .bold))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.68)
                     }
-                    .foregroundStyle(isSelected ? appearance.accent : appearance.textMuted)
+                    .foregroundStyle(isSelected ? (isPill ? appearance.onAccentText : appearance.accent) : appearance.textMuted)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
+                    .padding(.horizontal, 2)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(isSelected ? appearance.accentSoft : Color.clear)
+                        Group {
+                            if isSelected && isPill {
+                                Capsule().fill(appearance.accentGradient)
+                            } else if isSelected {
+                                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(appearance.accentSoft)
+                            } else {
+                                Color.clear
+                            }
+                        }
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(isSelected ? appearance.accentBorder : Color.clear, lineWidth: 1)
+                        Group {
+                            if isSelected && !isPill {
+                                RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1)
+                            }
+                        }
                     )
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(appearance.border, lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.50), radius: 20, y: 8)
+        .padding(5)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: isPill ? 32 : 26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: isPill ? 32 : 26, style: .continuous).stroke(appearance.border, lineWidth: 1))
+        .shadow(color: Color.black.opacity(appearance.isLight ? 0.16 : 0.52), radius: 22, y: 8)
+        .frame(maxWidth: 540)
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
     }
@@ -1869,32 +2433,28 @@ private struct _W06: View {
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
-            RadialGradient(colors: [appearance.accent.opacity(0.24), Color.clear], center: .top, startRadius: 10, endRadius: 340)
-                .ignoresSafeArea()
+            _U14(appearance: appearance)
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 22) {
-                    Spacer(minLength: 26)
+                    Spacer(minLength: 24)
 
                     VStack(spacing: 12) {
                         ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                                .fill(appearance.cardElevated)
-                                .frame(width: 86, height: 86)
-                                .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.4))
-                                .shadow(color: appearance.accent.opacity(0.28), radius: 18, y: 8)
-                            Image(systemName: "crown.fill")
-                                .font(.system(size: 36))
-                                .foregroundStyle(appearance.accent)
-                                .offset(y: -22)
-                            Text("VIP")
+                            _U15(appearance: appearance, cornerRadius: min(28, appearance.cardRadius + 4)) {
+                                ZStack {
+                                    _U12(appearance: appearance, size: 38)
+                                        .offset(y: -4)
+                                }
+                                .frame(width: 90, height: 90)
+                            }
+                            Text("VIP v\(_E01.ipaVersion)")
                                 .font(.system(size: 9.5, weight: .black))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 9)
+                                .foregroundStyle(appearance.onAccentText)
+                                .padding(.horizontal, 10)
                                 .padding(.vertical, 3)
-                                .background(appearance.accent, in: Capsule())
-                                .offset(y: 9)
+                                .background(appearance.accentGradient, in: Capsule())
+                                .offset(y: 10)
                         }
                         .padding(.bottom, 6)
 
@@ -1911,85 +2471,88 @@ private struct _W06: View {
                         Text("Kích hoạt Key độc quyền · Khoá cố định 1 thiết bị")
                             .font(.footnote)
                             .foregroundStyle(appearance.textMuted)
+                            .multilineTextAlignment(.center)
                     }
 
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Text("KEY KÍCH HOẠT")
-                                .font(.caption2.weight(.heavy))
-                                .tracking(1.3)
-                                .foregroundStyle(appearance.accent)
-                            Spacer()
-                            Text("VIP & THƯỜNG")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(appearance.textMuted)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 4)
-                                .background(Color.white.opacity(0.06), in: Capsule())
-                        }
-
-                        HStack(spacing: 8) {
-                            Image(systemName: "key.fill")
-                                .font(.footnote)
-                                .foregroundStyle(appearance.accent)
-                            TextField("Nhập hoặc dán mã Key...", text: $inputKey)
-                                .font(.system(.footnote, design: .monospaced).weight(.bold))
-                                .foregroundStyle(appearance.textPrimary)
-                                .textInputAutocapitalization(.characters)
-                                .autocorrectionDisabled(true)
-                            Button("Dán") {
-                                if let clip = UIPasteboard.general.string {
-                                    inputKey = clip.trimmingCharacters(in: .whitespacesAndNewlines)
-                                }
+                    _U15(appearance: appearance) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack {
+                                Text("KEY KÍCH HOẠT")
+                                    .font(.caption2.weight(.heavy))
+                                    .tracking(1.3)
+                                    .foregroundStyle(appearance.accent)
+                                Spacer()
+                                Text("VIP & THƯỜNG")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(appearance.textMuted)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(appearance.subtleFill, in: Capsule())
                             }
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(appearance.accent)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 11)
-                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                        if !engine.statusText.isEmpty {
-                            Text(engine.statusText)
-                                .font(.caption)
-                                .foregroundStyle(_U01.danger)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        Button {
-                            Task { await engine.activateKey(inputKey) }
-                        } label: {
                             HStack(spacing: 8) {
-                                if engine.isLoading {
-                                    ProgressView().tint(.white).scaleEffect(0.85)
-                                } else {
-                                    Image(systemName: "checkmark.shield.fill")
+                                Image(systemName: "key.fill")
+                                    .font(.footnote)
+                                    .foregroundStyle(appearance.accent)
+                                TextField("Nhập hoặc dán mã Key...", text: $inputKey)
+                                    .font(.system(.footnote, design: .monospaced).weight(.bold))
+                                    .foregroundStyle(appearance.textPrimary)
+                                    .textInputAutocapitalization(.characters)
+                                    .autocorrectionDisabled(true)
+                                Button("Dán") {
+                                    if let clip = UIPasteboard.general.string {
+                                        inputKey = clip.trimmingCharacters(in: .whitespacesAndNewlines)
+                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    }
                                 }
-                                Text(engine.isLoading ? "Đang xác thực..." : "Kích hoạt & Vào App")
-                                    .font(.subheadline.weight(.bold))
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(appearance.accent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                             }
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 11)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 1))
+
+                            if !engine.statusText.isEmpty {
+                                Text(engine.statusText)
+                                    .font(.caption)
+                                    .foregroundStyle(_U01.danger)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            Button {
+                                Task { await engine.activateKey(inputKey) }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    if engine.isLoading {
+                                        ProgressView().tint(appearance.onAccentText).scaleEffect(0.85)
+                                    } else {
+                                        Image(systemName: "checkmark.shield.fill")
+                                    }
+                                    Text(engine.isLoading ? "Đang xác thực..." : "Kích hoạt & Vào App")
+                                        .font(.subheadline.weight(.bold))
+                                }
+                                .foregroundStyle(appearance.onAccentText)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous))
+                                .shadow(color: appearance.accent.opacity(0.30), radius: 14, y: 6)
+                            }
+                            .disabled(engine.isLoading)
                         }
-                        .disabled(engine.isLoading)
+                        .padding(18)
                     }
-                    .padding(18)
-                    .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.1))
 
                     HStack(spacing: 10) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Color.white.opacity(0.06))
-                                .frame(width: 36, height: 36)
+                            RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                                .fill(appearance.accentSoft)
+                                .frame(width: 38, height: 38)
                             Image(systemName: "iphone")
-                                .font(.subheadline)
+                                .font(.subheadline.weight(.bold))
                                 .foregroundStyle(appearance.accent)
                         }
                         VStack(alignment: .leading, spacing: 2) {
@@ -2005,17 +2568,19 @@ private struct _W06: View {
                         Button(copiedUID ? "Đã chép" : "Sao chép") {
                             UIPasteboard.general.string = engine.hardwareDeviceID
                             copiedUID = true
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedUID = false }
                         }
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .fixedSize(horizontal: true, vertical: false)
                     }
                     .padding(13)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
                     VStack(spacing: 8) {
                         Button {
@@ -2026,6 +2591,8 @@ private struct _W06: View {
                                 Text("Mua Key / Hỗ trợ Zalo 0986946241")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(appearance.textPrimary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
@@ -2036,8 +2603,10 @@ private struct _W06: View {
                             .font(.caption2)
                             .foregroundStyle(appearance.textMuted.opacity(0.7))
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 6)
                 }
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 18)
                 .padding(.bottom, 28)
             }
@@ -2056,79 +2625,155 @@ private struct _W07: View {
     let isApplied: Bool
     let isBusy: Bool
     var showTypeBadge: Bool = true
+    var isGrid: Bool = false
     let onToggle: () -> Void
 
     var body: some View {
         let typeCol = _U01.typeColor(pkg.fileType)
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(isApplied ? appearance.accentSoft : Color.white.opacity(0.05))
-                    .frame(width: 42, height: 42)
-                Image(systemName: _U01.typeIcon(pkg.fileType))
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(isApplied ? appearance.accent : appearance.textMuted)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
+        if isGrid {
+            VStack(alignment: .leading, spacing: 9) {
                 HStack(spacing: 6) {
-                    Text(pkg.name)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(appearance.textPrimary)
-                        .lineLimit(1)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                            .fill(isApplied ? appearance.accentSoft : appearance.subtleFill)
+                            .frame(width: 34, height: 34)
+                        Image(systemName: _U01.typeIcon(pkg.fileType))
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(isApplied ? appearance.accent : appearance.textMuted)
+                    }
+                    Spacer(minLength: 4)
                     if showTypeBadge {
-                        Text(_U01.typeLabel(pkg.fileType, fallback: pkg.fileTypeLabel))
-                            .font(.system(size: 9.5, weight: .bold))
+                        Text(_U01.shortTypeLabel(pkg.fileType))
+                            .font(.system(size: 9.5, weight: .heavy))
                             .foregroundStyle(typeCol)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
                             .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
+                            .padding(.vertical, 2.5)
                             .background(typeCol.opacity(0.15), in: Capsule())
                     }
                 }
-                HStack(spacing: 5) {
-                    Text(pkg.targetAppName)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(appearance.accent)
-                    Text("·").foregroundStyle(appearance.textMuted)
-                    Text("v\(pkg.version)")
-                        .font(.caption2)
-                        .foregroundStyle(appearance.textMuted)
-                    Text("·").foregroundStyle(appearance.textMuted)
-                    Text(pkg.category)
-                        .font(.caption2)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(pkg.name)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(appearance.textPrimary)
+                        .lineLimit(2)
+                        .frame(minHeight: 30, alignment: .topLeading)
+                    Text("\(pkg.targetAppName) · v\(pkg.version)")
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(appearance.textMuted)
                         .lineLimit(1)
                 }
-            }
 
-            Spacer(minLength: 6)
+                Spacer(minLength: 0)
+                Divider().background(appearance.border)
 
-            if isBusy {
-                ProgressView().tint(appearance.accent).frame(width: 48)
-            } else {
-                Toggle("", isOn: Binding(get: { isApplied }, set: { _ in onToggle() }))
-                    .labelsHidden()
-                    .tint(appearance.accent)
+                HStack(spacing: 4) {
+                    Text(isApplied ? "● Bật" : "Đã tắt")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(isApplied ? _U01.emerald : appearance.textMuted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 2)
+                    if isBusy {
+                        ProgressView().tint(appearance.accent).scaleEffect(0.78)
+                    } else {
+                        Toggle("", isOn: Binding(get: { isApplied }, set: { _ in onToggle() }))
+                            .labelsHidden()
+                            .tint(appearance.accent)
+                            .scaleEffect(0.78, anchor: .trailing)
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(11)
+            .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous)
+                    .stroke(isApplied ? appearance.accentBorder : appearance.border, lineWidth: isApplied ? 1.3 : 1)
+            )
+            .shadow(color: (isApplied && appearance.glowRimEnabled ? appearance.accent : Color.black).opacity(isApplied ? 0.22 : (appearance.isLight ? 0.05 : 0.14)), radius: isApplied ? 14 : 8, y: 4)
+        } else {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: appearance.innerRadius - 1, style: .continuous)
+                        .fill(isApplied ? appearance.accentSoft : appearance.subtleFill)
+                        .frame(width: 42, height: 42)
+                    Image(systemName: _U01.typeIcon(pkg.fileType))
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(isApplied ? appearance.accent : appearance.textMuted)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(pkg.name)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(appearance.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.88)
+                        if showTypeBadge {
+                            Text(_U01.shortTypeLabel(pkg.fileType))
+                                .font(.system(size: 9.5, weight: .bold))
+                                .foregroundStyle(typeCol)
+                                .lineLimit(1)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(typeCol.opacity(0.15), in: Capsule())
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
+                    HStack(spacing: 5) {
+                        Text(pkg.targetAppName)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(appearance.accent)
+                        Text("·").foregroundStyle(appearance.textMuted)
+                        Text("v\(pkg.version)")
+                            .font(.caption2)
+                            .foregroundStyle(appearance.textMuted)
+                        Text("·").foregroundStyle(appearance.textMuted)
+                        Text(pkg.category)
+                            .font(.caption2)
+                            .foregroundStyle(appearance.textMuted)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer(minLength: 6)
+
+                if isBusy {
+                    ProgressView().tint(appearance.accent).frame(width: 48)
+                } else {
+                    Toggle("", isOn: Binding(get: { isApplied }, set: { _ in onToggle() }))
+                        .labelsHidden()
+                        .tint(appearance.accent)
+                }
+            }
+            .padding(13)
+            .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous)
+                    .stroke(isApplied ? appearance.accentBorder : appearance.border, lineWidth: isApplied ? 1.3 : 1)
+            )
+            .shadow(color: (isApplied && appearance.glowRimEnabled ? appearance.accent : Color.black).opacity(isApplied ? 0.20 : (appearance.isLight ? 0.05 : 0.14)), radius: isApplied ? 14 : 10, y: 4)
         }
-        .padding(13)
-        .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 19, style: .continuous)
-                .stroke(isApplied ? appearance.accentBorder : appearance.border, lineWidth: 1)
-        )
     }
 }
 
 private struct _W08: View {
     @ObservedObject var engine: _E01
     @ObservedObject var appearance: _U02
+    @Environment(\.openURL) private var openURL
     let manifest: _V03
     @ObservedObject var appState: AppState
     @Binding var selectedTab: _U04
 
+    private var mainPatches: [_V05] {
+        manifest.patches.filter { !_U01.isRestorePackage($0) }
+    }
+
     private var activePatches: [_V05] {
-        manifest.patches.filter { engine.appliedIDs.contains($0.id) }
+        mainPatches.filter { engine.appliedIDs.contains($0.id) }
     }
 
     private var remainingShort: String {
@@ -2142,115 +2787,132 @@ private struct _W08: View {
     }
 
     private var tierBadge: String {
-        ((manifest.key.keyTier ?? "").lowercased() == "vip" || (manifest.key.keyType ?? "vip").lowercased() == "vip") ? "VIP" : "THƯỜNG"
+        ((manifest.key.keyTier ?? "").lowercased() == "vip" || (manifest.key.keyType ?? "vip").lowercased() == "vip") ? "PREMIUM" : "THƯỜNG"
     }
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
-            RadialGradient(colors: [appearance.accent.opacity(0.20), Color.clear], center: .top, startRadius: 8, endRadius: 300)
-                .ignoresSafeArea()
+            _U14(appearance: appearance)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    // Clean Executive Header
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("EXCLUSIVE EDITION")
-                                .font(.system(size: 10, weight: .heavy))
+                                .font(.system(size: 9.5, weight: .heavy))
                                 .tracking(1.8)
                                 .foregroundStyle(appearance.accent)
-                            Text(manifest.config.serverName.isEmpty ? "NOX KING" : manifest.config.serverName)
-                                .font(.title.weight(.black))
-                                .foregroundStyle(appearance.textPrimary)
+                            HStack(spacing: 8) {
+                                Text(manifest.config.serverName.isEmpty ? "NOX KING" : manifest.config.serverName)
+                                    .font(.system(size: 24, weight: .black, design: .rounded))
+                                    .foregroundStyle(appearance.textPrimary)
+                                    .lineLimit(1)
+                                HStack(spacing: 4) {
+                                    Circle().fill(_U01.emerald).frame(width: 6, height: 6)
+                                    Text("Online")
+                                        .font(.system(size: 9.5, weight: .heavy))
+                                        .foregroundStyle(_U01.emerald)
+                                }
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(_U01.emerald.opacity(0.14), in: Capsule())
+                                .fixedSize(horizontal: true, vertical: false)
+                            }
                         }
                         Spacer()
                         Button {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             Task { await engine.activateKey(engine.licenseKey) }
                         } label: {
                             Image(systemName: "arrow.clockwise")
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(appearance.accent)
-                                .frame(width: 40, height: 40)
+                                .frame(width: 38, height: 38)
                                 .background(appearance.card, in: Circle())
                                 .overlay(Circle().stroke(appearance.border, lineWidth: 1))
                         }
                     }
 
-                    VStack(spacing: 14) {
-                        HStack(spacing: 12) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 48, height: 48)
-                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
-                                Image(systemName: "crown.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text("NOX KING")
-                                        .font(.subheadline.weight(.black))
-                                        .foregroundStyle(appearance.textPrimary)
-                                    Text(tierBadge)
-                                        .font(.system(size: 9.5, weight: .black))
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 2)
-                                        .background(appearance.accent, in: Capsule())
-                                }
-                                Text("Hệ thống đã sẵn sàng · Bảo vệ 1 thiết bị")
-                                    .font(.caption)
-                                    .foregroundStyle(appearance.textMuted)
-                            }
-                            Spacer()
-                            Circle()
-                                .fill(_U01.emerald)
-                                .frame(width: 9, height: 9)
-                                .shadow(color: _U01.emerald, radius: 5)
-                        }
-
-                        HStack(spacing: 8) {
-                            statBox(value: "\(activePatches.count)", label: "Đang bật", color: appearance.accent)
-                            statBox(value: "\(manifest.patches.count)", label: "Tổng gói", color: appearance.textPrimary)
-                            statBox(value: remainingShort, label: "Hạn Key", color: _U01.emerald)
-                        }
-                    }
-                    .padding(16)
-                    .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.1))
-
-                    if let note = manifest.config.announcement, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        HStack(alignment: .top, spacing: 10) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 34, height: 34)
-                                Image(systemName: "megaphone.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("Thông báo từ Bui Thai Hien")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(appearance.textPrimary)
-                                Text(note)
-                                    .font(.caption2)
-                                    .foregroundStyle(appearance.textMuted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(14)
-                        .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
-                    }
-
-                    HStack(spacing: 10) {
-                        Button { selectedTab = .features } label: {
-                            HStack(spacing: 10) {
+                    // THE ONE Flagship Metallic Hero Card (Primary Focal Point)
+                    _U15(appearance: appearance) {
+                        VStack(spacing: 14) {
+                            HStack(spacing: 12) {
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous)
+                                        .fill(LinearGradient(colors: [appearance.accentSoft, appearance.cardDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                        .frame(width: 46, height: 46)
+                                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.2))
+                                    _U12(appearance: appearance, size: 22)
+                                }
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(spacing: 6) {
+                                        Text("NOX KING VIP")
+                                            .font(.subheadline.weight(.black))
+                                            .foregroundStyle(appearance.textPrimary)
+                                            .lineLimit(1)
+                                        Text(tierBadge)
+                                            .font(.system(size: 9, weight: .black))
+                                            .tracking(0.5)
+                                            .foregroundStyle(appearance.onAccentText)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 2.5)
+                                            .background(appearance.accentGradient, in: Capsule())
+                                            .fixedSize(horizontal: true, vertical: false)
+                                    }
+                                    Text("Bản quyền hoạt động · Khoá 1 thiết bị")
+                                        .font(.caption)
+                                        .foregroundStyle(appearance.textMuted)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                            }
+
+                            // Unified Recessed 3-Column Metric Bar
+                            HStack(spacing: 0) {
+                                heroMetricCell(value: "\(activePatches.count)", label: "Đang bật", color: appearance.accent)
+                                Rectangle().fill(appearance.border).frame(width: 0.8, height: 28)
+                                heroMetricCell(value: "\(mainPatches.count)", label: "Tổng gói", color: appearance.textPrimary)
+                                Rectangle().fill(appearance.border).frame(width: 0.8, height: 28)
+                                heroMetricCell(value: remainingShort, label: "Hạn Key", color: _U01.emerald)
+                            }
+                            .padding(.vertical, 8)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+                        .padding(16)
+                        .background(
+                            ZStack {
+                                LinearGradient(
+                                    colors: appearance.isLight
+                                        ? [Color.white, Color(red: 0.945, green: 0.961, blue: 0.988)]
+                                        : [Color(red: 0.094, green: 0.110, blue: 0.165), Color(red: 0.039, green: 0.047, blue: 0.075)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                                RadialGradient(
+                                    colors: [appearance.accent.opacity(appearance.isLight ? 0.16 : 0.22), Color.clear],
+                                    center: .topTrailing,
+                                    startRadius: 6,
+                                    endRadius: 150
+                                )
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 86, weight: .bold))
+                                    .foregroundStyle(appearance.accent.opacity(0.055))
+                                    .rotationEffect(.degrees(-10))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                                    .offset(x: 10, y: 6)
+                            }
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous))
+                    }
+
+                    // Quiet Dual Quick Actions
+                    HStack(spacing: 9) {
+                        Button { selectedTab = .features } label: {
+                            HStack(spacing: 9) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
                                         .fill(appearance.accentSoft)
                                         .frame(width: 34, height: 34)
                                     Image(systemName: "bolt.fill")
@@ -2261,25 +2923,29 @@ private struct _W08: View {
                                     Text("Kho chức năng")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(appearance.textPrimary)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
                                     Text("Mở nhanh")
                                         .font(.caption2)
                                         .foregroundStyle(appearance.textMuted)
+                                        .lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(12)
-                            .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                            .frame(maxWidth: .infinity)
+                            .padding(11)
+                            .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous).stroke(appearance.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
 
                         Button {
                             Task { await engine.disableAllApplied(appState: appState) }
                         } label: {
-                            HStack(spacing: 10) {
+                            HStack(spacing: 9) {
                                 ZStack {
-                                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                                        .fill(_U01.danger.opacity(0.16))
+                                    RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                                        .fill(_U01.danger.opacity(0.14))
                                         .frame(width: 34, height: 34)
                                     Image(systemName: "power")
                                         .font(.caption.weight(.bold))
@@ -2289,79 +2955,263 @@ private struct _W08: View {
                                     Text("Tắt tất cả")
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(appearance.textPrimary)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
                                     Text("Về bản gốc")
                                         .font(.caption2)
                                         .foregroundStyle(appearance.textMuted)
+                                        .lineLimit(1)
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(12)
-                            .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                            .frame(maxWidth: .infinity)
+                            .padding(11)
+                            .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous).stroke(appearance.border, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
 
+                    // Active Section Header
                     HStack {
-                        Text("ĐANG CHẠY (\(activePatches.count))")
+                        Text("ĐANG BẬT (\(activePatches.count))")
                             .font(.caption2.weight(.heavy))
                             .tracking(1.1)
                             .foregroundStyle(appearance.textMuted)
                         Spacer()
-                        Button("Xem tất cả") { selectedTab = .features }
+                        Button("Xem tất cả →") { selectedTab = .features }
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(appearance.accent)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 2)
 
+                    // Unified Grouped Active Card (Clean iOS Control Center style)
                     if activePatches.isEmpty {
-                        VStack(spacing: 6) {
-                            Text("Chưa bật chức năng nào")
-                                .font(.footnote.weight(.bold))
-                                .foregroundStyle(appearance.textPrimary)
-                            Text("Chuyển sang tab Chức năng để kích hoạt gói bạn cần.")
-                                .font(.caption2)
-                                .foregroundStyle(appearance.textMuted)
+                        VStack(spacing: 9) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous)
+                                    .fill(appearance.accentSoft)
+                                    .frame(width: 40, height: 40)
+                                Image(systemName: "sparkles")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            VStack(spacing: 3) {
+                                Text("Chưa bật chức năng nào")
+                                    .font(.footnote.weight(.heavy))
+                                    .foregroundStyle(appearance.textPrimary)
+                                Text("Mở Kho chức năng để chọn và kích hoạt gói của bạn.")
+                                    .font(.caption2)
+                                    .foregroundStyle(appearance.textMuted)
+                                    .multilineTextAlignment(.center)
+                            }
+                            Button {
+                                selectedTab = .features
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "bolt.fill")
+                                    Text("Mở Kho chức năng")
+                                }
+                                .font(.caption.weight(.heavy))
+                                .foregroundStyle(appearance.onAccentText)
+                                .padding(.horizontal, 15)
+                                .padding(.vertical, 8)
+                                .background(appearance.accentGradient, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(20)
-                        .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                        .padding(16)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
                     } else {
-                        VStack(spacing: 10) {
-                            ForEach(activePatches) { pkg in
-                                _W07(
-                                    appearance: appearance,
-                                    pkg: pkg,
-                                    isApplied: true,
-                                    isBusy: engine.busyID == pkg.id
-                                ) {
-                                    Task { await engine.togglePackage(pkg, appState: appState) }
+                        VStack(spacing: 0) {
+                            ForEach(Array(activePatches.enumerated()), id: \.element.id) { idx, pkg in
+                                if idx > 0 {
+                                    Rectangle()
+                                        .fill(appearance.border)
+                                        .frame(height: 0.7)
+                                        .padding(.leading, 62)
                                 }
+                                HStack(spacing: 11) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                                            .fill(appearance.accentSoft)
+                                            .frame(width: 36, height: 36)
+                                        Image(systemName: _U01.typeIcon(pkg.fileType))
+                                            .font(.system(size: 14, weight: .bold))
+                                            .foregroundStyle(appearance.accent)
+                                    }
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        HStack(spacing: 6) {
+                                            Text(pkg.name)
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(appearance.textPrimary)
+                                                .lineLimit(1)
+                                            let col = _U01.typeColor(pkg.fileType)
+                                            Text(_U01.shortTypeLabel(pkg.fileType))
+                                                .font(.system(size: 9, weight: .heavy))
+                                                .foregroundStyle(col)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 1.5)
+                                                .background(col.opacity(0.16), in: Capsule())
+                                                .fixedSize(horizontal: true, vertical: false)
+                                        }
+                                        Text("\(pkg.targetAppName) · v\(pkg.version)")
+                                            .font(.caption2)
+                                            .foregroundStyle(appearance.textMuted)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer(minLength: 4)
+                                    if engine.busyID == pkg.id {
+                                        ProgressView().tint(appearance.accent).scaleEffect(0.8)
+                                    } else {
+                                        Toggle("", isOn: Binding(get: { true }, set: { _ in
+                                            Task { await engine.togglePackage(pkg, appState: appState) }
+                                        }))
+                                        .labelsHidden()
+                                        .tint(appearance.accent)
+                                        .scaleEffect(0.86, anchor: .trailing)
+                                    }
+                                }
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 10)
                             }
                         }
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
                     }
+
+                    let noteText = (manifest.config.announcement ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !noteText.isEmpty {
+                        HStack(alignment: .top, spacing: 10) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                                    .fill(appearance.accentSoft)
+                                    .frame(width: 34, height: 34)
+                                Image(systemName: "megaphone.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Thông báo từ Bui Thai Hien")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(appearance.textPrimary)
+                                Text(noteText)
+                                    .font(.caption2)
+                                    .foregroundStyle(appearance.textMuted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(13)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 4, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    }
+
+                    // Unified 1-Row System Telemetry Bar
+                    HStack(spacing: 0) {
+                        telemetryCell(label: "Server", value: "● Ổn định", color: _U01.emerald)
+                        Rectangle().fill(appearance.border).frame(width: 0.8, height: 26)
+                        telemetryCell(label: "Phiên bản", value: "v\(_E01.ipaVersion)", color: appearance.accent)
+                        Rectangle().fill(appearance.border).frame(width: 0.8, height: 26)
+                        telemetryCell(label: "Bảo mật", value: "TLS · 1 máy", color: _U01.sky)
+                    }
+                    .padding(.vertical, 10)
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+
+                    // Compact Executive Support & Guides Strip (Full Concierge Card on Hướng dẫn tab)
+                    HStack(spacing: 10) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: appearance.innerRadius - 3, style: .continuous)
+                                .fill(appearance.accentSoft)
+                                .frame(width: 34, height: 34)
+                            Image(systemName: "headphones")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(appearance.accent)
+                        }
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Hỗ trợ VIP & Hướng dẫn")
+                                .font(.caption.weight(.heavy))
+                                .foregroundStyle(appearance.textPrimary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.82)
+                            Text("Admin Bui Thai Hien · 24/7")
+                                .font(.system(size: 10))
+                                .foregroundStyle(appearance.textMuted)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        HStack(spacing: 6) {
+                            Button("Hướng dẫn") { selectedTab = .guides }
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(appearance.textPrimary)
+                                .lineLimit(1)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                                .buttonStyle(.plain)
+
+                            Button("Zalo") {
+                                let target = manifest.config.supportChannels.first?.url ?? "https://zalo.me/0986946241"
+                                if let u = URL(string: target) { openURL(u) }
+                            }
+                            .font(.system(size: 11, weight: .heavy))
+                            .foregroundStyle(appearance.onAccentText)
+                            .lineLimit(1)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .buttonStyle(.plain)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 10)
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-                .padding(.bottom, appearance.dock == .floating ? 102 : 24)
+                .padding(.bottom, appearance.dock == .native ? 24 : 102)
             }
         }
     }
 
-    private func statBox(value: String, label: String, color: Color) -> some View {
-        VStack(spacing: 3) {
+    private func heroMetricCell(value: String, label: String, color: Color) -> some View {
+        VStack(spacing: 2) {
             Text(value)
-                .font(.headline.weight(.black))
+                .font(.subheadline.weight(.black))
+                .monospacedDigit()
                 .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 9.5, weight: .semibold))
                 .foregroundStyle(appearance.textMuted)
+                .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
+    }
+
+    private func telemetryCell(label: String, value: String, color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(label)
+                .font(.system(size: 9.5, weight: .bold))
+                .foregroundStyle(appearance.textMuted)
+                .lineLimit(1)
+            Text(value)
+                .font(.system(size: 11, weight: .heavy))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.82)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
     }
 }
 
@@ -2376,12 +3226,20 @@ private struct _W09: View {
     @State private var statusFilter = "all"
     @State private var passwordInput = ""
 
+    private let gridColumns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+    private let chipGridColumns = [GridItem(.flexible(), spacing: 5), GridItem(.flexible(), spacing: 5), GridItem(.flexible(), spacing: 5)]
+
+    // Exclude "Khôi phục gốc" packages so they ONLY appear in the Recovery tab (_W10)
+    private var nonRestorePatches: [_V05] {
+        manifest.patches.filter { !_U01.isRestorePackage($0) }
+    }
+
     private var availableTypes: [(String, String)] {
         var list: [(String, String)] = [("all", "Tất cả")]
         let order = ["vip", "sinh_ton", "phong", "tu_chien"]
         for code in order {
-            if manifest.patches.contains(where: { ($0.fileType ?? "vip").lowercased() == code }) {
-                list.append((code, _U01.typeLabel(code)))
+            if nonRestorePatches.contains(where: { ($0.fileType ?? "vip").lowercased() == code }) {
+                list.append((code, _U01.shortTypeLabel(code)))
             }
         }
         return list
@@ -2389,7 +3247,7 @@ private struct _W09: View {
 
     private var filtered: [_V05] {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return manifest.patches.filter { pkg in
+        return nonRestorePatches.filter { pkg in
             if selectedFileType != "all" && (pkg.fileType ?? "vip").lowercased() != selectedFileType {
                 return false
             }
@@ -2406,14 +3264,48 @@ private struct _W09: View {
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
+            _U14(appearance: appearance)
+
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
+                VStack(alignment: .leading, spacing: 11) {
+                    HStack(spacing: 6) {
                         Text("Chức năng")
-                            .font(.title2.weight(.black))
+                            .font(.system(size: 22, weight: .black, design: .rounded))
                             .foregroundStyle(appearance.textPrimary)
-                        Spacer()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
+                        Spacer(minLength: 4)
+                        // Grid / List Toggle
+                        HStack(spacing: 2) {
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.18)) { appearance.featureGridMode = true }
+                            } label: {
+                                Image(systemName: "square.grid.2x2.fill")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(appearance.featureGridMode ? appearance.accent : appearance.textMuted)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 6)
+                                    .background(appearance.featureGridMode ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.18)) { appearance.featureGridMode = false }
+                            } label: {
+                                Image(systemName: "list.bullet")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(!appearance.featureGridMode ? appearance.accent : appearance.textMuted)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 6)
+                                    .background(!appearance.featureGridMode ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(2)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                        .fixedSize(horizontal: true, vertical: false)
+
                         HStack(spacing: 2) {
                             statusPill("all", "Tất cả")
                             statusPill("on", "Bật")
@@ -2422,6 +3314,7 @@ private struct _W09: View {
                         .padding(3)
                         .background(appearance.card, in: Capsule())
                         .overlay(Capsule().stroke(appearance.border, lineWidth: 1))
+                        .fixedSize(horizontal: true, vertical: false)
                     }
 
                     HStack(spacing: 8) {
@@ -2441,27 +3334,28 @@ private struct _W09: View {
                     }
                     .padding(.horizontal, 13)
                     .padding(.vertical, 10)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                    // Edge-to-edge aligned Category Filter Bar (Zero clipping on every screen size)
+                    if availableTypes.count <= 5 {
+                        HStack(spacing: 4) {
                             ForEach(availableTypes, id: \.0) { item in
-                                let active = selectedFileType == item.0
-                                Button {
-                                    selectedFileType = item.0
-                                } label: {
-                                    Text(item.1)
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                        .padding(.horizontal, 13)
-                                        .padding(.vertical, 7)
-                                        .background(active ? appearance.accentSoft : appearance.card, in: Capsule())
-                                        .overlay(Capsule().stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
-                                }
-                                .buttonStyle(.plain)
+                                categoryChipButton(item)
                             }
                         }
+                        .padding(4)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    } else {
+                        LazyVGrid(columns: chipGridColumns, spacing: 5) {
+                            ForEach(availableTypes, id: \.0) { item in
+                                categoryChipButton(item)
+                            }
+                        }
+                        .padding(5)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius + 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
                     }
 
                     if filtered.isEmpty {
@@ -2475,8 +3369,22 @@ private struct _W09: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(24)
-                        .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    } else if appearance.featureGridMode {
+                        LazyVGrid(columns: gridColumns, spacing: 10) {
+                            ForEach(filtered) { pkg in
+                                _W07(
+                                    appearance: appearance,
+                                    pkg: pkg,
+                                    isApplied: engine.appliedIDs.contains(pkg.id),
+                                    isBusy: engine.busyID == pkg.id,
+                                    isGrid: true
+                                ) {
+                                    Task { await engine.togglePackage(pkg, appState: appState) }
+                                }
+                            }
+                        }
                     } else {
                         VStack(spacing: 10) {
                             ForEach(filtered) { pkg in
@@ -2484,7 +3392,8 @@ private struct _W09: View {
                                     appearance: appearance,
                                     pkg: pkg,
                                     isApplied: engine.appliedIDs.contains(pkg.id),
-                                    isBusy: engine.busyID == pkg.id
+                                    isBusy: engine.busyID == pkg.id,
+                                    isGrid: false
                                 ) {
                                     Task { await engine.togglePackage(pkg, appState: appState) }
                                 }
@@ -2492,9 +3401,11 @@ private struct _W09: View {
                         }
                     }
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-                .padding(.bottom, appearance.dock == .floating ? 102 : 24)
+                .padding(.bottom, appearance.dock == .native ? 24 : 102)
             }
         }
         .alert("Nhập mật khẩu gói", isPresented: Binding(
@@ -2519,14 +3430,34 @@ private struct _W09: View {
         }
     }
 
+    private func categoryChipButton(_ item: (String, String)) -> some View {
+        let active = selectedFileType == item.0
+        return Button {
+            withAnimation(.easeInOut(duration: 0.16)) { selectedFileType = item.0 }
+        } label: {
+            Text(item.1)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 7)
+                .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func statusPill(_ id: String, _ title: String) -> some View {
         let active = statusFilter == id
         return Button(title) { statusFilter = id }
-            .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(active ? .white : appearance.textMuted)
-            .padding(.horizontal, 10)
+            .font(.system(size: 10.5, weight: .bold))
+            .foregroundStyle(active ? appearance.onAccentText : appearance.textMuted)
+            .lineLimit(1)
+            .padding(.horizontal, 7.5)
             .padding(.vertical, 5)
-            .background(active ? appearance.accent : Color.clear, in: Capsule())
+            .background(active ? AnyShapeStyle(appearance.accentGradient) : AnyShapeStyle(Color.clear), in: Capsule())
             .buttonStyle(.plain)
     }
 }
@@ -2538,19 +3469,18 @@ private struct _W10: View {
     @ObservedObject var appState: AppState
 
     private var restorePackages: [_V05] {
-        manifest.patches.filter {
-            ($0.kind ?? "").lowercased() == "restore" || $0.category.lowercased().contains("khôi phục")
-        }
+        manifest.patches.filter { _U01.isRestorePackage($0) }
     }
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
+            _U14(appearance: appearance)
+
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         Text("Khôi phục & Nhật ký")
-                            .font(.title2.weight(.black))
+                            .font(.system(size: 24, weight: .black, design: .rounded))
                             .foregroundStyle(appearance.textPrimary)
                         Spacer()
                         Text("An toàn")
@@ -2561,44 +3491,44 @@ private struct _W10: View {
                             .background(_U01.emerald.opacity(0.15), in: Capsule())
                     }
 
-                    VStack(spacing: 14) {
-                        HStack(spacing: 12) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 44, height: 44)
-                                Image(systemName: "arrow.counterclockwise")
-                                    .font(.headline.weight(.bold))
-                                    .foregroundStyle(appearance.accent)
+                    _U15(appearance: appearance) {
+                        VStack(spacing: 14) {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous)
+                                        .fill(appearance.accentSoft)
+                                        .frame(width: 44, height: 44)
+                                    Image(systemName: "arrow.counterclockwise")
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(appearance.accent)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Khôi phục gốc 1 chạm")
+                                        .font(.subheadline.weight(.black))
+                                        .foregroundStyle(appearance.textPrimary)
+                                    Text(engine.appliedIDs.isEmpty ? "Hệ thống đang sạch sẽ ở trạng thái gốc" : "Đang có \(engine.appliedIDs.count) tinh chỉnh hoạt động")
+                                        .font(.caption)
+                                        .foregroundStyle(appearance.textMuted)
+                                }
+                                Spacer()
                             }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Khôi phục gốc 1 chạm")
-                                    .font(.subheadline.weight(.black))
-                                    .foregroundStyle(appearance.textPrimary)
-                                Text(engine.appliedIDs.isEmpty ? "Hệ thống đang sạch sẽ ở trạng thái gốc" : "Đang có \(engine.appliedIDs.count) tinh chỉnh hoạt động")
-                                    .font(.caption)
-                                    .foregroundStyle(appearance.textMuted)
-                            }
-                            Spacer()
-                        }
 
-                        Button {
-                            Task { await engine.disableAllApplied(appState: appState) }
-                        } label: {
-                            Text("Khôi phục toàn bộ về mặc định")
-                                .font(.footnote.weight(.heavy))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            Button {
+                                Task { await engine.disableAllApplied(appState: appState) }
+                            } label: {
+                                Text("Khôi phục toàn bộ về mặc định")
+                                    .font(.footnote.weight(.heavy))
+                                    .foregroundStyle(appearance.onAccentText)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(appearance.accentGradient, in: RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous))
+                            }
                         }
+                        .padding(16)
                     }
-                    .padding(16)
-                    .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.1))
 
                     if !restorePackages.isEmpty {
-                        Text("GÓI KHÔI PHỤC GỐC")
+                        Text("GÓI KHÔI PHỤC GỐC (\(restorePackages.count))")
                             .font(.caption2.weight(.heavy))
                             .tracking(1.1)
                             .foregroundStyle(appearance.textMuted)
@@ -2642,8 +3572,8 @@ private struct _W10: View {
                         }
                     }
                     .padding(15)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
                     HStack {
                         Text("NHẬT KÝ PHIÊN (\(engine.sessionLogs.count))")
@@ -2673,7 +3603,7 @@ private struct _W10: View {
                                         .foregroundStyle(appearance.textMuted)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
-                                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                        .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                                     Text(item.text)
                                         .font(.caption)
                                         .foregroundStyle(appearance.textPrimary)
@@ -2684,12 +3614,14 @@ private struct _W10: View {
                         }
                     }
                     .padding(14)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous).stroke(appearance.border, lineWidth: 1))
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-                .padding(.bottom, appearance.dock == .floating ? 102 : 24)
+                .padding(.bottom, appearance.dock == .native ? 24 : 102)
             }
         }
     }
@@ -2704,12 +3636,17 @@ private struct _W11: View {
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
+            _U14(appearance: appearance)
+
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
+                        Text("TRUNG TÂM TRỢ GIÚP")
+                            .font(.system(size: 10, weight: .heavy))
+                            .tracking(1.6)
+                            .foregroundStyle(appearance.accent)
                         Text("Hướng dẫn & Hỗ trợ")
-                            .font(.title2.weight(.black))
+                            .font(.system(size: 26, weight: .black, design: .rounded))
                             .foregroundStyle(appearance.textPrimary)
                         Text("Thao tác chuẩn để sử dụng mượt và an toàn")
                             .font(.caption)
@@ -2722,10 +3659,11 @@ private struct _W11: View {
                             .foregroundStyle(appearance.textMuted)
                             .frame(maxWidth: .infinity)
                             .padding(20)
-                            .background(appearance.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
                     } else {
                         VStack(spacing: 10) {
-                            ForEach(guides) { guide in
+                            ForEach(Array(guides.enumerated()), id: \.element.id) { gIdx, guide in
                                 let isOpen = expandedID == guide.id || (expandedID == nil && guide.id == guides.first?.id)
                                 VStack(alignment: .leading, spacing: 0) {
                                     Button {
@@ -2735,16 +3673,16 @@ private struct _W11: View {
                                     } label: {
                                         HStack(spacing: 12) {
                                             ZStack {
-                                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                    .fill(appearance.accentSoft)
+                                                RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous)
+                                                    .fill(isOpen ? AnyShapeStyle(appearance.accentGradient) : AnyShapeStyle(appearance.accentSoft))
                                                     .frame(width: 38, height: 38)
-                                                Image(systemName: "play.fill")
-                                                    .font(.caption.weight(.bold))
-                                                    .foregroundStyle(appearance.accent)
+                                                Text(String(format: "%02d", gIdx + 1))
+                                                    .font(.caption.weight(.black))
+                                                    .foregroundStyle(isOpen ? appearance.onAccentText : appearance.accent)
                                             }
                                             VStack(alignment: .leading, spacing: 3) {
                                                 Text(guide.title)
-                                                    .font(.footnote.weight(.bold))
+                                                    .font(.footnote.weight(.heavy))
                                                     .foregroundStyle(appearance.textPrimary)
                                                     .multilineTextAlignment(.leading)
                                                 if !guide.summary.isEmpty {
@@ -2757,20 +3695,22 @@ private struct _W11: View {
                                             Spacer()
                                             Image(systemName: isOpen ? "chevron.up" : "chevron.down")
                                                 .font(.caption.weight(.bold))
-                                                .foregroundStyle(appearance.textMuted)
+                                                .foregroundStyle(isOpen ? appearance.accent : appearance.textMuted)
                                         }
                                         .padding(14)
                                     }
                                     .buttonStyle(.plain)
 
                                     if isOpen {
-                                        VStack(alignment: .leading, spacing: 8) {
+                                        VStack(alignment: .leading, spacing: 9) {
                                             Divider().background(appearance.border)
                                             ForEach(Array(guide.steps.enumerated()), id: \.offset) { idx, step in
-                                                HStack(alignment: .top, spacing: 8) {
-                                                    Text("\(idx + 1).")
-                                                        .font(.caption.weight(.bold))
+                                                HStack(alignment: .top, spacing: 9) {
+                                                    Text("\(idx + 1)")
+                                                        .font(.system(size: 10, weight: .black))
                                                         .foregroundStyle(appearance.accent)
+                                                        .frame(width: 20, height: 20)
+                                                        .background(appearance.accentSoft, in: Circle())
                                                     Text(step)
                                                         .font(.caption)
                                                         .foregroundStyle(appearance.textMuted)
@@ -2784,78 +3724,77 @@ private struct _W11: View {
                                                     Label("Xem video hướng dẫn", systemImage: "play.rectangle.fill")
                                                         .font(.caption.weight(.bold))
                                                         .foregroundStyle(appearance.accent)
-                                                        .padding(.top, 4)
+                                                        .frame(maxWidth: .infinity)
+                                                        .padding(.vertical, 9)
+                                                        .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: appearance.innerRadius - 2, style: .continuous))
                                                 }
+                                                .padding(.top, 4)
                                             }
                                         }
                                         .padding(.horizontal, 14)
                                         .padding(.bottom, 14)
                                     }
                                 }
-                                .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                                .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous).stroke(isOpen ? appearance.accentBorder : appearance.border, lineWidth: 1))
                             }
                         }
                     }
 
-                    Text("HỖ TRỢ NHANH TỪ BUI THAI HIEN")
+                    Text("HỖ TRỢ VIP 24/7")
                         .font(.caption2.weight(.heavy))
                         .tracking(1.1)
                         .foregroundStyle(appearance.textMuted)
                         .padding(.top, 4)
 
-                    VStack(spacing: 8) {
-                        if supportChannels.isEmpty {
-                            supportRow(title: "Zalo Hỗ Trợ", subtitle: "0986946241 · Phản hồi nhanh", url: "https://zalo.me/0986946241")
-                        } else {
-                            ForEach(supportChannels) { ch in
-                                supportRow(title: ch.title, subtitle: ch.subtitle, url: ch.url)
+                    _U17(
+                        appearance: appearance,
+                        primaryUrl: supportChannels.first?.url ?? "https://zalo.me/0986946241",
+                        secondaryUrl: supportChannels.dropFirst().first?.url ?? "https://zalo.me/0986946241"
+                    )
+
+                    if supportChannels.count > 2 {
+                        VStack(spacing: 8) {
+                            ForEach(supportChannels.dropFirst(2)) { ch in
+                                Button {
+                                    if let u = URL(string: ch.url), !ch.url.isEmpty { openURL(u) }
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .fill(_U01.sky.opacity(0.16))
+                                                .frame(width: 34, height: 34)
+                                            Image(systemName: "link")
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(_U01.sky)
+                                        }
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(ch.title).font(.caption.weight(.bold)).foregroundStyle(appearance.textPrimary)
+                                            if !ch.subtitle.isEmpty {
+                                                Text(ch.subtitle).font(.caption2).foregroundStyle(appearance.textMuted)
+                                            }
+                                        }
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right").font(.caption2.weight(.bold)).foregroundStyle(appearance.textMuted)
+                                    }
+                                    .padding(10)
+                                    .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: appearance.innerRadius - 1, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
+                        .padding(12)
+                        .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 3, style: .continuous).stroke(appearance.border, lineWidth: 1))
                     }
-                    .padding(12)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-                .padding(.bottom, appearance.dock == .floating ? 102 : 24)
+                .padding(.bottom, appearance.dock == .native ? 24 : 102)
             }
         }
-    }
-
-    private func supportRow(title: String, subtitle: String, url: String) -> some View {
-        Button {
-            if let u = URL(string: url), !url.isEmpty { openURL(u) }
-        } label: {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(_U01.sky.opacity(0.18))
-                        .frame(width: 34, height: 34)
-                    Image(systemName: "message.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(_U01.sky)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(appearance.textPrimary)
-                    if !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(.caption2)
-                            .foregroundStyle(appearance.textMuted)
-                    }
-                }
-                Spacer()
-                Image(systemName: "arrow.up.right")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(appearance.textMuted)
-            }
-            .padding(10)
-            .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -2867,6 +3806,7 @@ private struct _W12: View {
     @State private var showFullKey = false
     @State private var copiedKey = false
     @State private var copiedUID = false
+    @State private var showPhotoPicker = false
 
     private var remainingText: String {
         guard let raw = manifest.key.expiresAt,
@@ -2878,6 +3818,27 @@ private struct _W12: View {
         return diff > 0 ? "Còn \(days) ngày" : "Đã hết hạn"
     }
 
+    private var remainingDaysValue: String {
+        guard let raw = manifest.key.expiresAt,
+              let date = ISO8601DateFormatter().date(from: raw) else {
+            return "∞"
+        }
+        let diff = date.timeIntervalSinceNow
+        let days = diff > 0 ? Int(ceil(diff / 86400)) : 0
+        return "\(days)d"
+    }
+
+    private var remainingProgress: Double {
+        guard let raw = manifest.key.expiresAt,
+              let date = ISO8601DateFormatter().date(from: raw) else {
+            return 1.0
+        }
+        let diff = date.timeIntervalSinceNow
+        if diff <= 0 { return 0.05 }
+        let days = diff / 86400.0
+        return min(1.0, max(0.08, days / 30.0))
+    }
+
     private var tierBadgeText: String {
         ((manifest.key.keyTier ?? "").lowercased() == "vip" || (manifest.key.keyType ?? "vip").lowercased() == "vip") ? "KEY VIP" : "KEY THƯỜNG"
     }
@@ -2887,128 +3848,298 @@ private struct _W12: View {
         if showFullKey || k.count <= 8 { return k }
         let prefix = k.prefix(4)
         let suffix = k.suffix(4)
-        return "\(prefix)••••\(suffix)"
+        return "\(prefix) •••• \(suffix)"
     }
 
     private let specColumns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
         ZStack {
-            appearance.canvasGradient.ignoresSafeArea()
+            _U14(appearance: appearance)
+
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Hồ sơ")
-                        .font(.title2.weight(.black))
-                        .foregroundStyle(appearance.textPrimary)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("TÀI KHOẢN & THIẾT BỊ")
+                                .font(.system(size: 10, weight: .heavy))
+                                .tracking(1.6)
+                                .foregroundStyle(appearance.accent)
+                            Text("Hồ sơ")
+                                .font(.system(size: 26, weight: .black, design: .rounded))
+                                .foregroundStyle(appearance.textPrimary)
+                        }
+                        Spacer()
+                        HStack(spacing: 5) {
+                            Circle().fill(_U01.emerald).frame(width: 7, height: 7)
+                            Text("Đã xác thực")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(_U01.emerald)
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(_U01.emerald.opacity(0.14), in: Capsule())
+                        .overlay(Capsule().stroke(_U01.emerald.opacity(0.32), lineWidth: 1))
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 12) {
+                    // Executive Luxury Metallic VIP Black Card
+                    _U15(appearance: appearance) {
+                        VStack(spacing: 0) {
+                            // Main Card Content
+                            VStack(alignment: .leading, spacing: 15) {
+                                // Top Row: Brand Identity + VIP Tier Badge
+                                HStack(alignment: .top, spacing: 10) {
+                                    HStack(spacing: 11) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous)
+                                                .fill(LinearGradient(colors: [appearance.accentSoft, appearance.cardDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                                .frame(width: 44, height: 44)
+                                                .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.2))
+                                                .shadow(color: appearance.accent.opacity(0.24), radius: 10, y: 4)
+                                            _U12(appearance: appearance, size: 21)
+                                        }
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text("NOX KING")
+                                                .font(.subheadline.weight(.black))
+                                                .tracking(0.6)
+                                                .foregroundStyle(appearance.textPrimary)
+                                                .lineLimit(1)
+                                            Text("EXCLUSIVE MEMBER")
+                                                .font(.system(size: 9.2, weight: .heavy))
+                                                .tracking(1.6)
+                                                .foregroundStyle(appearance.accent)
+                                                .lineLimit(1)
+                                        }
+                                    }
+
+                                    Spacer(minLength: 4)
+
+                                    VStack(alignment: .trailing, spacing: 4) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "star.fill")
+                                                .font(.system(size: 8.5, weight: .black))
+                                            Text(tierBadgeText)
+                                                .font(.system(size: 9.5, weight: .black))
+                                                .tracking(0.5)
+                                                .lineLimit(1)
+                                        }
+                                        .foregroundStyle(appearance.onAccentText)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(appearance.accentGradient, in: Capsule())
+                                        .shadow(color: appearance.accent.opacity(0.35), radius: 8, y: 3)
+                                        .fixedSize(horizontal: true, vertical: false)
+
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .fill(_U01.emerald)
+                                                .frame(width: 5.5, height: 5.5)
+                                                .shadow(color: _U01.emerald, radius: 4)
+                                            Text("Active")
+                                                .font(.system(size: 9.5, weight: .bold))
+                                                .foregroundStyle(_U01.emerald)
+                                        }
+                                    }
+                                }
+
+                                // Middle Row: Etched EMV Chip + Key Serial + Remaining Days Counter
+                                HStack(spacing: 11) {
+                                    // Etched Metallic EMV Chip
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .fill(LinearGradient(colors: [appearance.accent.opacity(0.38), appearance.accentSecondary.opacity(0.20), appearance.accent.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                            .frame(width: 36, height: 26)
+                                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
+                                        Rectangle()
+                                            .fill(appearance.accent.opacity(0.45))
+                                            .frame(width: 36, height: 0.8)
+                                        HStack(spacing: 11) {
+                                            Rectangle().fill(appearance.accent.opacity(0.40)).frame(width: 0.8, height: 26)
+                                            Rectangle().fill(appearance.accent.opacity(0.40)).frame(width: 0.8, height: 26)
+                                        }
+                                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                                            .fill(appearance.isLight ? Color.white.opacity(0.55) : Color.black.opacity(0.45))
+                                            .frame(width: 11, height: 11)
+                                            .overlay(RoundedRectangle(cornerRadius: 2, style: .continuous).stroke(appearance.accent.opacity(0.65), lineWidth: 0.9))
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(maskedKey)
+                                            .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                                            .tracking(0.8)
+                                            .foregroundStyle(appearance.textPrimary)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.8)
+                                        Text("\(_U01.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel)) · \(manifest.key.label)")
+                                            .font(.system(size: 10.5, weight: .medium))
+                                            .foregroundStyle(appearance.textMuted)
+                                            .lineLimit(1)
+                                    }
+
+                                    Spacer(minLength: 4)
+
+                                    VStack(alignment: .trailing, spacing: 1) {
+                                        Text(remainingDaysValue)
+                                            .font(.system(size: 18, weight: .black, design: .rounded))
+                                            .monospacedDigit()
+                                            .foregroundStyle(appearance.accent)
+                                            .lineLimit(1)
+                                        Text("CÒN LẠI")
+                                            .font(.system(size: 8.5, weight: .heavy))
+                                            .tracking(0.8)
+                                            .foregroundStyle(appearance.textMuted)
+                                    }
+                                    .padding(.leading, 10)
+                                    .overlay(
+                                        Rectangle()
+                                            .fill(appearance.border)
+                                            .frame(width: 1),
+                                        alignment: .leading
+                                    )
+                                    .fixedSize(horizontal: true, vertical: false)
+                                }
+
+                                // Slim Glowing Validity Progress
+                                VStack(spacing: 6) {
+                                    HStack {
+                                        Text("Thời hạn bản quyền")
+                                            .font(.system(size: 11, weight: .semibold))
+                                            .foregroundStyle(appearance.textMuted)
+                                        Spacer()
+                                        Text(remainingText)
+                                            .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                                            .monospacedDigit()
+                                            .foregroundStyle(appearance.accent)
+                                    }
+                                    GeometryReader { geo in
+                                        ZStack(alignment: .leading) {
+                                            Capsule().fill(appearance.cardDeep)
+                                            Capsule()
+                                                .fill(appearance.accentGradient)
+                                                .frame(width: max(12, geo.size.width * remainingProgress))
+                                                .shadow(color: appearance.accent.opacity(0.60), radius: 6, y: 0)
+                                        }
+                                    }
+                                    .frame(height: 6)
+                                }
+                            }
+                            .padding(16)
+
+                            // Frosted Edge-to-Edge Security Footer Band
+                            HStack(spacing: 8) {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "checkmark.shield.fill")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(_U01.emerald)
+                                    Text("Khoá cố định 1 thiết bị")
+                                        .font(.system(size: 10.5, weight: .bold))
+                                        .foregroundStyle(_U01.emerald)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.82)
+                                }
+                                Spacer(minLength: 4)
+                                HStack(spacing: 6) {
+                                    Text("TLS · AES-256")
+                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(appearance.textMuted)
+                                        .lineLimit(1)
+                                    Text("v\(_E01.ipaVersion)")
+                                        .font(.system(size: 9.5, weight: .heavy, design: .monospaced))
+                                        .foregroundStyle(appearance.accent)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                }
+                                .fixedSize(horizontal: true, vertical: false)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(appearance.isLight ? Color(red: 0.059, green: 0.090, blue: 0.165).opacity(0.045) : Color.black.opacity(0.34))
+                            .overlay(Rectangle().fill(appearance.border).frame(height: 0.8), alignment: .top)
+                        }
+                        .background(
                             ZStack {
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 50, height: 50)
-                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1))
-                                Image(systemName: _U01.typeIcon(manifest.key.keyType))
-                                    .font(.title3)
+                                LinearGradient(
+                                    colors: appearance.isLight
+                                        ? [Color.white, Color(red: 0.945, green: 0.961, blue: 0.988), Color(red: 0.910, green: 0.937, blue: 0.980)]
+                                        : [Color(red: 0.094, green: 0.110, blue: 0.165), Color(red: 0.047, green: 0.055, blue: 0.086), Color(red: 0.031, green: 0.039, blue: 0.063)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                                RadialGradient(
+                                    colors: [appearance.accent.opacity(appearance.isLight ? 0.18 : 0.24), Color.clear],
+                                    center: .topTrailing,
+                                    startRadius: 6,
+                                    endRadius: 170
+                                )
+                                RadialGradient(
+                                    colors: [appearance.accentSecondary.opacity(appearance.isLight ? 0.10 : 0.16), Color.clear],
+                                    center: .bottomLeading,
+                                    startRadius: 6,
+                                    endRadius: 150
+                                )
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 108, weight: .bold))
+                                    .foregroundStyle(appearance.accent.opacity(0.06))
+                                    .rotationEffect(.degrees(-12))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                                    .offset(x: 16, y: 12)
+                            }
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: appearance.cardRadius, style: .continuous))
+                    }
+
+                    // Key & UID Vault Card
+                    VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("MÃ KEY KÍCH HOẠT")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .tracking(1.1)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text("Đang hoạt động")
+                                    .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(appearance.accent)
                             }
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text("NOX KING")
-                                        .font(.headline.weight(.black))
-                                        .foregroundStyle(appearance.textPrimary)
-                                    Text(tierBadgeText)
-                                        .font(.system(size: 9.5, weight: .black))
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(appearance.accent, in: Capsule())
-                                }
-                                Text("\(_U01.typeLabel(manifest.key.keyType, fallback: manifest.key.keyTypeLabel)) · \(manifest.key.label)")
-                                    .font(.caption)
-                                    .foregroundStyle(appearance.textMuted)
+                            HStack(spacing: 6) {
+                                Text(maskedKey)
+                                    .font(.system(.footnote, design: .monospaced).weight(.bold))
+                                    .foregroundStyle(appearance.textPrimary)
                                     .lineLimit(1)
+                                Spacer()
+                                Button { showFullKey.toggle() } label: {
+                                    Image(systemName: showFullKey ? "eye.slash" : "eye")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(appearance.textPrimary)
+                                        .frame(width: 28, height: 28)
+                                        .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                }
+                                Button {
+                                    UIPasteboard.general.string = manifest.key.code
+                                    copiedKey = true
+                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedKey = false }
+                                } label: {
+                                    Image(systemName: copiedKey ? "checkmark" : "doc.on.doc")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(copiedKey ? _U01.emerald : appearance.accent)
+                                        .frame(width: 28, height: 28)
+                                        .background(appearance.accentSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                }
                             }
-                            Spacer()
-                        }
-                        Divider().background(appearance.border)
-                        HStack {
-                            Label("Khoá 1 máy", systemImage: "checkmark.seal.fill")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(_U01.emerald)
-                            Spacer()
-                            Text(remainingText)
-                                .font(.caption.monospaced().weight(.bold))
-                                .foregroundStyle(appearance.accent)
-                        }
-                    }
-                    .padding(16)
-                    .background(appearance.cardElevated, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(appearance.accentBorder, lineWidth: 1.1))
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("KEY KÍCH HOẠT")
-                            .font(.system(size: 10, weight: .heavy))
-                            .tracking(1.1)
-                            .foregroundStyle(appearance.textMuted)
-                        HStack {
-                            Text(maskedKey)
-                                .font(.system(.footnote, design: .monospaced).weight(.bold))
-                                .foregroundStyle(appearance.textPrimary)
-                                .lineLimit(1)
-                            Spacer()
-                            Button { showFullKey.toggle() } label: {
-                                Image(systemName: showFullKey ? "eye.slash" : "eye")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(appearance.textMuted)
-                                    .padding(6)
-                            }
-                            Button {
-                                UIPasteboard.general.string = manifest.key.code
-                                copiedKey = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedKey = false }
-                            } label: {
-                                Image(systemName: copiedKey ? "checkmark" : "doc.on.doc")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(copiedKey ? _U01.emerald : appearance.accent)
-                                    .padding(6)
-                            }
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
-                    }
-                    .padding(15)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Label("Thông tin thiết bị", systemImage: "iphone")
-                                .font(.footnote.weight(.bold))
-                                .foregroundStyle(appearance.textPrimary)
-                            Spacer()
-                            Text("Đã xác thực")
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(_U01.emerald)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(_U01.emerald.opacity(0.15), in: Capsule())
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
                         }
 
-                        LazyVGrid(columns: specColumns, spacing: 8) {
-                            deviceTile(label: "DÒNG MÁY", value: _U03.modelName)
-                            deviceTile(label: "PHIÊN BẢN IOS", value: _U03.iosVersion)
-                            deviceTile(label: "RAM / CPU", value: _U03.ramAndCpu)
-                            deviceTile(label: "BỘ NHỚ TRỐNG", value: _U03.storageSummary)
-                            deviceTile(label: "PIN THIẾT BỊ", value: _U03.batterySummary, valueColor: _U01.emerald)
-                            deviceTile(label: "PHIÊN BẢN APP", value: "v\(_E01.ipaVersion)")
-                        }
-
-                        VStack(alignment: .leading, spacing: 5) {
+                        VStack(alignment: .leading, spacing: 6) {
                             Text("MÃ THIẾT BỊ (UID)")
-                                .font(.system(size: 9.5, weight: .bold))
+                                .font(.system(size: 10, weight: .heavy))
+                                .tracking(1.1)
                                 .foregroundStyle(appearance.textMuted)
                             HStack {
                                 Text(engine.hardwareDeviceID)
@@ -3016,124 +4147,537 @@ private struct _W12: View {
                                     .foregroundStyle(appearance.textMuted)
                                     .lineLimit(1)
                                 Spacer()
-                                Button {
+                                Button(copiedUID ? "Đã chép" : "Chép") {
                                     UIPasteboard.general.string = engine.hardwareDeviceID
                                     copiedUID = true
+                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedUID = false }
-                                } label: {
-                                    Image(systemName: copiedUID ? "checkmark" : "doc.on.doc")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
                                 }
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(copiedUID ? _U01.emerald : appearance.accent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(appearance.subtleFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .fixedSize(horizontal: true, vertical: false)
                             }
-                            .padding(.horizontal, 11)
+                            .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
                         }
                     }
                     .padding(15)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
+                    // 6-Tile Device Telemetry Card
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Label("Giao diện trong App", systemImage: "paintpalette.fill")
-                                .font(.footnote.weight(.bold))
+                            Label("Thông tin thiết bị", systemImage: "iphone")
+                                .font(.footnote.weight(.heavy))
                                 .foregroundStyle(appearance.textPrimary)
                             Spacer()
-                            Text("Đổi trực tiếp")
-                                .font(.caption2)
+                            Text("Thời gian thực")
+                                .font(.system(size: 10, weight: .bold))
                                 .foregroundStyle(appearance.textMuted)
                         }
 
-                        HStack(spacing: 8) {
-                            ForEach(_U05.allCases) { preset in
-                                let active = appearance.style == preset
-                                Button(preset.title) {
-                                    withAnimation(.easeInOut(duration: 0.2)) { appearance.style = preset }
-                                }
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(active ? appearance.accentSoft : Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
-                                .buttonStyle(.plain)
-                            }
-                        }
-
-                        HStack(spacing: 8) {
-                            ForEach(_U06.allCases) { acc in
-                                let active = appearance.accentPreset == acc
-                                Button {
-                                    withAnimation(.easeInOut(duration: 0.2)) { appearance.accentPreset = acc }
-                                } label: {
-                                    Circle()
-                                        .fill(acc.color)
-                                        .frame(width: 22, height: 22)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 7)
-                                        .background(acc.color.opacity(0.20), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                                        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(active ? Color.white : Color.clear, lineWidth: 1.5))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-
-                        HStack(spacing: 8) {
-                            ForEach(_U07.allCases) { d in
-                                let active = appearance.dock == d
-                                Button(d.title) {
-                                    withAnimation(.easeInOut(duration: 0.2)) { appearance.dock = d }
-                                }
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 7)
-                                .background(active ? appearance.accentSoft : Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
-                                .buttonStyle(.plain)
-                            }
+                        LazyVGrid(columns: specColumns, spacing: 8) {
+                            deviceTile(icon: "iphone", label: "DÒNG MÁY", value: _U03.modelName)
+                            deviceTile(icon: "gearshape.fill", label: "HỆ ĐIỀU HÀNH", value: _U03.iosVersion)
+                            deviceTile(icon: "cpu", label: "RAM / CPU", value: _U03.ramAndCpu)
+                            deviceTile(icon: "internaldrive.fill", label: "BỘ NHỚ TRỐNG", value: _U03.storageSummary)
+                            deviceTile(icon: "battery.100", label: "PIN THIẾT BỊ", value: _U03.batterySummary, valueColor: _U01.emerald)
+                            deviceTile(icon: "sparkles", label: "PHIÊN BẢN APP", value: "v\(_E01.ipaVersion)", valueColor: appearance.accent)
                         }
                     }
                     .padding(15)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+
+                    // Supported iOS Versions Card (iOS 17 / 18 / 26 / 27 Beta)
+                    VStack(alignment: .leading, spacing: 11) {
+                        HStack(spacing: 8) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: appearance.innerRadius - 4, style: .continuous)
+                                    .fill(appearance.accentSoft)
+                                    .frame(width: 28, height: 28)
+                                Image(systemName: "checkmark.shield.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            Text("Phiên bản iOS hỗ trợ")
+                                .font(.footnote.weight(.heavy))
+                                .foregroundStyle(appearance.textPrimary)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text("iOS 17 – 27")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .foregroundStyle(_U01.emerald)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(_U01.emerald.opacity(0.14), in: Capsule())
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+
+                        // Major Releases
+                        VStack(spacing: 0) {
+                            iosMajorRow(title: "iOS 17", range: "17.0 – 17.7", majorPrefix: "17.")
+                            Rectangle().fill(appearance.border).frame(height: 0.7)
+                            iosMajorRow(title: "iOS 18", range: "18.0 – 18.7.1", majorPrefix: "18.")
+                            Rectangle().fill(appearance.border).frame(height: 0.7)
+                            iosMajorRow(title: "iOS 26", range: "26.0 – 26.6.1", majorPrefix: "26.")
+                        }
+                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                        // iOS 27 Beta Builds
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("iOS 27 BETA")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.0)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text("4 bản Build")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            VStack(spacing: 0) {
+                                iosBetaRow(title: "Developer Beta 1", build: "24A5355q")
+                                Rectangle().fill(appearance.border).frame(height: 0.7)
+                                iosBetaRow(title: "Developer Beta 2", build: "24A5370h")
+                                Rectangle().fill(appearance.border).frame(height: 0.7)
+                                iosBetaRow(title: "Dev Beta 3 / Public Beta 1", build: "24A5380h")
+                                Rectangle().fill(appearance.border).frame(height: 0.7)
+                                iosBetaRow(title: "Dev Beta 4 / Public Beta 2", build: "Beta")
+                            }
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+                    }
+                    .padding(15)
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+
+                    // Flagship Appearance, Wallpaper, Motion & Sound Studio
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: appearance.innerRadius - 3, style: .continuous)
+                                    .fill(appearance.accentSoft)
+                                    .frame(width: 34, height: 34)
+                                Image(systemName: "paintpalette.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Tuỳ chỉnh Giao diện & Âm thanh")
+                                    .font(.footnote.weight(.black))
+                                    .foregroundStyle(appearance.textPrimary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.84)
+                                Text("Lưu tự động · Đổi trực tiếp")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(appearance.textMuted)
+                            }
+                            Spacer(minLength: 0)
+                        }
+
+                        // 1. Theme Swatches in Segmented Tray
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("CHỦ ĐỀ NỀN")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.1)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text(appearance.style.title)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 4) {
+                                ForEach(_U05.allCases) { preset in
+                                    let active = appearance.style == preset
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.style = preset }
+                                    } label: {
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .fill(preset.swatchColor)
+                                                .frame(width: 9, height: 9)
+                                                .overlay(Circle().stroke(Color.white.opacity(0.32), lineWidth: 0.8))
+                                            Text(preset.title)
+                                                .font(.system(size: 10.5, weight: .bold))
+                                                .lineLimit(1)
+                                                .minimumScaleFactor(0.74)
+                                        }
+                                        .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 7)
+                                        .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+
+                        // 2. Accent Orbs with Active Checkmark
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("MÀU NHẤN")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.1)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text(appearance.accentPreset.displayName)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 6) {
+                                ForEach(_U06.allCases) { acc in
+                                    let active = appearance.accentPreset == acc
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.accentPreset = acc }
+                                    } label: {
+                                        ZStack {
+                                            Circle()
+                                                .fill(LinearGradient(colors: [acc.color, acc.secondaryColor], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                                .frame(width: 22, height: 22)
+                                                .shadow(color: acc.color.opacity(0.45), radius: 5, y: 2)
+                                            if active {
+                                                Image(systemName: "checkmark")
+                                                    .font(.system(size: 9.5, weight: .black))
+                                                    .foregroundStyle(acc.onAccentText)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 7)
+                                        .background(active ? acc.color.opacity(0.18) : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(active ? acc.color : appearance.border, lineWidth: active ? 1.4 : 0.8))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 3. Custom Wallpaper Presets + Photo Library Picker
+                        VStack(alignment: .leading, spacing: 7) {
+                            HStack {
+                                Label("ẢNH NỀN", systemImage: "photo.on.rectangle.angled")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.0)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Button("+ Chọn từ Ảnh") {
+                                    showPhotoPicker = true
+                                }
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 4) {
+                                ForEach([_U13.none, .nebula, .cyber, .silk]) { wp in
+                                    let active = appearance.wallpaper == wp
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.wallpaper = wp }
+                                    } label: {
+                                        Text(wp.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.72)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 7)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            if appearance.customWallpaperImage != nil {
+                                HStack(spacing: 8) {
+                                    Text("Độ mờ nền")
+                                        .font(.caption2)
+                                        .foregroundStyle(appearance.textMuted)
+                                    Slider(value: $appearance.wallpaperDim, in: 0.2...0.85)
+                                        .tint(appearance.accent)
+                                    Button("Xoá ảnh") {
+                                        appearance.clearCustomWallpaper()
+                                    }
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(_U01.danger)
+                                }
+                            }
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 4. Motion Toggles + Dock + Radius + Logo
+                        VStack(spacing: 8) {
+                            Toggle(isOn: $appearance.auroraEnabled) {
+                                Label("Hiệu ứng nền Aurora động", systemImage: "sparkles")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(appearance.textPrimary)
+                            }
+                            .tint(appearance.accent)
+
+                            Toggle(isOn: $appearance.glowRimEnabled) {
+                                Label("Viền phát sáng xoay động", systemImage: "circle.dashed")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(appearance.textPrimary)
+                            }
+                            .tint(appearance.accent)
+                        }
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("THANH DOCK · BO GÓC · LOGO")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .tracking(1.0)
+                                .foregroundStyle(appearance.textMuted)
+
+                            HStack(spacing: 4) {
+                                ForEach(_U07.allCases) { d in
+                                    let active = appearance.dock == d
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.dock = d }
+                                    } label: {
+                                        Text(d.title)
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 7)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            HStack(spacing: 4) {
+                                ForEach(_U10.allCases) { rad in
+                                    let active = appearance.radiusPreset == rad
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.radiusPreset = rad }
+                                    } label: {
+                                        Text(rad.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 6)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            HStack(spacing: 4) {
+                                ForEach(_U11.allCases) { lg in
+                                    let active = appearance.logoStyle == lg
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.logoStyle = lg }
+                                    } label: {
+                                        Text(lg.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 6)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 5. Dedicated 2x2 Sound & Haptic Selector Cards
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Label("ÂM THANH & RUNG BẬT / TẮT", systemImage: "speaker.wave.2.fill")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.0)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text("Bấm nghe thử")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            LazyVGrid(columns: specColumns, spacing: 7) {
+                                ForEach(_U09.allCases) { snd in
+                                    let active = appearance.sound == snd
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.16)) { appearance.sound = snd }
+                                        _U08.play(kind: .enabled, preset: snd)
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            ZStack {
+                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                    .fill(active ? AnyShapeStyle(appearance.accentGradient) : AnyShapeStyle(appearance.subtleFill))
+                                                    .frame(width: 28, height: 28)
+                                                Image(systemName: snd.icon)
+                                                    .font(.system(size: 12, weight: .bold))
+                                                    .foregroundStyle(active ? appearance.onAccentText : appearance.textMuted)
+                                            }
+                                            VStack(alignment: .leading, spacing: 1) {
+                                                Text(snd.title)
+                                                    .font(.caption.weight(.heavy))
+                                                    .foregroundStyle(active ? appearance.accent : appearance.textPrimary)
+                                                    .lineLimit(1)
+                                                    .minimumScaleFactor(0.8)
+                                                Text(snd.subtitle)
+                                                    .font(.system(size: 9.5))
+                                                    .foregroundStyle(appearance.textMuted)
+                                                    .lineLimit(1)
+                                                    .minimumScaleFactor(0.78)
+                                            }
+                                            Spacer(minLength: 0)
+                                        }
+                                        .padding(9)
+                                        .background(active ? appearance.accentSoft : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    .padding(16)
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
                     Button {
                         engine.logoutKey()
                     } label: {
-                        Text("Đăng xuất Key")
-                            .font(.footnote.weight(.bold))
-                            .foregroundStyle(_U01.danger)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 13)
-                            .background(_U01.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(_U01.danger.opacity(0.32), lineWidth: 1))
+                        HStack(spacing: 8) {
+                            Image(systemName: "rectangle.portrait.and.arrow.right")
+                            Text("Đăng xuất Key khỏi thiết bị")
+                        }
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(_U01.danger)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(_U01.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: appearance.btnRadius, style: .continuous).stroke(_U01.danger.opacity(0.34), lineWidth: 1))
                     }
+
+                    Text("NOX KING Exclusive v\(_E01.ipaVersion) · © Bui Thai Hien")
+                        .font(.caption2)
+                        .foregroundStyle(appearance.textMuted.opacity(0.7))
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 4)
                 }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
-                .padding(.bottom, appearance.dock == .floating ? 102 : 24)
+                .padding(.bottom, appearance.dock == .native ? 24 : 102)
+            }
+        }
+        .sheet(isPresented: $showPhotoPicker) {
+            _U16 { img in
+                appearance.saveCustomWallpaper(img)
             }
         }
     }
 
-    private func deviceTile(label: String, value: String, valueColor: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label)
-                .font(.system(size: 9, weight: .bold))
+    private func iosMajorRow(title: String, range: String, majorPrefix: String) -> some View {
+        let current = UIDevice.current.systemVersion.hasPrefix(majorPrefix)
+        return HStack(spacing: 8) {
+            Circle()
+                .fill(current ? _U01.emerald : appearance.textMuted.opacity(0.5))
+                .frame(width: 6, height: 6)
+            Text(title)
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(appearance.textPrimary)
+                .lineLimit(1)
+            Spacer(minLength: 6)
+            Text(range)
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundStyle(appearance.textMuted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(current ? "Đang dùng" : "Hỗ trợ")
+                .font(.system(size: 9, weight: .heavy))
+                .foregroundStyle(current ? _U01.emerald : appearance.textMuted)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background((current ? _U01.emerald : appearance.textMuted).opacity(0.14), in: Capsule())
+                .fixedSize(horizontal: true, vertical: false)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+    }
+
+    private func iosBetaRow(title: String, build: String) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(appearance.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 6)
+            Text(build)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .foregroundStyle(appearance.accent)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(appearance.accentSoft, in: Capsule())
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private func deviceTile(icon: String, label: String, value: String, valueColor: Color? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(appearance.accent)
+                Text(label)
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(appearance.textMuted)
+            }
             Text(value)
-                .font(.caption.weight(.bold))
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(valueColor ?? appearance.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
+        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius - 1, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius - 1, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
     }
 }
 
