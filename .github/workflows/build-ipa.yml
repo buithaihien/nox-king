@@ -115,6 +115,7 @@ jobs:
         run: bash build.sh
         env:
           WQ_SKIP_PREFLIGHT: "1"
+          WQ_EXTRA_CFLAGS: "-Wno-unused-function"
           WQFILES_FINAL_IPA: ${{ github.workspace }}/WQFiles.ipa
 
       - name: Rebrand to NOX KING v2.5 and remove M7C10/WQFiles traces
@@ -175,6 +176,7 @@ jobs:
           print("Cleaned bundle -> Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
           PY
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
+          codesign -f -s - --entitlements ../entitlements.plist Payload/NOXKING.app
           zip -qry ../NOX_KING.ipa Payload
 
       - name: Upload artifact
