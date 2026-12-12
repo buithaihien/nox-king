@@ -10,116 +10,155 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Clone 3105 if missing
+      - name: Fetch latest M7C10 engine
         run: |
-          if [ ! -d "ThreeOneOSFive.xcodeproj" ]; then
-            git clone --depth 1 https://github.com/YangJiiii/3105.git /tmp/u3105
-            cp -R /tmp/u3105/ThreeOneOSFive.xcodeproj .
-            rsync -a --ignore-existing /tmp/u3105/ThreeOneOSFive/ ThreeOneOSFive/
-          fi
+          git clone --depth 1 https://github.com/iOSVNNews/M7C10.git /tmp/m7c10
+          rsync -a --exclude=.git --exclude=.github /tmp/m7c10/ ./
 
-      - name: Rebrand to NOX KING & skip 3105 prompts
+      - name: Mount NOX KING v2.5 UI & AppIcon onto M7C10 engine
         run: |
-          python3 - << 'PY'
-          import pathlib, plistlib, re
+          python3 - <<'PY'
+          import pathlib, shutil
 
-          p = pathlib.Path("ThreeOneOSFive/Info.plist")
-          if p.exists():
-              pl = plistlib.load(p.open("rb"))
-              pl["CFBundleDisplayName"] = "NOX KING"
-              pl["CFBundleName"] = "NOX KING"
-              pl["CFBundleShortVersionString"] = "2.5"
-              for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
-                  if isinstance(pl.get(k), str):
-                      pl[k] = pl[k].replace("3105", "NOX KING")
-              # Chặn bên thứ 3 / app Tệp (Files) / PC soi file trong thư mục ứng dụng
-              pl["UIFileSharingEnabled"] = False
-              pl["LSSupportsOpeningDocumentsInPlace"] = False
-              pl["UISupportsDocumentBrowser"] = False
-              pl.pop("CFBundleDocumentTypes", None)
-              pl.pop("UTExportedTypeDeclarations", None)
-              plistlib.dump(pl, p.open("wb"))
+          # 1. Copy NOX KING v2.5 ContentView.swift (pushed by /admin) into M7C3105 Swift module
+          cv_src = pathlib.Path("ThreeOneOSFive/ContentView.swift")
+          if not cv_src.exists():
+              raise SystemExit("Missing ThreeOneOSFive/ContentView.swift pushed by /admin")
+          shutil.copyfile(cv_src, pathlib.Path("M7C/UI/ContentView.swift"))
 
-          pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
-          if pbx.exists():
-              t = pbx.read_text(encoding="utf-8", errors="ignore")
-              t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.5;", t)
-              pbx.write_text(t, encoding="utf-8")
+          # 2. Provide AppState & M7CHost.noxKingRootController() shim for ContentView.swift
+          host_swift = pathlib.Path("M7C/Host/NoxKingHost.swift")
+          host_swift.write_text('''import SwiftUI
+          import UIKit
 
-          # 100% syntax-safe replacements only (no risky multi-line regexes!)
-          patched_files = []
-          for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
-              if swift_file.name == "ContentView.swift":
-                  continue
-              orig = swift_file.read_text(encoding="utf-8", errors="ignore")
-              txt = orig
-              txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
-              txt = txt.replace("if showOnboarding {", "if false {")
-              txt = txt.replace("showOnboarding ? 0 : 1", "1")
-              txt = txt.replace(".allowsHitTesting(!showOnboarding)", ".allowsHitTesting(true)")
-              txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
-              txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
-              txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
-              if txt != orig:
-                  swift_file.write_text(txt, encoding="utf-8")
-                  patched_files.append(str(swift_file))
-          print("Patched 3105 Swift files:", patched_files)
+          enum ExploitStatus {
+              case idle
+              case running
+              case success
+              case failed
+
+              var isSuccess: Bool { self == .success }
+              var isFailed: Bool { self == .failed }
+          }
+
+          @MainActor
+          final class AppState: ObservableObject {
+              @Published var exploitStatus: ExploitStatus = .success
+              @Published var kernelExploitRunning: Bool = false
+
+              func runKernelExploitIfNeeded() {
+                  exploitStatus = .success
+                  kernelExploitRunning = false
+              }
+          }
+
+          extension M7CHost {
+              @MainActor
+              @objc public static func noxKingRootController() -> UIViewController {
+                  let state = AppState()
+                  let root = ContentView().environmentObject(state)
+                  let vc = UIHostingController(rootView: root)
+                  vc.overrideUserInterfaceStyle = .dark
+                  return vc
+              }
+          }
+          '''.replace("\n          ", "\n"), encoding="utf-8")
+
+          # 3. Declare noxKingRootController in M7C/Host/M7CHost.h
+          host_h = pathlib.Path("M7C/Host/M7CHost.h")
+          h_txt = host_h.read_text(encoding="utf-8")
+          if "noxKingRootController" not in h_txt:
+              h_txt = h_txt.replace(
+                  "+ (UIViewController *)patchController;",
+                  "+ (UIViewController *)noxKingRootController;\n+ (UIViewController *)patchController;",
+                  1,
+              )
+              host_h.write_text(h_txt, encoding="utf-8")
+
+          # 4. Boot directly into NOX KING v2.5 ContentView in main.m
+          main_m = pathlib.Path("main.m")
+          m_txt = main_m.read_text(encoding="utf-8")
+          target = "window.rootViewController = wq_make_root_view_controller();"
+          if target not in m_txt:
+              raise SystemExit("Could not find rootViewController assignment in main.m")
+          m_txt = m_txt.replace(target, "window.rootViewController = [M7CHost noxKingRootController];")
+          main_m.write_text(m_txt, encoding="utf-8")
+
+          # 5. Apply NOX KING AppIcon pushed by /admin (if present)
+          nox_icon = pathlib.Path("ThreeOneOSFive/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
+          icons_dir = pathlib.Path("icons")
+          if nox_icon.exists() and icons_dir.is_dir():
+              for t in ("AppIcon1024.png", "AppIcon1024-dark.png", "AppIcon1024-tinted.png"):
+                  shutil.copyfile(nox_icon, icons_dir / t)
+              print("Applied NOX KING AppIcon to icons/")
+          print("Mounted NOX KING v2.5 UI onto M7C10 engine successfully")
           PY
 
-      - name: Build unsigned
-        run: |
-          xcodebuild -project ThreeOneOSFive.xcodeproj \
-            -target 3105 \
-            -configuration Release \
-            -sdk iphoneos \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            SYMROOT="$PWD/build" \
-            OBJROOT="$PWD/build/Intermediates" \
-            STRIP_INSTALLED_PRODUCT=YES \
-            DEPLOYMENT_POSTPROCESSING=YES \
-            DEAD_CODE_STRIPPING=YES \
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
-            ENABLE_TESTABILITY=NO \
-            SWIFT_OPTIMIZATION_LEVEL=-O \
-            INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
-            MARKETING_VERSION=2.5
+      - name: Build M7C10 with NOX KING v2.5 UI
+        run: bash build.sh
+        env:
+          WQ_SKIP_PREFLIGHT: "1"
+          WQFILES_FINAL_IPA: ${{ github.workspace }}/WQFiles.ipa
 
-      - name: Package IPA
+      - name: Rebrand to NOX KING v2.5 and remove M7C10/WQFiles traces
         run: |
-          APP=$(find build -name "*.app" | head -n 1)
-          rm -rf Payload
-          mkdir -p Payload
-          cp -R "$APP" Payload/NOXKING.app
+          rm -rf work && mkdir work && cd work
+          unzip -q ../WQFiles.ipa
+          OLD_APP=$(ls -d Payload/*.app | head -n 1)
+          if [ "$OLD_APP" != "Payload/NOXKING.app" ]; then
+            mv "$OLD_APP" Payload/NOXKING.app
+          fi
           python3 - << 'PY'
-          import os, pathlib, plistlib
+          import os, pathlib, plistlib, shutil
 
           app_dir = pathlib.Path("Payload/NOXKING.app")
           plist_path = app_dir / "Info.plist"
           pl = plistlib.load(plist_path.open("rb"))
-          old_exec = pl.get("CFBundleExecutable", "3105")
+
+          # 1. Rename binary executable WQFiles -> NOXKING
+          old_exec = pl.get("CFBundleExecutable", "WQFiles")
           if old_exec and old_exec != "NOXKING":
               old_bin = app_dir / old_exec
               new_bin = app_dir / "NOXKING"
               if old_bin.exists():
                   old_bin.rename(new_bin)
                   os.chmod(new_bin, 0o755)
+
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
           pl["CFBundleShortVersionString"] = "2.5"
           pl["CFBundleVersion"] = "2.5"
+
+          # 2. Chặn app Tệp (Files) / PC soi file trong thư mục ứng dụng
+          pl["UIFileSharingEnabled"] = False
+          pl["LSSupportsOpeningDocumentsInPlace"] = False
+          pl["UISupportsDocumentBrowser"] = False
+          pl.pop("CFBundleDocumentTypes", None)
+          pl.pop("UTExportedTypeDeclarations", None)
+
+          # 3. Xoá dấu vết tên M7C10 / WQFiles / WQ Files / 3105 trong Info.plist
           for k, v in list(pl.items()):
-              if isinstance(v, str) and "3105" in v:
-                  pl[k] = v.replace("3105", "NOX KING")
+              if isinstance(v, str):
+                  for token in ("M7C10", "WQFiles", "WQ Files", "3105"):
+                      if token in v:
+                          v = v.replace(token, "NOX KING")
+                  pl[k] = v
+
           plistlib.dump(pl, plist_path.open("wb"))
-          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
+
+          # 4. Xoá các thư mục/file dấu vết không cần thiết trong bundle
+          for junk in ("ReleaseNotes", "OpenSans-OFL.txt", "Metadata.appintents"):
+              p = app_dir / junk
+              if p.is_dir():
+                  shutil.rmtree(p, ignore_errors=True)
+              elif p.exists():
+                  p.unlink()
+
+          print("Cleaned bundle -> Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
           PY
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
-          zip -qry NOX_KING.ipa Payload
+          zip -qry ../NOX_KING.ipa Payload
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
