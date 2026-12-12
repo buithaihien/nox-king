@@ -31,6 +31,23 @@ jobs:
           host_swift.write_text('''import SwiftUI
           import UIKit
 
+          extension AppInfo {
+              static var hardwareDisplayName: String {
+                  var sysinfo = utsname()
+                  uname(&sysinfo)
+                  let machine = withUnsafePointer(to: &sysinfo.machine) {
+                      $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(validatingUTF8: $0) }
+                  }
+                  return machine ?? UIDevice.current.model
+              }
+          }
+
+          enum KernelExploit {
+              static func isApplicable(major: Int, minor: Int, patch: Int, build: String) -> Bool {
+                  false
+              }
+          }
+
           enum ExploitStatus {
               case idle
               case running
