@@ -80,80 +80,84 @@ jobs:
                   'try fileManager.copyItem(at: resolved.target, to: backupURL)',
                   'try fileManager.copyItem(at: resolved.target, to: backupURL)\n                    try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: backupURL.path)',
               )
-              old_journal_io = '''    private static func writeJournal(_ journal: Journal, to url: URL) throws {
-        let encoder = PropertyListEncoder()
-        encoder.outputFormat = .binary
-        try encoder.encode(journal).write(to: url, options: .atomic)
-    }
-
-    private static func readJournal(_ url: URL) throws -> Journal {
-        try PropertyListDecoder().decode(Journal.self, from: Data(contentsOf: url))
-    }'''
-              new_journal_io = '''    private static func journalSymmetricKey() throws -> SymmetricKey {
-        let service = "com.noxking.journal.key"
-        let account = "device_journal_aes256"
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var item: AnyObject?
-        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-           let keyData = item as? Data, keyData.count == 32 {
-            return SymmetricKey(data: keyData)
-        }
-        var raw = Data(count: 32)
-        let status = raw.withUnsafeMutableBytes { buf in
-            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)
-        }
-        guard status == errSecSuccess else {
-            throw PatchPackageError.applyFailed
-        }
-        let add: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecValueData as String: raw,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        ]
-        SecItemDelete([
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ] as CFDictionary)
-        SecItemAdd(add as CFDictionary, nil)
-        return SymmetricKey(data: raw)
-    }
-
-    private static func writeJournal(_ journal: Journal, to url: URL) throws {
-        let encoder = PropertyListEncoder()
-        encoder.outputFormat = .binary
-        let plain = try encoder.encode(journal)
-        let key = try journalSymmetricKey()
-        let sealed = try AES.GCM.seal(plain, using: key)
-        guard let combined = sealed.combined else {
-            throw PatchPackageError.applyFailed
-        }
-        var blob = Data("NKJRNL1\\0".utf8)
-        blob.append(combined)
-        try blob.write(to: url, options: [.atomic, .completeFileProtection])
-    }
-
-    private static func readJournal(_ url: URL) throws -> Journal {
-        let raw = try Data(contentsOf: url)
-        let hdr = Data("NKJRNL1\\0".utf8)
-        if raw.count > hdr.count, raw.prefix(hdr.count) == hdr {
-            let key = try journalSymmetricKey()
-            let box = try AES.GCM.SealedBox(combined: Data(raw.dropFirst(hdr.count)))
-            let plain = try AES.GCM.open(box, using: key)
-            return try PropertyListDecoder().decode(Journal.self, from: plain)
-        }
-        return try PropertyListDecoder().decode(Journal.self, from: raw)
-    }'''
-              if old_journal_io in pt:
-                  pt = pt.replace(old_journal_io, new_journal_io, 1)
+              old_journal_io = "\n".join([
+                  "    private static func writeJournal(_ journal: Journal, to url: URL) throws {",
+                  "        let encoder = PropertyListEncoder()",
+                  "        encoder.outputFormat = .binary",
+                  "        try encoder.encode(journal).write(to: url, options: .atomic)",
+                  "    }",
+                  "",
+                  "    private static func readJournal(_ url: URL) throws -> Journal {",
+                  "        try PropertyListDecoder().decode(Journal.self, from: Data(contentsOf: url))",
+                  "    }",
+              ])
+              new_journal_io = "\n".join([
+                  "    private static func journalSymmetricKey() throws -> SymmetricKey {",
+                  '        let service = "com.noxking.journal.key"',
+                  '        let account = "device_journal_aes256"',
+                  "        let query: [String: Any] = [",
+                  "            kSecClass as String: kSecClassGenericPassword,",
+                  "            kSecAttrService as String: service,",
+                  "            kSecAttrAccount as String: account,",
+                  "            kSecReturnData as String: true,",
+                  "            kSecMatchLimit as String: kSecMatchLimitOne",
+                  "        ]",
+                  "        var item: AnyObject?",
+                  "        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,",
+                  "           let keyData = item as? Data, keyData.count == 32 {",
+                  "            return SymmetricKey(data: keyData)",
+                  "        }",
+                  "        var raw = Data(count: 32)",
+                  "        let status = raw.withUnsafeMutableBytes { buf in",
+                  "            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)",
+                  "        }",
+                  "        guard status == errSecSuccess else {",
+                  "            throw PatchPackageError.applyFailed",
+                  "        }",
+                  "        let add: [String: Any] = [",
+                  "            kSecClass as String: kSecClassGenericPassword,",
+                  "            kSecAttrService as String: service,",
+                  "            kSecAttrAccount as String: account,",
+                  "            kSecValueData as String: raw,",
+                  "            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly",
+                  "        ]",
+                  "        SecItemDelete([",
+                  "            kSecClass as String: kSecClassGenericPassword,",
+                  "            kSecAttrService as String: service,",
+                  "            kSecAttrAccount as String: account",
+                  "        ] as CFDictionary)",
+                  "        SecItemAdd(add as CFDictionary, nil)",
+                  "        return SymmetricKey(data: raw)",
+                  "    }",
+                  "",
+                  "    private static func writeJournal(_ journal: Journal, to url: URL) throws {",
+                  "        let encoder = PropertyListEncoder()",
+                  "        encoder.outputFormat = .binary",
+                  "        let plain = try encoder.encode(journal)",
+                  "        let key = try journalSymmetricKey()",
+                  "        let sealed = try AES.GCM.seal(plain, using: key)",
+                  "        guard let combined = sealed.combined else {",
+                  "            throw PatchPackageError.applyFailed",
+                  "        }",
+                  '        var blob = Data("NKJRNL1\\0".utf8)',
+                  "        blob.append(combined)",
+                  "        try blob.write(to: url, options: [.atomic, .completeFileProtection])",
+                  "    }",
+                  "",
+                  "    private static func readJournal(_ url: URL) throws -> Journal {",
+                  "        let raw = try Data(contentsOf: url)",
+                  '        let hdr = Data("NKJRNL1\\0".utf8)',
+                  "        if raw.count > hdr.count, raw.prefix(hdr.count) == hdr {",
+                  "            let key = try journalSymmetricKey()",
+                  "            let box = try AES.GCM.SealedBox(combined: Data(raw.dropFirst(hdr.count)))",
+                  "            let plain = try AES.GCM.open(box, using: key)",
+                  "            return try PropertyListDecoder().decode(Journal.self, from: plain)",
+                  "        }",
+                  "        return try PropertyListDecoder().decode(Journal.self, from: raw)",
+                  "    }",
+              ])
+              assert old_journal_io in pt, "old_journal_io not found in PatchTransaction.swift"
+              pt = pt.replace(old_journal_io, new_journal_io, 1)
               ptx.write_text(pt, encoding="utf-8")
 
           # 5. Patch remaining Swift/ObjC files: .3105 -> .noxking, threeoneosfive -> noxking, skip onboarding
