@@ -10,7 +10,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Clone 3105 if missing
+      - name: Clone base workspace if missing
         run: |
           if [ ! -d "ThreeOneOSFive.xcodeproj" ]; then
             git clone --depth 1 https://github.com/YangJiiii/3105.git /tmp/u3105
@@ -18,36 +18,145 @@ jobs:
             rsync -a --ignore-existing /tmp/u3105/ThreeOneOSFive/ ThreeOneOSFive/
           fi
 
-      - name: Rebrand to NOX KING & skip 3105 prompts
+      - name: Rebrand to NOX KING, switch to .noxking & harden PatchTransaction
         run: |
           python3 - << 'PY'
           import pathlib, plistlib, re
 
+          # 1. Info.plist: keep CFBundleIdentifier = com.apple.mobile.MobileHouseArrest,
+          #    remove all 3105/threeoneosfive traces and disable file sharing
           p = pathlib.Path("ThreeOneOSFive/Info.plist")
           if p.exists():
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
-              pl["CFBundleShortVersionString"] = "2.5"
+              pl["CFBundleShortVersionString"] = "2.6"
+              pl["CFBundleVersion"] = "2.6"
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
                       pl[k] = pl[k].replace("3105", "NOX KING")
-              # Chặn bên thứ 3 / app Tệp (Files) / PC soi file trong thư mục ứng dụng
               pl["UIFileSharingEnabled"] = False
               pl["LSSupportsOpeningDocumentsInPlace"] = False
               pl["UISupportsDocumentBrowser"] = False
               pl.pop("CFBundleDocumentTypes", None)
               pl.pop("UTExportedTypeDeclarations", None)
+              pl["CFBundleURLTypes"] = [{
+                  "CFBundleURLName": "com.noxking.patch-import",
+                  "CFBundleURLSchemes": ["noxking"],
+              }]
               plistlib.dump(pl, p.open("wb"))
 
+          # 2. Xcode project display name & version (keep PRODUCT_BUNDLE_IDENTIFIER = com.apple.mobile.MobileHouseArrest)
           pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
           if pbx.exists():
               t = pbx.read_text(encoding="utf-8", errors="ignore")
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.5;", t)
+              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.6;", t)
               pbx.write_text(t, encoding="utf-8")
 
-          # 100% syntax-safe replacements only (no risky multi-line regexes!)
+          # 3. Switch PatchPackageCodec.swift to NOXKINGPATCH\0 + NOXKINGPATCH/v...
+          codec = pathlib.Path("ThreeOneOSFive/helpers/PatchPackageCodec.swift")
+          if codec.exists():
+              ct = codec.read_text(encoding="utf-8", errors="ignore")
+              ct = ct.replace('Data("3105PATCH\\0".utf8)', 'Data("NOXKINGPATCH\\0".utf8)')
+              ct = ct.replace('Data("3105PATCH/v', 'Data("NOXKINGPATCH/v')
+              codec.write_text(ct, encoding="utf-8")
+
+          # 4. Harden PatchTransaction.swift:
+          #    (a) NEVER write .applied copies of replacement files into Backups/
+          #    (b) Encrypt journal.plist on disk with AES-256-GCM using a Keychain-backed per-device key
+          #    (c) Protect .original backup files with NSFileProtectionComplete
+          ptx = pathlib.Path("ThreeOneOSFive/helpers/PatchTransaction.swift")
+          if ptx.exists():
+              pt = ptx.read_text(encoding="utf-8", errors="ignore")
+              if "import Security" not in pt:
+                  pt = "import Security\n" + pt
+              pt = re.sub(
+                  r'let appliedFilename\s*=\s*project\.isPrivate\s*\?\s*nil\s*:\s*"\\\(resolved\.rule\.id\.uuidString\)\.applied"',
+                  'let appliedFilename: String? = nil',
+                  pt,
+              )
+              pt = pt.replace(
+                  'try fileManager.copyItem(at: resolved.target, to: backupURL)',
+                  'try fileManager.copyItem(at: resolved.target, to: backupURL)\n                    try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: backupURL.path)',
+              )
+              old_journal_io = '''    private static func writeJournal(_ journal: Journal, to url: URL) throws {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        try encoder.encode(journal).write(to: url, options: .atomic)
+    }
+
+    private static func readJournal(_ url: URL) throws -> Journal {
+        try PropertyListDecoder().decode(Journal.self, from: Data(contentsOf: url))
+    }'''
+              new_journal_io = '''    private static func journalSymmetricKey() throws -> SymmetricKey {
+        let service = "com.noxking.journal.key"
+        let account = "device_journal_aes256"
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: AnyObject?
+        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+           let keyData = item as? Data, keyData.count == 32 {
+            return SymmetricKey(data: keyData)
+        }
+        var raw = Data(count: 32)
+        let status = raw.withUnsafeMutableBytes { buf in
+            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)
+        }
+        guard status == errSecSuccess else {
+            throw PatchPackageError.applyFailed
+        }
+        let add: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: raw,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        SecItemDelete([
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ] as CFDictionary)
+        SecItemAdd(add as CFDictionary, nil)
+        return SymmetricKey(data: raw)
+    }
+
+    private static func writeJournal(_ journal: Journal, to url: URL) throws {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        let plain = try encoder.encode(journal)
+        let key = try journalSymmetricKey()
+        let sealed = try AES.GCM.seal(plain, using: key)
+        guard let combined = sealed.combined else {
+            throw PatchPackageError.applyFailed
+        }
+        var blob = Data("NKJRNL1\\0".utf8)
+        blob.append(combined)
+        try blob.write(to: url, options: [.atomic, .completeFileProtection])
+    }
+
+    private static func readJournal(_ url: URL) throws -> Journal {
+        let raw = try Data(contentsOf: url)
+        let hdr = Data("NKJRNL1\\0".utf8)
+        if raw.count > hdr.count, raw.prefix(hdr.count) == hdr {
+            let key = try journalSymmetricKey()
+            let box = try AES.GCM.SealedBox(combined: Data(raw.dropFirst(hdr.count)))
+            let plain = try AES.GCM.open(box, using: key)
+            return try PropertyListDecoder().decode(Journal.self, from: plain)
+        }
+        return try PropertyListDecoder().decode(Journal.self, from: raw)
+    }'''
+              if old_journal_io in pt:
+                  pt = pt.replace(old_journal_io, new_journal_io, 1)
+              ptx.write_text(pt, encoding="utf-8")
+
+          # 5. Patch remaining Swift/ObjC files: .3105 -> .noxking, threeoneosfive -> noxking, skip onboarding
           patched_files = []
           for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
               if swift_file.name == "ContentView.swift":
@@ -61,10 +170,28 @@ jobs:
               txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
               txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
               txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
+              txt = txt.replace('"threeoneosfive"', '"noxking"')
+              txt = txt.replace('== "3105"', '== "noxking"')
+              txt = txt.replace('appendingPathExtension("3105")', 'appendingPathExtension("noxking")')
+              txt = txt.replace('filenameExtension: "3105"', 'filenameExtension: "noxking"')
+              txt = txt.replace('".3105-', '".noxking-')
+              txt = txt.replace('[3105]', '[NOX KING]')
               if txt != orig:
                   swift_file.write_text(txt, encoding="utf-8")
                   patched_files.append(str(swift_file))
-          print("Patched 3105 Swift files:", patched_files)
+
+          for loc in sorted(pathlib.Path("ThreeOneOSFive").rglob("Localizable.strings")):
+              lines = loc.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
+              out = []
+              for line in lines:
+                  m = re.match(r'^(\s*"([^"]+)"\s*=\s*")(.*)(";\s*)$', line, flags=re.DOTALL)
+                  if m and "3105" in m.group(3):
+                      nv = m.group(3).replace(".3105", ".noxking").replace("3105", "NOX KING")
+                      line = f"{m.group(1)}{nv}{m.group(4)}"
+                  out.append(line)
+              loc.write_text("".join(out), encoding="utf-8")
+
+          print("Patched & hardened Swift files:", patched_files)
           PY
 
       - name: Build unsigned
@@ -86,7 +213,7 @@ jobs:
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
-            MARKETING_VERSION=2.5
+            MARKETING_VERSION=2.6
 
       - name: Package IPA
         run: |
@@ -110,13 +237,22 @@ jobs:
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
-          pl["CFBundleShortVersionString"] = "2.5"
-          pl["CFBundleVersion"] = "2.5"
+          pl["CFBundleShortVersionString"] = "2.6"
+          pl["CFBundleVersion"] = "2.6"
+          pl["UIFileSharingEnabled"] = False
+          pl["LSSupportsOpeningDocumentsInPlace"] = False
+          pl["UISupportsDocumentBrowser"] = False
+          pl.pop("CFBundleDocumentTypes", None)
+          pl.pop("UTExportedTypeDeclarations", None)
+          pl["CFBundleURLTypes"] = [{
+              "CFBundleURLName": "com.noxking.patch-import",
+              "CFBundleURLSchemes": ["noxking"],
+          }]
           for k, v in list(pl.items()):
               if isinstance(v, str) and "3105" in v:
                   pl[k] = v.replace("3105", "NOX KING")
           plistlib.dump(pl, plist_path.open("wb"))
-          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"])
+          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"], "bundleID:", pl.get("CFBundleIdentifier"))
           PY
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
           zip -qry NOX_KING.ipa Payload
