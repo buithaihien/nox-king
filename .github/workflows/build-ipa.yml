@@ -1,14 +1,20 @@
-name: Build NOX KING IPA
+name: Build NOX KING IPA (v2.7)
 
 on:
   workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Select Xcode 27 & verify iOS 27 SDK
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app 2>/dev/null || sudo xcode-select -s /Applications/Xcode_27.1.app 2>/dev/null || true
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Clone base workspace if missing
         run: |
@@ -18,188 +24,77 @@ jobs:
             rsync -a --ignore-existing /tmp/u3105/ThreeOneOSFive/ ThreeOneOSFive/
           fi
 
-      - name: Rebrand to NOX KING, switch to .noxking & harden PatchTransaction
+      - name: Update v2.7 & inject Kích Hoạt NOX KING (keep all existing code)
         run: |
           python3 - << 'PY'
-          import pathlib, plistlib, re
+          import base64, pathlib, plistlib, re
 
-          # 1. Info.plist: keep CFBundleIdentifier = com.apple.mobile.MobileHouseArrest,
-          #    remove all 3105/threeoneosfive traces and disable file sharing
           p = pathlib.Path("ThreeOneOSFive/Info.plist")
           if p.exists():
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
-              pl["CFBundleShortVersionString"] = "2.6"
-              pl["CFBundleVersion"] = "2.6"
-              for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
-                  if isinstance(pl.get(k), str):
-                      pl[k] = pl[k].replace("3105", "NOX KING")
-              pl["UIFileSharingEnabled"] = False
-              pl["LSSupportsOpeningDocumentsInPlace"] = False
-              pl["UISupportsDocumentBrowser"] = False
-              pl.pop("CFBundleDocumentTypes", None)
-              pl.pop("UTExportedTypeDeclarations", None)
-              pl["CFBundleURLTypes"] = [{
-                  "CFBundleURLName": "com.noxking.patch-import",
-                  "CFBundleURLSchemes": ["noxking"],
-              }]
+              pl["CFBundleShortVersionString"] = "2.7"
+              pl["CFBundleVersion"] = "2.7"
               plistlib.dump(pl, p.open("wb"))
 
-          # 2. Xcode project display name & version (keep PRODUCT_BUNDLE_IDENTIFIER = com.apple.mobile.MobileHouseArrest)
           pbx = pathlib.Path("ThreeOneOSFive.xcodeproj/project.pbxproj")
           if pbx.exists():
               t = pbx.read_text(encoding="utf-8", errors="ignore")
-              t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.6;", t)
+              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.7;", t)
+              t = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", "CURRENT_PROJECT_VERSION = 2.7;", t)
               pbx.write_text(t, encoding="utf-8")
 
-          # 3. Switch PatchPackageCodec.swift to NOXKINGPATCH\0 + NOXKINGPATCH/v...
-          codec = pathlib.Path("ThreeOneOSFive/helpers/PatchPackageCodec.swift")
-          if codec.exists():
-              ct = codec.read_text(encoding="utf-8", errors="ignore")
-              ct = ct.replace('Data("3105PATCH\\0".utf8)', 'Data("NOXKINGPATCH\\0".utf8)')
-              ct = ct.replace('Data("3105PATCH/v', 'Data("NOXKINGPATCH/v')
-              codec.write_text(ct, encoding="utf-8")
+          cv_path = pathlib.Path("ThreeOneOSFive/ContentView.swift")
+          if cv_path.exists():
+              cv = cv_path.read_text(encoding="utf-8", errors="ignore")
+              cv = cv.replace('static let ipaVersion = "2.6"', 'static let ipaVersion = "2.7"')
+              cv = cv.replace('"2.6"', '"2.7"')
 
-          # 4. Harden PatchTransaction.swift:
-          #    (a) NEVER write .applied copies of replacement files into Backups/
-          #    (b) Encrypt journal.plist on disk with AES-256-GCM using a Keychain-backed per-device key
-          #    (c) Protect .original backup files with NSFileProtectionComplete
-          ptx = pathlib.Path("ThreeOneOSFive/helpers/PatchTransaction.swift")
-          if ptx.exists():
-              pt = ptx.read_text(encoding="utf-8", errors="ignore")
-              if "import Security" not in pt:
-                  pt = "import Security\n" + pt
-              pt = re.sub(
-                  r'let appliedFilename\s*=\s*project\.isPrivate\s*\?\s*nil\s*:\s*"\\\(resolved\.rule\.id\.uuidString\)\.applied"',
-                  'let appliedFilename: String? = nil',
-                  pt,
-              )
-              pt = pt.replace(
-                  'try fileManager.copyItem(at: resolved.target, to: backupURL)',
-                  'try fileManager.copyItem(at: resolved.target, to: backupURL)\n                    try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: backupURL.path)',
-              )
-              old_journal_io = "\n".join([
-                  "    private static func writeJournal(_ journal: Journal, to url: URL) throws {",
-                  "        let encoder = PropertyListEncoder()",
-                  "        encoder.outputFormat = .binary",
-                  "        try encoder.encode(journal).write(to: url, options: .atomic)",
-                  "    }",
-                  "",
-                  "    private static func readJournal(_ url: URL) throws -> Journal {",
-                  "        try PropertyListDecoder().decode(Journal.self, from: Data(contentsOf: url))",
-                  "    }",
-              ])
-              new_journal_io = "\n".join([
-                  "    private static func journalSymmetricKey() throws -> SymmetricKey {",
-                  '        let service = "com.noxking.journal.key"',
-                  '        let account = "device_journal_aes256"',
-                  "        let query: [String: Any] = [",
-                  "            kSecClass as String: kSecClassGenericPassword,",
-                  "            kSecAttrService as String: service,",
-                  "            kSecAttrAccount as String: account,",
-                  "            kSecReturnData as String: true,",
-                  "            kSecMatchLimit as String: kSecMatchLimitOne",
-                  "        ]",
-                  "        var item: AnyObject?",
-                  "        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,",
-                  "           let keyData = item as? Data, keyData.count == 32 {",
-                  "            return SymmetricKey(data: keyData)",
-                  "        }",
-                  "        var raw = Data(count: 32)",
-                  "        let status = raw.withUnsafeMutableBytes { buf in",
-                  "            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)",
-                  "        }",
-                  "        guard status == errSecSuccess else {",
-                  "            throw PatchPackageError.applyFailed",
-                  "        }",
-                  "        let add: [String: Any] = [",
-                  "            kSecClass as String: kSecClassGenericPassword,",
-                  "            kSecAttrService as String: service,",
-                  "            kSecAttrAccount as String: account,",
-                  "            kSecValueData as String: raw,",
-                  "            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly",
-                  "        ]",
-                  "        SecItemDelete([",
-                  "            kSecClass as String: kSecClassGenericPassword,",
-                  "            kSecAttrService as String: service,",
-                  "            kSecAttrAccount as String: account",
-                  "        ] as CFDictionary)",
-                  "        SecItemAdd(add as CFDictionary, nil)",
-                  "        return SymmetricKey(data: raw)",
-                  "    }",
-                  "",
-                  "    private static func writeJournal(_ journal: Journal, to url: URL) throws {",
-                  "        let encoder = PropertyListEncoder()",
-                  "        encoder.outputFormat = .binary",
-                  "        let plain = try encoder.encode(journal)",
-                  "        let key = try journalSymmetricKey()",
-                  "        let sealed = try AES.GCM.seal(plain, using: key)",
-                  "        guard let combined = sealed.combined else {",
-                  "            throw PatchPackageError.applyFailed",
-                  "        }",
-                  '        var blob = Data("NKJRNL1\\0".utf8)',
-                  "        blob.append(combined)",
-                  "        try blob.write(to: url, options: [.atomic, .completeFileProtection])",
-                  "    }",
-                  "",
-                  "    private static func readJournal(_ url: URL) throws -> Journal {",
-                  "        let raw = try Data(contentsOf: url)",
-                  '        let hdr = Data("NKJRNL1\\0".utf8)',
-                  "        if raw.count > hdr.count, raw.prefix(hdr.count) == hdr {",
-                  "            let key = try journalSymmetricKey()",
-                  "            let box = try AES.GCM.SealedBox(combined: Data(raw.dropFirst(hdr.count)))",
-                  "            let plain = try AES.GCM.open(box, using: key)",
-                  "            return try PropertyListDecoder().decode(Journal.self, from: plain)",
-                  "        }",
-                  "        return try PropertyListDecoder().decode(Journal.self, from: raw)",
-                  "    }",
-              ])
-              assert old_journal_io in pt, "old_journal_io not found in PatchTransaction.swift"
-              pt = pt.replace(old_journal_io, new_journal_io, 1)
-              ptx.write_text(pt, encoding="utf-8")
+              if "_A01" not in cv and "struct _W04: View" in cv:
+                  cv = cv.replace(
+                      "import UIKit",
+                      "import AVFoundation\nimport Network\nimport UIKit\nimport UserNotifications",
+                      1,
+                  )
+                  cv = cv.replace(
+                      "@StateObject private var appearance = _U02()",
+                      "@StateObject private var appearance = _U02()\n    @StateObject private var smartSync = _A01()",
+                      1,
+                  )
+                  cv = cv.replace(
+                      ".preferredColorScheme(appearance.isLight ? .light : .dark)",
+                      ".environmentObject(smartSync)\n        .preferredColorScheme(appearance.isLight ? .light : .dark)",
+                      1,
+                  )
+                  cv = cv.replace(
+                      "private struct _W08: View {\n    @ObservedObject var engine: _E01",
+                      "private struct _W08: View {\n    @ObservedObject var engine: _E01\n    @EnvironmentObject private var smartSync: _A01",
+                      1,
+                  )
+                  w08_anchor = "                    // Quiet Dual Quick Actions"
+                  w08_repl = "                    _A03(engine: engine, appearance: appearance, smartSync: smartSync, manifest: manifest, appState: appState)\n\n                    // Quiet Dual Quick Actions"
+                  if w08_anchor in cv:
+                      cv = cv.replace(w08_anchor, w08_repl, 1)
 
-          # 5. Patch remaining Swift/ObjC files: .3105 -> .noxking, threeoneosfive -> noxking, skip onboarding
-          patched_files = []
-          for swift_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.swift")):
-              if swift_file.name == "ContentView.swift":
-                  continue
-              orig = swift_file.read_text(encoding="utf-8", errors="ignore")
-              txt = orig
-              txt = txt.replace("https://api.github.com/repos/YangJiiii/3105/releases/latest", "")
-              txt = txt.replace("if showOnboarding {", "if false {")
-              txt = txt.replace("showOnboarding ? 0 : 1", "1")
-              txt = txt.replace(".allowsHitTesting(!showOnboarding)", ".allowsHitTesting(true)")
-              txt = txt.replace(".fullScreenCover(isPresented: $showOnboarding", ".fullScreenCover(isPresented: .constant(false)")
-              txt = txt.replace(".sheet(isPresented: $showOnboarding", ".sheet(isPresented: .constant(false)")
-              txt = re.sub(r"(\bshowOnboarding\s*=\s*)true\b", r"\1false", txt)
-              txt = txt.replace('"threeoneosfive"', '"noxking"')
-              txt = txt.replace('== "3105"', '== "noxking"')
-              txt = txt.replace('appendingPathExtension("3105")', 'appendingPathExtension("noxking")')
-              txt = txt.replace('filenameExtension: "3105"', 'filenameExtension: "noxking"')
-              txt = txt.replace('".3105-', '".noxking-')
-              txt = txt.replace('[3105]', '[NOX KING]')
-              if txt != orig:
-                  swift_file.write_text(txt, encoding="utf-8")
-                  patched_files.append(str(swift_file))
+                  cv = cv.replace(
+                      "private struct _W09: View {\n    @ObservedObject var engine: _E01",
+                      "private struct _W09: View {\n    @ObservedObject var engine: _E01\n    @EnvironmentObject private var smartSync: _A01",
+                      1,
+                  )
+                  w09_anchor = "                    if filtered.isEmpty {"
+                  w09_repl = "                    _A03(engine: engine, appearance: appearance, smartSync: smartSync, manifest: manifest, appState: appState)\n\n                    if filtered.isEmpty {"
+                  if w09_anchor in cv:
+                      cv = cv.replace(w09_anchor, w09_repl, 1)
 
-          for loc in sorted(pathlib.Path("ThreeOneOSFive").rglob("Localizable.strings")):
-              lines = loc.read_text(encoding="utf-8", errors="ignore").splitlines(keepends=True)
-              out = []
-              for line in lines:
-                  m = re.match(r'^(\s*"([^"]+)"\s*=\s*")(.*)(";\s*)$', line, flags=re.DOTALL)
-                  if m and "3105" in m.group(3):
-                      nv = m.group(3).replace(".3105", ".noxking").replace("3105", "NOX KING")
-                      line = f"{m.group(1)}{nv}{m.group(4)}"
-                  out.append(line)
-              loc.write_text("".join(out), encoding="utf-8")
-
-          print("Patched & hardened Swift files:", patched_files)
+                  auto_code = base64.b64decode("CgovLyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci8vIE5PWCBLSU5HIHYyLjcgU01BUlQgQUNUSVZBVElPTiAoUHJlc2VydmUgRXhpc3RpbmcgQnVuZGxlICYgQXNzZXRzKQovLyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CnByaXZhdGUgbGV0IF9ua1YyN1ByZXBDYjogQ0ZOb3RpZmljYXRpb25DYWxsYmFjayA9IHsgXywgXywgXywgXywgXyBpbgogICAgTm90aWZpY2F0aW9uQ2VudGVyLmRlZmF1bHQucG9zdChuYW1lOiBOb3RpZmljYXRpb24uTmFtZSgiTktWMjdQcmVwIiksIG9iamVjdDogbmlsKQp9Cgpwcml2YXRlIGxldCBfbmtWMjdPbkNiOiBDRk5vdGlmaWNhdGlvbkNhbGxiYWNrID0geyBfLCBfLCBfLCBfLCBfIGluCiAgICBOb3RpZmljYXRpb25DZW50ZXIuZGVmYXVsdC5wb3N0KG5hbWU6IE5vdGlmaWNhdGlvbi5OYW1lKCJOS1YyN09uIiksIG9iamVjdDogbmlsKQp9Cgpwcml2YXRlIGxldCBfbmtWMjdPZmZDYjogQ0ZOb3RpZmljYXRpb25DYWxsYmFjayA9IHsgXywgXywgXywgXywgXyBpbgogICAgTm90aWZpY2F0aW9uQ2VudGVyLmRlZmF1bHQucG9zdChuYW1lOiBOb3RpZmljYXRpb24uTmFtZSgiTktWMjdPZmYiKSwgb2JqZWN0OiBuaWwpCn0KCkBNYWluQWN0b3IKcHJpdmF0ZSBmaW5hbCBjbGFzcyBfQTAxOiBPYnNlcnZhYmxlT2JqZWN0IHsKICAgIEBBcHBTdG9yYWdlKCJub3guYXV0by50YXJnZXRNb2RlIikgdmFyIHRhcmdldEFwcE1vZGU6IFN0cmluZyA9ICJmZiIgewogICAgICAgIHdpbGxTZXQgeyBvYmplY3RXaWxsQ2hhbmdlLnNlbmQoKSB9CiAgICB9CiAgICBAQXBwU3RvcmFnZSgibm94LmF1dG8uY3VzdG9tU2NoZW1lIikgdmFyIGN1c3RvbVNjaGVtZTogU3RyaW5nID0gImZyZWVmaXJlOi8vIiB7CiAgICAgICAgd2lsbFNldCB7IG9iamVjdFdpbGxDaGFuZ2Uuc2VuZCgpIH0KICAgIH0KICAgIEBBcHBTdG9yYWdlKCJub3guYXV0by5zZWxlY3RlZFBrZ0lkcyIpIHZhciBzZWxlY3RlZFBrZ0lkc1JhdzogU3RyaW5nID0gIiIgewogICAgICAgIHdpbGxTZXQgeyBvYmplY3RXaWxsQ2hhbmdlLnNlbmQoKSB9CiAgICB9CgogICAgQFB1Ymxpc2hlZCB2YXIgaXNBcm1lZCA9IGZhbHNlCiAgICBAUHVibGlzaGVkIHZhciBpc0Jyb2FkY2FzdEFjdGl2ZSA9IGZhbHNlCiAgICBAUHVibGlzaGVkIHZhciBzdGF0dXNCYWRnZSA9ICJT4bq1biBzw6BuZyIKICAgIEBQdWJsaXNoZWQgdmFyIHN0YXR1c0RldGFpbCA9ICJU4buxIMSR4buZbmcgdOG7kWkgxrB1ICYgxJHhu5NuZyBi4buZIHRoZW8gcGhpw6puIGNoxqFpIgogICAgQFB1Ymxpc2hlZCB2YXIgc3RhdHVzS2luZDogX1QwMSA9IC5kaXNhYmxlZAoKICAgIHByaXZhdGUgdmFyIGxpc3RlbmVyOiBOV0xpc3RlbmVyPwogICAgcHJpdmF0ZSBsZXQgbmV0UXVldWUgPSBEaXNwYXRjaFF1ZXVlKGxhYmVsOiAiY29tLm5veGtpbmcudjI3Lm5ldCIpCiAgICBwcml2YXRlIHZhciBzaWxlbnRQbGF5ZXI6IEFWQXVkaW9QbGF5ZXI/CiAgICBwcml2YXRlIHZhciBkYXJ3aW5SZWdpc3RlcmVkID0gZmFsc2UKICAgIHByaXZhdGUgdmFyIGhhc0FjdGl2YXRlZEluU2Vzc2lvbiA9IGZhbHNlCiAgICBwcml2YXRlIHZhciBpc1ByZXBhcmluZ0luU2Vzc2lvbiA9IGZhbHNlCiAgICBwcml2YXRlIHdlYWsgdmFyIGJvdW5kRW5naW5lOiBfRTAxPwogICAgcHJpdmF0ZSB3ZWFrIHZhciBib3VuZEFwcFN0YXRlOiBBcHBTdGF0ZT8KICAgIHByaXZhdGUgdmFyIG5jVG9rZW5zOiBbTlNPYmplY3RQcm90b2NvbF0gPSBbXQoKICAgIHZhciB0YXJnZXRBcHBEaXNwbGF5TmFtZTogU3RyaW5nIHsKICAgICAgICBzd2l0Y2ggdGFyZ2V0QXBwTW9kZSB7CiAgICAgICAgY2FzZSAiZmYiOiByZXR1cm4gIkZyZWUgRmlyZSIKICAgICAgICBjYXNlICJmZm1heCI6IHJldHVybiAiRnJlZSBGaXJlIE1BWCIKICAgICAgICBkZWZhdWx0OgogICAgICAgICAgICBsZXQgY2xlYW4gPSBjdXN0b21TY2hlbWUucmVwbGFjaW5nT2NjdXJyZW5jZXMob2Y6ICI6Ly8iLCB3aXRoOiAiIikudHJpbW1pbmdDaGFyYWN0ZXJzKGluOiAud2hpdGVzcGFjZXNBbmROZXdsaW5lcykKICAgICAgICAgICAgcmV0dXJuIGNsZWFuLmlzRW1wdHkgPyAiR2FtZSDEkcOtY2giIDogY2xlYW4KICAgICAgICB9CiAgICB9CgogICAgdmFyIHNlbGVjdGVkUGFja2FnZUlEczogU2V0PFN0cmluZz4gewogICAgICAgIFNldChzZWxlY3RlZFBrZ0lkc1Jhdy5zcGxpdChzZXBhcmF0b3I6ICIsIikubWFwIHsgU3RyaW5nKCQwKS50cmltbWluZ0NoYXJhY3RlcnMoaW46IC53aGl0ZXNwYWNlc0FuZE5ld2xpbmVzKSB9LmZpbHRlciB7ICEkMC5pc0VtcHR5IH0pCiAgICB9CgogICAgZnVuYyB0b2dnbGVTZWxlY3RlZFBhY2thZ2UoXyBpZDogU3RyaW5nKSB7CiAgICAgICAgdmFyIGN1ciA9IHNlbGVjdGVkUGFja2FnZUlEcwogICAgICAgIGlmIGN1ci5jb250YWlucyhpZCkgeyBjdXIucmVtb3ZlKGlkKSB9IGVsc2UgeyBjdXIuaW5zZXJ0KGlkKSB9CiAgICAgICAgc2VsZWN0ZWRQa2dJZHNSYXcgPSBjdXIuc29ydGVkKCkuam9pbmVkKHNlcGFyYXRvcjogIiwiKQogICAgfQoKICAgIGZ1bmMgYWN0aXZhdGVOb3coZW5naW5lOiBfRTAxLCBhcHBTdGF0ZTogQXBwU3RhdGUpIHsKICAgICAgICBib3VuZEVuZ2luZSA9IGVuZ2luZQogICAgICAgIGJvdW5kQXBwU3RhdGUgPSBhcHBTdGF0ZQogICAgICAgIGhhc0FjdGl2YXRlZEluU2Vzc2lvbiA9IGZhbHNlCiAgICAgICAgaXNQcmVwYXJpbmdJblNlc3Npb24gPSBmYWxzZQogICAgICAgIHJlcXVlc3ROb3RpZmljYXRpb25QZXJtaXNzaW9uKCkKICAgICAgICBzdGFydFNpbGVudEF1ZGlvS2VlcEFsaXZlKCkKICAgICAgICBzdGFydExvY2FsQnJpZGdlU2VydmVyKCkKICAgICAgICByZWdpc3RlckRhcndpbk9ic2VydmVycygpCiAgICAgICAgaXNBcm1lZCA9IHRydWUKICAgICAgICBpc0Jyb2FkY2FzdEFjdGl2ZSA9IHRydWUKICAgICAgICBzdGF0dXNCYWRnZSA9ICLEkGFuZyDEkeG7k25nIGLhu5kiCiAgICAgICAgc3RhdHVzRGV0YWlsID0gIsSQYW5nIGto4bufaSBjaOG6oXkgXCh0YXJnZXRBcHBEaXNwbGF5TmFtZSkuLi4iCiAgICAgICAgc3RhdHVzS2luZCA9IC5lbmFibGVkCiAgICAgICAgZW5naW5lLmFwcGVuZExvZygiS8OtY2ggSG/huqF0IE5PWCBLSU5HIHYyLjcg4oCUIGto4bufaSDEkeG7mW5nIHBoacOqbiIsIGtpbmQ6ICJvayIpCgogICAgICAgIGxldCBsYXVuY2hlZCA9IG9wZW5UYXJnZXRHYW1lKCkKICAgICAgICBpZiAhbGF1bmNoZWQgewogICAgICAgICAgICBzaHV0ZG93blNlc3Npb24oCiAgICAgICAgICAgICAgICByZWFzb25UaXRsZTogIktow7RuZyB0w6xtIHRo4bqleSDhu6luZyBk4bulbmcgxJHDrWNoIiwKICAgICAgICAgICAgICAgIHJlYXNvbk1lc3NhZ2U6ICJWdWkgbMOybmcga2nhu4NtIHRyYSBcKHRhcmdldEFwcERpc3BsYXlOYW1lKSDEkcOjIMSRxrDhu6NjIGPDoGkgxJHhurd0IHRyw6puIHRoaeG6v3QgYuG7iy4iLAogICAgICAgICAgICAgICAgaXNFcnJvcjogdHJ1ZSwKICAgICAgICAgICAgICAgIHJlc3RvcmVBbGw6IGZhbHNlCiAgICAgICAgICAgICkKICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgfQoKICAgICAgICBUYXNrIHsgQE1haW5BY3RvciBpbgogICAgICAgICAgICB0cnk/IGF3YWl0IFRhc2suc2xlZXAobmFub3NlY29uZHM6IDkwMF8wMDBfMDAwKQogICAgICAgICAgICBndWFyZCBzZWxmLmlzQXJtZWQsICFzZWxmLmhhc0FjdGl2YXRlZEluU2Vzc2lvbiBlbHNlIHsgcmV0dXJuIH0KICAgICAgICAgICAgc2VsZi5vblBoYXNlUHJlcGFyZSgpCiAgICAgICAgICAgIHRyeT8gYXdhaXQgVGFzay5zbGVlcChuYW5vc2Vjb25kczogMV8yMDBfMDAwXzAwMCkKICAgICAgICAgICAgZ3VhcmQgc2VsZi5pc0FybWVkLCAhc2VsZi5oYXNBY3RpdmF0ZWRJblNlc3Npb24gZWxzZSB7IHJldHVybiB9CiAgICAgICAgICAgIGF3YWl0IHNlbGYub25QaGFzZUFjdGl2YXRlQWxsKCkKICAgICAgICB9CiAgICB9CgogICAgZnVuYyBzaHV0ZG93blNlc3Npb24ocmVhc29uVGl0bGU6IFN0cmluZz8gPSBuaWwsIHJlYXNvbk1lc3NhZ2U6IFN0cmluZz8gPSBuaWwsIGlzRXJyb3I6IEJvb2wgPSBmYWxzZSwgcmVzdG9yZUFsbDogQm9vbCA9IGZhbHNlKSB7CiAgICAgICAgaWYgcmVzdG9yZUFsbCwgbGV0IGVuZ2luZSA9IGJvdW5kRW5naW5lLCBsZXQgYXBwU3RhdGUgPSBib3VuZEFwcFN0YXRlLCBsZXQgbWFuaWZlc3QgPSBlbmdpbmUubWFuaWZlc3QgewogICAgICAgICAgICBsZXQgYWN0aXZlTWFpbiA9IG1hbmlmZXN0LnBhdGNoZXMuZmlsdGVyIHsgIV9VMDEuaXNSZXN0b3JlUGFja2FnZSgkMCkgJiYgZW5naW5lLmFwcGxpZWRJRHMuY29udGFpbnMoJDAuaWQpIH0KICAgICAgICAgICAgaWYgIWFjdGl2ZU1haW4uaXNFbXB0eSB7CiAgICAgICAgICAgICAgICBUYXNrIHsgQE1haW5BY3RvciBpbgogICAgICAgICAgICAgICAgICAgIGZvciBwa2cgaW4gYWN0aXZlTWFpbiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGF3YWl0IGVuZ2luZS50b2dnbGVQYWNrYWdlKHBrZywgZm9yY2VBcHBseTogZmFsc2UsIGFwcFN0YXRlOiBhcHBTdGF0ZSkKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGlzQXJtZWQgPSBmYWxzZQogICAgICAgIGlzQnJvYWRjYXN0QWN0aXZlID0gZmFsc2UKICAgICAgICBoYXNBY3RpdmF0ZWRJblNlc3Npb24gPSBmYWxzZQogICAgICAgIGlzUHJlcGFyaW5nSW5TZXNzaW9uID0gZmFsc2UKCiAgICAgICAgaWYgbGV0IHRpdGxlID0gcmVhc29uVGl0bGUsIGxldCBtc2cgPSByZWFzb25NZXNzYWdlIHsKICAgICAgICAgICAgc3RhdHVzQmFkZ2UgPSBpc0Vycm9yID8gIkzhu5dpIMSR4buTbmcgYuG7mSIgOiAixJDDoyBraMO0aSBwaOG7pWMiCiAgICAgICAgICAgIHN0YXR1c0RldGFpbCA9IG1zZwogICAgICAgICAgICBzdGF0dXNLaW5kID0gaXNFcnJvciA/IC5lcnJvciA6IC5kaXNhYmxlZAogICAgICAgICAgICBib3VuZEVuZ2luZT8uc2hvd1RvcFRvYXN0KGtpbmQ6IGlzRXJyb3IgPyAuZXJyb3IgOiAuZGlzYWJsZWQsIHRpdGxlOiB0aXRsZSwgbWVzc2FnZTogbXNnLCBhdXRvRGlzbWlzczogNC4yKQogICAgICAgICAgICBzZW5kTG9jYWxCYW5uZXIodGl0bGU6IHRpdGxlLCBib2R5OiBtc2cpCiAgICAgICAgICAgIGJvdW5kRW5naW5lPy5hcHBlbmRMb2coIlwodGl0bGUpIOKAlCBcKG1zZykiLCBraW5kOiBpc0Vycm9yID8gIndhcm4iIDogImluZm8iKQogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgIHN0YXR1c0JhZGdlID0gIlPhurVuIHPDoG5nIgogICAgICAgICAgICBzdGF0dXNEZXRhaWwgPSAiVOG7sSDEkeG7mW5nIHThu5FpIMawdSAmIMSR4buTbmcgYuG7mSB0aGVvIHBoacOqbiBjaMahaSIKICAgICAgICAgICAgc3RhdHVzS2luZCA9IC5kaXNhYmxlZAogICAgICAgIH0KCiAgICAgICAgRGlzcGF0Y2hRdWV1ZS5tYWluLmFzeW5jQWZ0ZXIoZGVhZGxpbmU6IC5ub3coKSArIDEuMCkgeyBbd2VhayBzZWxmXSBpbgogICAgICAgICAgICBUYXNrIHsgQE1haW5BY3RvciBbd2VhayBzZWxmXSBpbgogICAgICAgICAgICAgICAgZ3VhcmQgbGV0IHNlbGYsICFzZWxmLmlzQXJtZWQgZWxzZSB7IHJldHVybiB9CiAgICAgICAgICAgICAgICBzZWxmLmxpc3RlbmVyPy5jYW5jZWwoKQogICAgICAgICAgICAgICAgc2VsZi5saXN0ZW5lciA9IG5pbAogICAgICAgICAgICAgICAgc2VsZi5zaWxlbnRQbGF5ZXI/LnN0b3AoKQogICAgICAgICAgICAgICAgc2VsZi5zaWxlbnRQbGF5ZXIgPSBuaWwKICAgICAgICAgICAgICAgIHRyeT8gQVZBdWRpb1Nlc3Npb24uc2hhcmVkSW5zdGFuY2UoKS5zZXRBY3RpdmUoZmFsc2UsIG9wdGlvbnM6IC5ub3RpZnlPdGhlcnNPbkRlYWN0aXZhdGlvbikKICAgICAgICAgICAgICAgIHNlbGYudW5yZWdpc3RlckRhcndpbk9ic2VydmVycygpCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgQGRpc2NhcmRhYmxlUmVzdWx0CiAgICBmdW5jIG9wZW5UYXJnZXRHYW1lKGZvciBwa2c6IF9WMDU/ID0gbmlsKSAtPiBCb29sIHsKICAgICAgICB2YXIgY2FuZGlkYXRlczogW1N0cmluZ10gPSBbXQogICAgICAgIGlmIHRhcmdldEFwcE1vZGUgPT0gImZmIiB7CiAgICAgICAgICAgIGNhbmRpZGF0ZXMgPSBbX1gwLl9kKFsxOTQsIDQ5LCA1MywgMTk4LCAxLCAyNDcsIDIyLCAzOCwgMTY1LCAxNTYsIDc0XSksIF9YMC5fZChbMTk1LCAzNCwgMzQsIDE5OCwgOSwgMjU1LCAyLCA0OSwgMjUwLCAyMTQsIDMsIDI0OCwgNTYsIDIxLCAyMTgsIDI1LCAxMzldKSwgX1gwLl9kKFsxOTQsIDQ5LCA1MywgMTk4LCAxLCAyNDcsIDIyLCAzOCwgMjQyLCAyMTAsIDI5LCAxNzEsIDEwMSwgOTVdKV0KICAgICAgICB9IGVsc2UgaWYgdGFyZ2V0QXBwTW9kZSA9PSAiZmZtYXgiIHsKICAgICAgICAgICAgY2FuZGlkYXRlcyA9IFtfWDAuX2QoWzE5NCwgNDksIDUzLCAxOTgsIDEsIDI0NywgMjIsIDM4LCAyNDIsIDIxMCwgMjksIDE3MSwgMTAxLCA5NV0pLCBfWDAuX2QoWzE5NSwgMzQsIDM0LCAxOTgsIDksIDI1NSwgMiwgNDksIDI1MCwgMjE0LCAzLCAyNDgsIDU2LCAyMSwgMTQxLCA4NywgMjIwLCAxMjEsIDEyNywgMTQwXSksIF9YMC5fZChbMTk0LCA0OSwgNTMsIDE5OCwgMSwgMjQ3LCAyMiwgMzgsIDE2NSwgMTU2LCA3NF0pXQogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgIGxldCB0cmltbWVkID0gY3VzdG9tU2NoZW1lLnRyaW1taW5nQ2hhcmFjdGVycyhpbjogLndoaXRlc3BhY2VzQW5kTmV3bGluZXMpCiAgICAgICAgICAgIGlmICF0cmltbWVkLmlzRW1wdHkgewogICAgICAgICAgICAgICAgY2FuZGlkYXRlcy5hcHBlbmQodHJpbW1lZC5jb250YWlucygiOi8vIikgPyB0cmltbWVkIDogIlwodHJpbW1lZCk6Ly8iKQogICAgICAgICAgICB9CiAgICAgICAgICAgIGNhbmRpZGF0ZXMuYXBwZW5kKGNvbnRlbnRzT2Y6IFtfWDAuX2QoWzE5NCwgNDksIDUzLCAxOTgsIDEsIDI0NywgMjIsIDM4LCAxNjUsIDE1NiwgNzRdKSwgX1gwLl9kKFsxOTQsIDQ5LCA1MywgMTk4LCAxLCAyNDcsIDIyLCAzOCwgMjQyLCAyMTAsIDI5LCAxNzEsIDEwMSwgOTVdKV0pCiAgICAgICAgfQogICAgICAgIGlmIGxldCBwa2csIHRhcmdldEFwcE1vZGUgIT0gImN1c3RvbSIgewogICAgICAgICAgICBsZXQgbG93ID0gIlwocGtnLnRhcmdldEFwcE5hbWUpIFwocGtnLm5hbWUpIi5sb3dlcmNhc2VkKCkKICAgICAgICAgICAgaWYgbG93LmNvbnRhaW5zKCJtYXgiKSB7CiAgICAgICAgICAgICAgICBjYW5kaWRhdGVzID0gW19YMC5fZChbMTk0LCA0OSwgNTMsIDE5OCwgMSwgMjQ3LCAyMiwgMzgsIDI0MiwgMjEwLCAyOSwgMTcxLCAxMDEsIDk1XSksIF9YMC5fZChbMTk1LCAzNCwgMzQsIDE5OCwgOSwgMjU1LCAyLCA0OSwgMjUwLCAyMTQsIDMsIDI0OCwgNTYsIDIxLCAxNDEsIDg3LCAyMjAsIDEyMSwgMTI3LCAxNDBdKSwgX1gwLl9kKFsxOTQsIDQ5LCA1MywgMTk4LCAxLCAyNDcsIDIyLCAzOCwgMTY1LCAxNTYsIDc0XSldCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgZm9yIHJhdyBpbiBjYW5kaWRhdGVzIHsKICAgICAgICAgICAgaWYgbGV0IHVybCA9IFVSTChzdHJpbmc6IHJhdyksIFVJQXBwbGljYXRpb24uc2hhcmVkLmNhbk9wZW5VUkwodXJsKSB7CiAgICAgICAgICAgICAgICBVSUFwcGxpY2F0aW9uLnNoYXJlZC5vcGVuKHVybCwgb3B0aW9uczogWzpdLCBjb21wbGV0aW9uSGFuZGxlcjogbmlsKQogICAgICAgICAgICAgICAgcmV0dXJuIHRydWUKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICByZXR1cm4gZmFsc2UKICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgcmVxdWVzdE5vdGlmaWNhdGlvblBlcm1pc3Npb24oKSB7CiAgICAgICAgVU5Vc2VyTm90aWZpY2F0aW9uQ2VudGVyLmN1cnJlbnQoKS5yZXF1ZXN0QXV0aG9yaXphdGlvbihvcHRpb25zOiBbLmFsZXJ0LCAuc291bmQsIC5iYW5uZXJdKSB7IF8sIF8gaW4gfQogICAgfQoKICAgIHByaXZhdGUgZnVuYyBzZW5kTG9jYWxCYW5uZXIodGl0bGU6IFN0cmluZywgYm9keTogU3RyaW5nKSB7CiAgICAgICAgbGV0IGNvbnRlbnQgPSBVTk11dGFibGVOb3RpZmljYXRpb25Db250ZW50KCkKICAgICAgICBjb250ZW50LnRpdGxlID0gdGl0bGUKICAgICAgICBjb250ZW50LmJvZHkgPSBib2R5CiAgICAgICAgY29udGVudC5zb3VuZCA9IC5kZWZhdWx0CiAgICAgICAgbGV0IHJlcSA9IFVOTm90aWZpY2F0aW9uUmVxdWVzdChpZGVudGlmaWVyOiAibmsudjI3LlwoVVVJRCgpLnV1aWRTdHJpbmcpIiwgY29udGVudDogY29udGVudCwgdHJpZ2dlcjogbmlsKQogICAgICAgIFVOVXNlck5vdGlmaWNhdGlvbkNlbnRlci5jdXJyZW50KCkuYWRkKHJlcSwgd2l0aENvbXBsZXRpb25IYW5kbGVyOiBuaWwpCiAgICB9CgogICAgcHJpdmF0ZSBmdW5jIHN0YXJ0U2lsZW50QXVkaW9LZWVwQWxpdmUoKSB7CiAgICAgICAgZG8gewogICAgICAgICAgICBsZXQgc2Vzc2lvbiA9IEFWQXVkaW9TZXNzaW9uLnNoYXJlZEluc3RhbmNlKCkKICAgICAgICAgICAgdHJ5IHNlc3Npb24uc2V0Q2F0ZWdvcnkoLnBsYXliYWNrLCBtb2RlOiAuZGVmYXVsdCwgb3B0aW9uczogWy5taXhXaXRoT3RoZXJzXSkKICAgICAgICAgICAgdHJ5IHNlc3Npb24uc2V0QWN0aXZlKHRydWUpCiAgICAgICAgICAgIGxldCB3YXYgPSBTZWxmLm1ha2VTaWxlbnRXYXZEYXRhKCkKICAgICAgICAgICAgbGV0IHBsYXllciA9IHRyeSBBVkF1ZGlvUGxheWVyKGRhdGE6IHdhdikKICAgICAgICAgICAgcGxheWVyLm51bWJlck9mTG9vcHMgPSAtMQogICAgICAgICAgICBwbGF5ZXIudm9sdW1lID0gMC4wCiAgICAgICAgICAgIHBsYXllci5wcmVwYXJlVG9QbGF5KCkKICAgICAgICAgICAgcGxheWVyLnBsYXkoKQogICAgICAgICAgICBzaWxlbnRQbGF5ZXIgPSBwbGF5ZXIKICAgICAgICB9IGNhdGNoIHsKICAgICAgICB9CiAgICB9CgogICAgcHJpdmF0ZSBzdGF0aWMgZnVuYyBtYWtlU2lsZW50V2F2RGF0YSgpIC0+IERhdGEgewogICAgICAgIGxldCBzYW1wbGVSYXRlOiBVSW50MzIgPSA4MDAwCiAgICAgICAgbGV0IG51bVNhbXBsZXM6IFVJbnQzMiA9IDgwMDAKICAgICAgICBsZXQgZGF0YVNpemUgPSBudW1TYW1wbGVzCiAgICAgICAgbGV0IGNodW5rU2l6ZTogVUludDMyID0gMzYgKyBkYXRhU2l6ZQogICAgICAgIHZhciBkID0gRGF0YSgpCiAgICAgICAgZC5hcHBlbmQoY29udGVudHNPZjogIlJJRkYiLnV0ZjgpCiAgICAgICAgZC5hcHBlbmQoY29udGVudHNPZjogd2l0aFVuc2FmZUJ5dGVzKG9mOiBjaHVua1NpemUubGl0dGxlRW5kaWFuKSB7IEFycmF5KCQwKSB9KQogICAgICAgIGQuYXBwZW5kKGNvbnRlbnRzT2Y6ICJXQVZFZm10ICIudXRmOCkKICAgICAgICBkLmFwcGVuZChjb250ZW50c09mOiB3aXRoVW5zYWZlQnl0ZXMob2Y6IFVJbnQzMigxNikubGl0dGxlRW5kaWFuKSB7IEFycmF5KCQwKSB9KQogICAgICAgIGQuYXBwZW5kKGNvbnRlbnRzT2Y6IHdpdGhVbnNhZmVCeXRlcyhvZjogVUludDE2KDEpLmxpdHRsZUVuZGlhbikgeyBBcnJheSgkMCkgfSkKICAgICAgICBkLmFwcGVuZChjb250ZW50c09mOiB3aXRoVW5zYWZlQnl0ZXMob2Y6IFVJbnQxNigxKS5saXR0bGVFbmRpYW4pIHsgQXJyYXkoJDApIH0pCiAgICAgICAgZC5hcHBlbmQoY29udGVudHNPZjogd2l0aFVuc2FmZUJ5dGVzKG9mOiBzYW1wbGVSYXRlLmxpdHRsZUVuZGlhbikgeyBBcnJheSgkMCkgfSkKICAgICAgICBkLmFwcGVuZChjb250ZW50c09mOiB3aXRoVW5zYWZlQnl0ZXMob2Y6IHNhbXBsZVJhdGUubGl0dGxlRW5kaWFuKSB7IEFycmF5KCQwKSB9KQogICAgICAgIGQuYXBwZW5kKGNvbnRlbnRzT2Y6IHdpdGhVbnNhZmVCeXRlcyhvZjogVUludDE2KDEpLmxpdHRsZUVuZGlhbikgeyBBcnJheSgkMCkgfSkKICAgICAgICBkLmFwcGVuZChjb250ZW50c09mOiB3aXRoVW5zYWZlQnl0ZXMob2Y6IFVJbnQxNig4KS5saXR0bGVFbmRpYW4pIHsgQXJyYXkoJDApIH0pCiAgICAgICAgZC5hcHBlbmQoY29udGVudHNPZjogImRhdGEiLnV0ZjgpCiAgICAgICAgZC5hcHBlbmQoY29udGVudHNPZjogd2l0aFVuc2FmZUJ5dGVzKG9mOiBkYXRhU2l6ZS5saXR0bGVFbmRpYW4pIHsgQXJyYXkoJDApIH0pCiAgICAgICAgZC5hcHBlbmQoRGF0YShyZXBlYXRpbmc6IDB4ODAsIGNvdW50OiBJbnQoZGF0YVNpemUpKSkKICAgICAgICByZXR1cm4gZAogICAgfQoKICAgIHByaXZhdGUgZnVuYyBoYW5kbGVCcmlkZ2VSZXF1ZXN0KHRhcmdldDogU3RyaW5nLCBjb25uZWN0aW9uOiBOV0Nvbm5lY3Rpb24pIHsKICAgICAgICBsZXQgcFByZXAgPSBfWDAuX2QoWzEzOSwgMzgsIDk3XSkKICAgICAgICBsZXQgcE9uID0gX1gwLl9kKFsxMzksIDM4LCA5OF0pCiAgICAgICAgbGV0IHBPZmYgPSBfWDAuX2QoWzEzOSwgMzgsIDk5XSkKCiAgICAgICAgaWYgdGFyZ2V0Lmhhc1ByZWZpeChwUHJlcCkgewogICAgICAgICAgICBvblBoYXNlUHJlcGFyZSgpCiAgICAgICAgfSBlbHNlIGlmIHRhcmdldC5oYXNQcmVmaXgocE9uKSB7CiAgICAgICAgICAgIFRhc2sgeyBATWFpbkFjdG9yIFt3ZWFrIHNlbGZdIGluCiAgICAgICAgICAgICAgICBhd2FpdCBzZWxmPy5vblBoYXNlQWN0aXZhdGVBbGwoKQogICAgICAgICAgICB9CiAgICAgICAgfSBlbHNlIGlmIHRhcmdldC5oYXNQcmVmaXgocE9mZikgewogICAgICAgICAgICBUYXNrIHsgQE1haW5BY3RvciBbd2VhayBzZWxmXSBpbgogICAgICAgICAgICAgICAgYXdhaXQgc2VsZj8ub25QaGFzZURlYWN0aXZhdGVBbmRTdG9wKCkKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgbGV0IGJvZHkgPSBEYXRhKCJ7XCJva1wiOnRydWV9Ii51dGY4KQogICAgICAgIGxldCBoZWFkZXIgPSAiSFRUUC8xLjEgMjAwIE9LXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db250ZW50LUxlbmd0aDogXChib2R5LmNvdW50KVxyXG5Db25uZWN0aW9uOiBjbG9zZVxyXG5cclxuIgogICAgICAgIHZhciByZXNwID0gRGF0YShoZWFkZXIudXRmOCkKICAgICAgICByZXNwLmFwcGVuZChib2R5KQogICAgICAgIGNvbm5lY3Rpb24uc2VuZChjb250ZW50OiByZXNwLCBjb21wbGV0aW9uOiAuY29udGVudFByb2Nlc3NlZCB7IF8gaW4KICAgICAgICAgICAgY29ubmVjdGlvbi5jYW5jZWwoKQogICAgICAgIH0pCiAgICB9CgogICAgcHJpdmF0ZSBmdW5jIHN0YXJ0TG9jYWxCcmlkZ2VTZXJ2ZXIoKSB7CiAgICAgICAgbGlzdGVuZXI/LmNhbmNlbCgpCiAgICAgICAgZG8gewogICAgICAgICAgICBsZXQgcGFyYW1zID0gTldQYXJhbWV0ZXJzLnRjcAogICAgICAgICAgICBwYXJhbXMuYWxsb3dMb2NhbEVuZHBvaW50UmV1c2UgPSB0cnVlCiAgICAgICAgICAgIGd1YXJkIGxldCBwb3J0ID0gTldFbmRwb2ludC5Qb3J0KHJhd1ZhbHVlOiA0ODMxNSkgZWxzZSB7IHJldHVybiB9CiAgICAgICAgICAgIGxldCBuZXdMaXN0ZW5lciA9IHRyeSBOV0xpc3RlbmVyKHVzaW5nOiBwYXJhbXMsIG9uOiBwb3J0KQogICAgICAgICAgICBuZXdMaXN0ZW5lci5uZXdDb25uZWN0aW9uSGFuZGxlciA9IHsgW3dlYWsgc2VsZl0gY29ubiBpbgogICAgICAgICAgICAgICAgZ3VhcmQgbGV0IHNlbGYgZWxzZSB7IHJldHVybiB9CiAgICAgICAgICAgICAgICBsZXQgcSA9IHNlbGYubmV0UXVldWUKICAgICAgICAgICAgICAgIGNvbm4uc3RhcnQocXVldWU6IHEpCiAgICAgICAgICAgICAgICBjb25uLnJlY2VpdmUobWluaW11bUluY29tcGxldGVMZW5ndGg6IDEsIG1heGltdW1MZW5ndGg6IDQwOTYpIHsgW3dlYWsgc2VsZl0gZGF0YSwgXywgXywgXyBpbgogICAgICAgICAgICAgICAgICAgIGxldCByZXFTdHIgPSBkYXRhLmZsYXRNYXAgeyBTdHJpbmcoZGF0YTogJDAsIGVuY29kaW5nOiAudXRmOCkgfSA/PyAiIgogICAgICAgICAgICAgICAgICAgIGxldCBmaXJzdExpbmUgPSByZXFTdHIuc3BsaXQoc2VwYXJhdG9yOiAiXHJcbiIpLmZpcnN0Lm1hcChTdHJpbmcuaW5pdCkgPz8gIiIKICAgICAgICAgICAgICAgICAgICBsZXQgcGFydHMgPSBmaXJzdExpbmUuc3BsaXQoc2VwYXJhdG9yOiAiICIpCiAgICAgICAgICAgICAgICAgICAgbGV0IHRhcmdldCA9IHBhcnRzLmNvdW50ID49IDIgPyBTdHJpbmcocGFydHNbMV0pIDogIi8iCiAgICAgICAgICAgICAgICAgICAgVGFzayB7IEBNYWluQWN0b3IgW3dlYWsgc2VsZl0gaW4KICAgICAgICAgICAgICAgICAgICAgICAgc2VsZj8uaGFuZGxlQnJpZGdlUmVxdWVzdCh0YXJnZXQ6IHRhcmdldCwgY29ubmVjdGlvbjogY29ubikKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgbmV3TGlzdGVuZXIuc3RhcnQocXVldWU6IG5ldFF1ZXVlKQogICAgICAgICAgICBsaXN0ZW5lciA9IG5ld0xpc3RlbmVyCiAgICAgICAgfSBjYXRjaCB7CiAgICAgICAgfQogICAgfQoKICAgIHByaXZhdGUgZnVuYyByZWdpc3RlckRhcndpbk9ic2VydmVycygpIHsKICAgICAgICBndWFyZCAhZGFyd2luUmVnaXN0ZXJlZCBlbHNlIHsgcmV0dXJuIH0KICAgICAgICBkYXJ3aW5SZWdpc3RlcmVkID0gdHJ1ZQogICAgICAgIGxldCBjZW50ZXIgPSBDRk5vdGlmaWNhdGlvbkNlbnRlckdldERhcndpbk5vdGlmeUNlbnRlcigpCiAgICAgICAgQ0ZOb3RpZmljYXRpb25DZW50ZXJBZGRPYnNlcnZlcihjZW50ZXIsIFVubWFuYWdlZC5wYXNzVW5yZXRhaW5lZChzZWxmKS50b09wYXF1ZSgpLCBfbmtWMjdQcmVwQ2IsIF9YMC5fZChbMTk5LCA0NCwgNjEsIDE0MSwgOSwgMjQxLCAyOCwgNDAsIDI0NiwgMjIxLCAyLCAxOTEsIDM2LCAyNywgMjA2LCA3MCwgMTQ5XSkgYXMgQ0ZTdHJpbmcsIG5pbCwgLmRlbGl2ZXJJbW1lZGlhdGVseSkKICAgICAgICBDRk5vdGlmaWNhdGlvbkNlbnRlckFkZE9ic2VydmVyKGNlbnRlciwgVW5tYW5hZ2VkLnBhc3NVbnJldGFpbmVkKHNlbGYpLnRvT3BhcXVlKCksIF9ua1YyN09uQ2IsIF9YMC5fZChbMTk5LCA0NCwgNjEsIDE0MSwgOSwgMjQxLCAyOCwgNDAsIDI0NiwgMjIxLCAyLCAxOTEsIDM2LCAyNywgMjA2LCA3MCwgMTUwXSkgYXMgQ0ZTdHJpbmcsIG5pbCwgLmRlbGl2ZXJJbW1lZGlhdGVseSkKICAgICAgICBDRk5vdGlmaWNhdGlvbkNlbnRlckFkZE9ic2VydmVyKGNlbnRlciwgVW5tYW5hZ2VkLnBhc3NVbnJldGFpbmVkKHNlbGYpLnRvT3BhcXVlKCksIF9ua1YyN09mZkNiLCBfWDAuX2QoWzE5OSwgNDQsIDYxLCAxNDEsIDksIDI0MSwgMjgsIDQwLCAyNDYsIDIyMSwgMiwgMTkxLCAzNiwgMjcsIDIwNiwgNzAsIDE1MV0pIGFzIENGU3RyaW5nLCBuaWwsIC5kZWxpdmVySW1tZWRpYXRlbHkpCgogICAgICAgIGxldCB0MSA9IE5vdGlmaWNhdGlvbkNlbnRlci5kZWZhdWx0LmFkZE9ic2VydmVyKGZvck5hbWU6IE5vdGlmaWNhdGlvbi5OYW1lKCJOS1YyN1ByZXAiKSwgb2JqZWN0OiBuaWwsIHF1ZXVlOiAubWFpbikgeyBbd2VhayBzZWxmXSBfIGluCiAgICAgICAgICAgIFRhc2sgeyBATWFpbkFjdG9yIFt3ZWFrIHNlbGZdIGluIHNlbGY/Lm9uUGhhc2VQcmVwYXJlKCkgfQogICAgICAgIH0KICAgICAgICBsZXQgdDIgPSBOb3RpZmljYXRpb25DZW50ZXIuZGVmYXVsdC5hZGRPYnNlcnZlcihmb3JOYW1lOiBOb3RpZmljYXRpb24uTmFtZSgiTktWMjdPbiIpLCBvYmplY3Q6IG5pbCwgcXVldWU6IC5tYWluKSB7IFt3ZWFrIHNlbGZdIF8gaW4KICAgICAgICAgICAgVGFzayB7IEBNYWluQWN0b3IgW3dlYWsgc2VsZl0gaW4gYXdhaXQgc2VsZj8ub25QaGFzZUFjdGl2YXRlQWxsKCkgfQogICAgICAgIH0KICAgICAgICBsZXQgdDMgPSBOb3RpZmljYXRpb25DZW50ZXIuZGVmYXVsdC5hZGRPYnNlcnZlcihmb3JOYW1lOiBOb3RpZmljYXRpb24uTmFtZSgiTktWMjdPZmYiKSwgb2JqZWN0OiBuaWwsIHF1ZXVlOiAubWFpbikgeyBbd2VhayBzZWxmXSBfIGluCiAgICAgICAgICAgIFRhc2sgeyBATWFpbkFjdG9yIFt3ZWFrIHNlbGZdIGluIGF3YWl0IHNlbGY/Lm9uUGhhc2VEZWFjdGl2YXRlQW5kU3RvcCgpIH0KICAgICAgICB9CiAgICAgICAgbmNUb2tlbnMgPSBbdDEsIHQyLCB0M10KICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgdW5yZWdpc3RlckRhcndpbk9ic2VydmVycygpIHsKICAgICAgICBndWFyZCBkYXJ3aW5SZWdpc3RlcmVkIGVsc2UgeyByZXR1cm4gfQogICAgICAgIGRhcndpblJlZ2lzdGVyZWQgPSBmYWxzZQogICAgICAgIGxldCBjZW50ZXIgPSBDRk5vdGlmaWNhdGlvbkNlbnRlckdldERhcndpbk5vdGlmeUNlbnRlcigpCiAgICAgICAgQ0ZOb3RpZmljYXRpb25DZW50ZXJSZW1vdmVFdmVyeU9ic2VydmVyKGNlbnRlciwgVW5tYW5hZ2VkLnBhc3NVbnJldGFpbmVkKHNlbGYpLnRvT3BhcXVlKCkpCiAgICAgICAgZm9yIHRvayBpbiBuY1Rva2VucyB7IE5vdGlmaWNhdGlvbkNlbnRlci5kZWZhdWx0LnJlbW92ZU9ic2VydmVyKHRvaykgfQogICAgICAgIG5jVG9rZW5zLnJlbW92ZUFsbCgpCiAgICB9CgogICAgcHJpdmF0ZSBmdW5jIG9uUGhhc2VQcmVwYXJlKCkgewogICAgICAgIGd1YXJkIGlzQXJtZWQsICFoYXNBY3RpdmF0ZWRJblNlc3Npb24sICFpc1ByZXBhcmluZ0luU2Vzc2lvbiBlbHNlIHsgcmV0dXJuIH0KICAgICAgICBpc1ByZXBhcmluZ0luU2Vzc2lvbiA9IHRydWUKICAgICAgICBzdGF0dXNCYWRnZSA9ICLEkGFuZyBjaHXhuqluIGLhu4siCiAgICAgICAgc3RhdHVzRGV0YWlsID0gIsSQYW5nIMSR4buTbmcgYuG7mSBk4buvIGxp4buHdSBwaGnDqm4gY2jGoWkuLi4iCiAgICAgICAgc3RhdHVzS2luZCA9IC5sb2FkaW5nCiAgICAgICAgc2VuZExvY2FsQmFubmVyKHRpdGxlOiAiTk9YIEtJTkciLCBib2R5OiAixJBhbmcgY2h14bqpbiBi4buLIMSR4buTbmcgYuG7mSBo4buHIHRo4buRbmcuLi4iKQogICAgfQoKICAgIHByaXZhdGUgZnVuYyBvblBoYXNlQWN0aXZhdGVBbGwoKSBhc3luYyB7CiAgICAgICAgZ3VhcmQgaXNBcm1lZCwgIWhhc0FjdGl2YXRlZEluU2Vzc2lvbiwgbGV0IGVuZ2luZSA9IGJvdW5kRW5naW5lLCBsZXQgYXBwU3RhdGUgPSBib3VuZEFwcFN0YXRlLCBsZXQgbWFuaWZlc3QgPSBlbmdpbmUubWFuaWZlc3QgZWxzZSB7IHJldHVybiB9CiAgICAgICAgaGFzQWN0aXZhdGVkSW5TZXNzaW9uID0gdHJ1ZQoKICAgICAgICBsZXQgYWxsTWFpbiA9IG1hbmlmZXN0LnBhdGNoZXMuZmlsdGVyIHsgIV9VMDEuaXNSZXN0b3JlUGFja2FnZSgkMCkgfQogICAgICAgIGxldCBjaG9zZW4gPSBzZWxlY3RlZFBhY2thZ2VJRHMKICAgICAgICBsZXQgdGFyZ2V0cyA9IGNob3Nlbi5pc0VtcHR5ID8gYWxsTWFpbiA6IGFsbE1haW4uZmlsdGVyIHsgY2hvc2VuLmNvbnRhaW5zKCQwLmlkKSB9CgogICAgICAgIGd1YXJkICF0YXJnZXRzLmlzRW1wdHkgZWxzZSB7CiAgICAgICAgICAgIHNodXRkb3duU2Vzc2lvbigKICAgICAgICAgICAgICAgIHJlYXNvblRpdGxlOiAiS8OtY2ggaG/huqF0IGNoxrBhIGhvw6BuIHThuqV0IiwKICAgICAgICAgICAgICAgIHJlYXNvbk1lc3NhZ2U6ICJLaMO0bmcgY8OzIGfDs2kgY2jhu6ljIG7Eg25nIGto4bqjIGThu6VuZyB0cm9uZyB0w6BpIGtob+G6o24uIiwKICAgICAgICAgICAgICAgIGlzRXJyb3I6IHRydWUsCiAgICAgICAgICAgICAgICByZXN0b3JlQWxsOiBmYWxzZQogICAgICAgICAgICApCiAgICAgICAgICAgIHJldHVybgogICAgICAgIH0KCiAgICAgICAgc3RhdHVzQmFkZ2UgPSAixJBhbmcga8OtY2ggaG/huqF0IgogICAgICAgIHN0YXR1c0RldGFpbCA9ICLEkGFuZyDDoXAgZOG7pW5nIFwodGFyZ2V0cy5jb3VudCkgY2jhu6ljIG7Eg25nLi4uIgogICAgICAgIHN0YXR1c0tpbmQgPSAubG9hZGluZwoKICAgICAgICB2YXIgc3VjY2Vzc0NvdW50ID0gMAogICAgICAgIGZvciBwa2cgaW4gdGFyZ2V0cyB7CiAgICAgICAgICAgIGlmICFlbmdpbmUuYXBwbGllZElEcy5jb250YWlucyhwa2cuaWQpIHsKICAgICAgICAgICAgICAgIGF3YWl0IGVuZ2luZS50b2dnbGVQYWNrYWdlKHBrZywgZm9yY2VBcHBseTogdHJ1ZSwgYXBwU3RhdGU6IGFwcFN0YXRlKQogICAgICAgICAgICB9CiAgICAgICAgICAgIGlmIGVuZ2luZS5hcHBsaWVkSURzLmNvbnRhaW5zKHBrZy5pZCkgewogICAgICAgICAgICAgICAgc3VjY2Vzc0NvdW50ICs9IDEKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgaWYgc3VjY2Vzc0NvdW50ID09IDAgewogICAgICAgICAgICBzaHV0ZG93blNlc3Npb24oCiAgICAgICAgICAgICAgICByZWFzb25UaXRsZTogIkvDrWNoIGhv4bqhdCBjaMawYSBob8OgbiB04bqldCIsCiAgICAgICAgICAgICAgICByZWFzb25NZXNzYWdlOiAiS2jDtG5nIHRo4buDIMSR4buTbmcgYuG7mSBk4buvIGxp4buHdSBwaGnDqm4gbsOgeS4gVnVpIGzDsm5nIGtp4buDbSB0cmEgbeG6oW5nIGhv4bq3YyB0aOG7rSBs4bqhaS4iLAogICAgICAgICAgICAgICAgaXNFcnJvcjogdHJ1ZSwKICAgICAgICAgICAgICAgIHJlc3RvcmVBbGw6IHRydWUKICAgICAgICAgICAgKQogICAgICAgICAgICByZXR1cm4KICAgICAgICB9CgogICAgICAgIHN0YXR1c0JhZGdlID0gIsSQw6Mga8OtY2ggaG/huqF0IgogICAgICAgIHN0YXR1c0RldGFpbCA9ICLEkMOjIGLhuq10IHRow6BuaCBjw7RuZyBcKHN1Y2Nlc3NDb3VudCkgY2jhu6ljIG7Eg25nIgogICAgICAgIHN0YXR1c0tpbmQgPSAuZW5hYmxlZAogICAgICAgIHNlbmRMb2NhbEJhbm5lcih0aXRsZTogIk5PWCBLSU5HIMK3IMSQw6Mga8OtY2ggaG/huqF0IiwgYm9keTogIsSQw6MgYuG6rXQgdG/DoG4gYuG7mSBcKHN1Y2Nlc3NDb3VudCkgY2jhu6ljIG7Eg25nIGNobyBwaGnDqm4gY2jGoWkuIikKICAgICAgICBlbmdpbmUuYXBwZW5kTG9nKCJLw61jaCBIb+G6oXQgTk9YIEtJTkcgdjIuNyDigJQgxJHDoyBi4bqtdCBcKHN1Y2Nlc3NDb3VudCkgY2jhu6ljIG7Eg25nIiwga2luZDogIm9rIikKICAgIH0KCiAgICBwcml2YXRlIGZ1bmMgb25QaGFzZURlYWN0aXZhdGVBbmRTdG9wKCkgYXN5bmMgewogICAgICAgIGd1YXJkIGlzQXJtZWQgZWxzZSB7IHJldHVybiB9CiAgICAgICAgc2h1dGRvd25TZXNzaW9uKAogICAgICAgICAgICByZWFzb25UaXRsZTogIk5PWCBLSU5HIMK3IMSQw6Mga2jDtGkgcGjhu6VjIGfhu5FjIiwKICAgICAgICAgICAgcmVhc29uTWVzc2FnZTogIsSQw6MgdOG6r3QgdG/DoG4gYuG7mSBjaOG7qWMgbsSDbmcgJiBraMO0aSBwaOG7pWMgdHLhuqFuZyB0aMOhaSBn4buRYy4iLAogICAgICAgICAgICBpc0Vycm9yOiBmYWxzZSwKICAgICAgICAgICAgcmVzdG9yZUFsbDogdHJ1ZQogICAgICAgICkKICAgIH0KfQoKcHJpdmF0ZSBzdHJ1Y3QgX0EwMzogVmlldyB7CiAgICBAT2JzZXJ2ZWRPYmplY3QgdmFyIGVuZ2luZTogX0UwMQogICAgQE9ic2VydmVkT2JqZWN0IHZhciBhcHBlYXJhbmNlOiBfVTAyCiAgICBAT2JzZXJ2ZWRPYmplY3QgdmFyIHNtYXJ0U3luYzogX0EwMQogICAgbGV0IG1hbmlmZXN0OiBfVjAzCiAgICBAT2JzZXJ2ZWRPYmplY3QgdmFyIGFwcFN0YXRlOiBBcHBTdGF0ZQogICAgQFN0YXRlIHByaXZhdGUgdmFyIHNob3dPcHRpb25zID0gZmFsc2UKCiAgICBwcml2YXRlIHZhciBtYWluUGF0Y2hlczogW19WMDVdIHsKICAgICAgICBtYW5pZmVzdC5wYXRjaGVzLmZpbHRlciB7ICFfVTAxLmlzUmVzdG9yZVBhY2thZ2UoJDApIH0KICAgIH0KCiAgICBwcml2YXRlIHZhciBiYWRnZUNvbG9yOiBDb2xvciB7CiAgICAgICAgc3dpdGNoIHNtYXJ0U3luYy5zdGF0dXNLaW5kIHsKICAgICAgICBjYXNlIC5lbmFibGVkOiByZXR1cm4gX1UwMS5lbWVyYWxkCiAgICAgICAgY2FzZSAubG9hZGluZzogcmV0dXJuIF9VMDEuZ29sZAogICAgICAgIGNhc2UgLmVycm9yOiByZXR1cm4gX1UwMS5kYW5nZXIKICAgICAgICBjYXNlIC5kaXNhYmxlZDogcmV0dXJuIGFwcGVhcmFuY2UudGV4dE11dGVkCiAgICAgICAgfQogICAgfQoKICAgIHZhciBib2R5OiBzb21lIFZpZXcgewogICAgICAgIF9VMTUoYXBwZWFyYW5jZTogYXBwZWFyYW5jZSwgY29ybmVyUmFkaXVzOiBhcHBlYXJhbmNlLmNhcmRSYWRpdXMgLSAyKSB7CiAgICAgICAgICAgIFZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiAxMSkgewogICAgICAgICAgICAgICAgSFN0YWNrKHNwYWNpbmc6IDEwKSB7CiAgICAgICAgICAgICAgICAgICAgWlN0YWNrIHsKICAgICAgICAgICAgICAgICAgICAgICAgUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IGFwcGVhcmFuY2UuaW5uZXJSYWRpdXMgLSAyLCBzdHlsZTogLmNvbnRpbnVvdXMpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZmlsbChhcHBlYXJhbmNlLmFjY2VudEdyYWRpZW50KQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZyYW1lKHdpZHRoOiA0MCwgaGVpZ2h0OiA0MCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5zaGFkb3coY29sb3I6IGFwcGVhcmFuY2UuYWNjZW50Lm9wYWNpdHkoMC4zMiksIHJhZGl1czogMTAsIHk6IDQpCiAgICAgICAgICAgICAgICAgICAgICAgIEltYWdlKHN5c3RlbU5hbWU6ICJjcm93bi5maWxsIikKICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb250KC5zeXN0ZW0oc2l6ZTogMTcsIHdlaWdodDogLmJvbGQpKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvcmVncm91bmRTdHlsZShhcHBlYXJhbmNlLm9uQWNjZW50VGV4dCkKICAgICAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgICAgIFZTdGFjayhhbGlnbm1lbnQ6IC5sZWFkaW5nLCBzcGFjaW5nOiAyKSB7CiAgICAgICAgICAgICAgICAgICAgICAgIEhTdGFjayhzcGFjaW5nOiA2KSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KCJLw61jaCBIb+G6oXQgTk9YIEtJTkciKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb250KC5zdWJoZWFkbGluZS53ZWlnaHQoLmJsYWNrKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKGFwcGVhcmFuY2UudGV4dFByaW1hcnkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmxpbmVMaW1pdCgxKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgVGV4dChzbWFydFN5bmMuc3RhdHVzQmFkZ2UpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvbnQoLnN5c3RlbShzaXplOiA5LjUsIHdlaWdodDogLmhlYXZ5KSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKGJhZGdlQ29sb3IpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLmhvcml6b250YWwsIDcpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLnZlcnRpY2FsLCAyKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKGJhZGdlQ29sb3Iub3BhY2l0eSgwLjE1KSwgaW46IENhcHN1bGUoKSkKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICBUZXh0KHNtYXJ0U3luYy5zdGF0dXNEZXRhaWwpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9udCguY2FwdGlvbjIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKGFwcGVhcmFuY2UudGV4dE11dGVkKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmxpbmVMaW1pdCgyKQogICAgICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAgICAgU3BhY2VyKG1pbkxlbmd0aDogNCkKCiAgICAgICAgICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgICAgICAgICAgd2l0aEFuaW1hdGlvbiguZWFzZUluT3V0KGR1cmF0aW9uOiAwLjIpKSB7IHNob3dPcHRpb25zLnRvZ2dsZSgpIH0KICAgICAgICAgICAgICAgICAgICB9IGxhYmVsOiB7CiAgICAgICAgICAgICAgICAgICAgICAgIEltYWdlKHN5c3RlbU5hbWU6IHNob3dPcHRpb25zID8gImNoZXZyb24udXAiIDogInNsaWRlci5ob3Jpem9udGFsLjMiKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvbnQoLmNhcHRpb24ud2VpZ2h0KC5ib2xkKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoYXBwZWFyYW5jZS5hY2NlbnQpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZnJhbWUod2lkdGg6IDMyLCBoZWlnaHQ6IDMyKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmJhY2tncm91bmQoYXBwZWFyYW5jZS5zdWJ0bGVGaWxsLCBpbjogQ2lyY2xlKCkpCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIC5idXR0b25TdHlsZSgucGxhaW4pCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgSFN0YWNrKHNwYWNpbmc6IDgpIHsKICAgICAgICAgICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgICAgICAgICBVSUltcGFjdEZlZWRiYWNrR2VuZXJhdG9yKHN0eWxlOiAuaGVhdnkpLmltcGFjdE9jY3VycmVkKCkKICAgICAgICAgICAgICAgICAgICAgICAgc21hcnRTeW5jLmFjdGl2YXRlTm93KGVuZ2luZTogZW5naW5lLCBhcHBTdGF0ZTogYXBwU3RhdGUpCiAgICAgICAgICAgICAgICAgICAgfSBsYWJlbDogewogICAgICAgICAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogOCkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgSW1hZ2Uoc3lzdGVtTmFtZTogc21hcnRTeW5jLmlzQnJvYWRjYXN0QWN0aXZlID8gIndhdmVmb3JtLmNpcmNsZS5maWxsIiA6ICJib2x0LnNoaWVsZC5maWxsIikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9udCguc3ViaGVhZGxpbmUud2VpZ2h0KC5ib2xkKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQoc21hcnRTeW5jLmlzQnJvYWRjYXN0QWN0aXZlID8gIsSQYW5nIGNo4bqheSDCtyBcKHNtYXJ0U3luYy50YXJnZXRBcHBEaXNwbGF5TmFtZSkiIDogIkvDrWNoIEhv4bqhdCBOT1ggS0lORyIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvbnQoLmZvb3Rub3RlLndlaWdodCguYmxhY2spKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5saW5lTGltaXQoMSkKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKGFwcGVhcmFuY2Uub25BY2NlbnRUZXh0KQogICAgICAgICAgICAgICAgICAgICAgICAuZnJhbWUobWF4V2lkdGg6IC5pbmZpbml0eSkKICAgICAgICAgICAgICAgICAgICAgICAgLmZyYW1lKGhlaWdodDogNDYpCiAgICAgICAgICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKGFwcGVhcmFuY2UuYWNjZW50R3JhZGllbnQsIGluOiBSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogYXBwZWFyYW5jZS5idG5SYWRpdXMgLSAyLCBzdHlsZTogLmNvbnRpbnVvdXMpKQogICAgICAgICAgICAgICAgICAgICAgICAuc2hhZG93KGNvbG9yOiBhcHBlYXJhbmNlLmFjY2VudC5vcGFjaXR5KDAuMzIpLCByYWRpdXM6IDEyLCB5OiA1KQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAuYnV0dG9uU3R5bGUoLnBsYWluKQoKICAgICAgICAgICAgICAgICAgICBpZiBzbWFydFN5bmMuaXNBcm1lZCB8fCBzbWFydFN5bmMuaXNCcm9hZGNhc3RBY3RpdmUgewogICAgICAgICAgICAgICAgICAgICAgICBCdXR0b24gewogICAgICAgICAgICAgICAgICAgICAgICAgICAgVUlJbXBhY3RGZWVkYmFja0dlbmVyYXRvcihzdHlsZTogLm1lZGl1bSkuaW1wYWN0T2NjdXJyZWQoKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgc21hcnRTeW5jLnNodXRkb3duU2Vzc2lvbigKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByZWFzb25UaXRsZTogIsSQw6MgZOG7q25nIHBoacOqbiBrw61jaCBob+G6oXQiLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJlYXNvbk1lc3NhZ2U6ICLEkMOjIHThuq90IHRvw6BuIGLhu5kgY2jhu6ljIG7Eg25nICYga2jDtGkgcGjhu6VjIHRy4bqhbmcgdGjDoWkgZ+G7kWMuIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBpc0Vycm9yOiBmYWxzZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByZXN0b3JlQWxsOiB0cnVlCiAgICAgICAgICAgICAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICAgICAgICAgIH0gbGFiZWw6IHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIEltYWdlKHN5c3RlbU5hbWU6ICJzdG9wLmZpbGwiKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb250KC5jYXB0aW9uLndlaWdodCguYmxhY2spKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoX1UwMS5kYW5nZXIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZyYW1lKHdpZHRoOiA0NiwgaGVpZ2h0OiA0NikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuYmFja2dyb3VuZChfVTAxLmRhbmdlci5vcGFjaXR5KDAuMTUpLCBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IGFwcGVhcmFuY2UuYnRuUmFkaXVzIC0gMiwgc3R5bGU6IC5jb250aW51b3VzKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAub3ZlcmxheShSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogYXBwZWFyYW5jZS5idG5SYWRpdXMgLSAyLCBzdHlsZTogLmNvbnRpbnVvdXMpLnN0cm9rZShfVTAxLmRhbmdlci5vcGFjaXR5KDAuMzUpLCBsaW5lV2lkdGg6IDEpKQogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgIC5idXR0b25TdHlsZSgucGxhaW4pCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIGlmIHNob3dPcHRpb25zIHsKICAgICAgICAgICAgICAgICAgICBWU3RhY2soYWxpZ25tZW50OiAubGVhZGluZywgc3BhY2luZzogMTApIHsKICAgICAgICAgICAgICAgICAgICAgICAgRGl2aWRlcigpLmJhY2tncm91bmQoYXBwZWFyYW5jZS5ib3JkZXIpCgogICAgICAgICAgICAgICAgICAgICAgICBWU3RhY2soYWxpZ25tZW50OiAubGVhZGluZywgc3BhY2luZzogNSkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgVGV4dCgiQ0jhu4xOIEdBTUUgxJDDjUNIIikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9udCguc3lzdGVtKHNpemU6IDkuNSwgd2VpZ2h0OiAuaGVhdnkpKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoYXBwZWFyYW5jZS50ZXh0TXV0ZWQpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogNCkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1vZGVQaWxsKCJmZiIsICJGcmVlIEZpcmUiKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1vZGVQaWxsKCJmZm1heCIsICJGRiBNQVgiKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1vZGVQaWxsKCJjdXN0b20iLCAiVHXhu7MgY2jhu4luaCIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAucGFkZGluZygzKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgLmJhY2tncm91bmQoYXBwZWFyYW5jZS5jYXJkRGVlcCwgaW46IFJvdW5kZWRSZWN0YW5nbGUoY29ybmVyUmFkaXVzOiAxMCwgc3R5bGU6IC5jb250aW51b3VzKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGlmIHNtYXJ0U3luYy50YXJnZXRBcHBNb2RlID09ICJjdXN0b20iIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0RmllbGQoIlVSTCBTY2hlbWUgKHZkOiBmcmVlZmlyZTovLykiLCB0ZXh0OiAkc21hcnRTeW5jLmN1c3RvbVNjaGVtZSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvbnQoLmNhcHRpb24pCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoYXBwZWFyYW5jZS50ZXh0UHJpbWFyeSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLmhvcml6b250YWwsIDEwKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAucGFkZGluZygudmVydGljYWwsIDgpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5iYWNrZ3JvdW5kKGFwcGVhcmFuY2UuY2FyZERlZXAsIGluOiBSb3VuZGVkUmVjdGFuZ2xlKGNvcm5lclJhZGl1czogOSwgc3R5bGU6IC5jb250aW51b3VzKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgICAgICAgICAgaWYgIW1haW5QYXRjaGVzLmlzRW1wdHkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgVlN0YWNrKGFsaWdubWVudDogLmxlYWRpbmcsIHNwYWNpbmc6IDUpIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KCJHw5NJIEvDjUNIIEhP4bqgVCBU4buwIMSQ4buYTkcgKFwoc21hcnRTeW5jLnNlbGVjdGVkUGFja2FnZUlEcy5pc0VtcHR5ID8gIlThuqV0IGPhuqMgXChtYWluUGF0Y2hlcy5jb3VudCkgZ8OzaSIgOiAiXChzbWFydFN5bmMuc2VsZWN0ZWRQYWNrYWdlSURzLmNvdW50KSDEkcOjIGNo4buNbiIpKSIpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb250KC5zeXN0ZW0oc2l6ZTogOS41LCB3ZWlnaHQ6IC5oZWF2eSkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUoYXBwZWFyYW5jZS50ZXh0TXV0ZWQpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgU2Nyb2xsVmlldyguaG9yaXpvbnRhbCwgc2hvd3NJbmRpY2F0b3JzOiBmYWxzZSkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogNikgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgRm9yRWFjaChtYWluUGF0Y2hlcykgeyBwa2cgaW4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBsZXQgcGlja2VkID0gc21hcnRTeW5jLnNlbGVjdGVkUGFja2FnZUlEcy5jb250YWlucyhwa2cuaWQpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQnV0dG9uIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc21hcnRTeW5jLnRvZ2dsZVNlbGVjdGVkUGFja2FnZShwa2cuaWQpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfSBsYWJlbDogewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBIU3RhY2soc3BhY2luZzogNCkgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgSW1hZ2Uoc3lzdGVtTmFtZTogcGlja2VkID8gImNoZWNrbWFyay5jaXJjbGUuZmlsbCIgOiAiY2lyY2xlIikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuZm9udCguc3lzdGVtKHNpemU6IDEwLCB3ZWlnaHQ6IC5ib2xkKSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQocGtnLm5hbWUpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmZvbnQoLmNhcHRpb24yLndlaWdodCguYm9sZCkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmxpbmVMaW1pdCgxKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5mb3JlZ3JvdW5kU3R5bGUocGlja2VkID8gYXBwZWFyYW5jZS5vbkFjY2VudFRleHQgOiBhcHBlYXJhbmNlLnRleHRNdXRlZCkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLnBhZGRpbmcoLmhvcml6b250YWwsIDkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5wYWRkaW5nKC52ZXJ0aWNhbCwgNikKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLmJhY2tncm91bmQocGlja2VkID8gQW55U2hhcGVTdHlsZShhcHBlYXJhbmNlLmFjY2VudEdyYWRpZW50KSA6IEFueVNoYXBlU3R5bGUoYXBwZWFyYW5jZS5jYXJkRGVlcCksIGluOiBDYXBzdWxlKCkpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC5idXR0b25TdHlsZSgucGxhaW4pCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgLnBhZGRpbmcoMTQpCiAgICAgICAgfQogICAgfQoKICAgIHByaXZhdGUgZnVuYyBtb2RlUGlsbChfIGlkOiBTdHJpbmcsIF8gdGl0bGU6IFN0cmluZykgLT4gc29tZSBWaWV3IHsKICAgICAgICBsZXQgYWN0aXZlID0gc21hcnRTeW5jLnRhcmdldEFwcE1vZGUgPT0gaWQKICAgICAgICByZXR1cm4gQnV0dG9uKHRpdGxlKSB7CiAgICAgICAgICAgIHNtYXJ0U3luYy50YXJnZXRBcHBNb2RlID0gaWQKICAgICAgICB9CiAgICAgICAgLmZvbnQoLnN5c3RlbShzaXplOiAxMC41LCB3ZWlnaHQ6IC5ib2xkKSkKICAgICAgICAuZm9yZWdyb3VuZFN0eWxlKGFjdGl2ZSA/IGFwcGVhcmFuY2UuYWNjZW50IDogYXBwZWFyYW5jZS50ZXh0TXV0ZWQpCiAgICAgICAgLmZyYW1lKG1heFdpZHRoOiAuaW5maW5pdHkpCiAgICAgICAgLnBhZGRpbmcoLnZlcnRpY2FsLCA2KQogICAgICAgIC5iYWNrZ3JvdW5kKGFjdGl2ZSA/IGFwcGVhcmFuY2UuYWNjZW50U29mdCA6IENvbG9yLmNsZWFyLCBpbjogUm91bmRlZFJlY3RhbmdsZShjb3JuZXJSYWRpdXM6IDgsIHN0eWxlOiAuY29udGludW91cykpCiAgICAgICAgLmJ1dHRvblN0eWxlKC5wbGFpbikKICAgIH0KfQo=").decode("utf-8")
+                  cv = cv + auto_code
+                  cv_path.write_text(cv, encoding="utf-8")
           PY
 
       - name: Build unsigned
         run: |
+          set -o pipefail
           xcodebuild -project ThreeOneOSFive.xcodeproj \
             -target 3105 \
             -configuration Release \
@@ -217,9 +112,11 @@ jobs:
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
-            MARKETING_VERSION=2.6
+            MARKETING_VERSION=2.7 \
+            CURRENT_PROJECT_VERSION=2.7 2>&1 | tee build_xcode.log | grep -E "error:|warning:|FAILED|exit code" || true
+          test -n "$(find build -name "*.app" | head -n 1)"
 
-      - name: Package IPA
+      - name: Package IPA v2.7 (Preserve all bundle contents)
         run: |
           APP=$(find build -name "*.app" | head -n 1)
           rm -rf Payload
@@ -230,39 +127,27 @@ jobs:
 
           app_dir = pathlib.Path("Payload/NOXKING.app")
           plist_path = app_dir / "Info.plist"
-          pl = plistlib.load(plist_path.open("rb"))
-          old_exec = pl.get("CFBundleExecutable", "3105")
-          if old_exec and old_exec != "NOXKING":
-              old_bin = app_dir / old_exec
-              new_bin = app_dir / "NOXKING"
-              if old_bin.exists():
-                  old_bin.rename(new_bin)
-                  os.chmod(new_bin, 0o755)
-          pl["CFBundleExecutable"] = "NOXKING"
-          pl["CFBundleName"] = "NOX KING"
-          pl["CFBundleDisplayName"] = "NOX KING"
-          pl["CFBundleShortVersionString"] = "2.6"
-          pl["CFBundleVersion"] = "2.6"
-          pl["UIFileSharingEnabled"] = False
-          pl["LSSupportsOpeningDocumentsInPlace"] = False
-          pl["UISupportsDocumentBrowser"] = False
-          pl.pop("CFBundleDocumentTypes", None)
-          pl.pop("UTExportedTypeDeclarations", None)
-          pl["CFBundleURLTypes"] = [{
-              "CFBundleURLName": "com.noxking.patch-import",
-              "CFBundleURLSchemes": ["noxking"],
-          }]
-          for k, v in list(pl.items()):
-              if isinstance(v, str) and "3105" in v:
-                  pl[k] = v.replace("3105", "NOX KING")
-          plistlib.dump(pl, plist_path.open("wb"))
-          print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"], "bundleID:", pl.get("CFBundleIdentifier"))
+          if plist_path.exists():
+              pl = plistlib.load(plist_path.open("rb"))
+              if isinstance(pl, dict):
+                  pl["CFBundleShortVersionString"] = "2.7"
+                  pl["CFBundleVersion"] = "2.7"
+                  pl["CFBundleName"] = "NOX KING"
+                  pl["CFBundleDisplayName"] = "NOX KING"
+                  old_exec = pl.get("CFBundleExecutable", "3105")
+                  if old_exec and old_exec != "NOXKING":
+                      old_bin = app_dir / old_exec
+                      new_bin = app_dir / "NOXKING"
+                      if old_bin.exists():
+                          old_bin.rename(new_bin)
+                          os.chmod(new_bin, 0o755)
+                  pl["CFBundleExecutable"] = "NOXKING"
+                  plistlib.dump(pl, plist_path.open("wb"))
           PY
-          find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
-          zip -qry NOX_KING.ipa Payload
+          zip -qry NOX_KING_v2.7.ipa Payload
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOX_KING_IPA
-          path: NOX_KING.ipa
+          name: NOX_KING_v2.7_IPA
+          path: NOX_KING_v2.7.ipa
