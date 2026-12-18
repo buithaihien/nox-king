@@ -10,6 +10,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Select newest Xcode & iOS SDK
+        run: |
+          BEST_XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$BEST_XCODE" ] && [ -d "$BEST_XCODE/Contents/Developer" ]; then
+            sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
+            echo "Selected Xcode: $BEST_XCODE"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
       - name: Clone base workspace if missing
         run: |
           if [ ! -d "ThreeOneOSFive.xcodeproj" ]; then
