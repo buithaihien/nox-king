@@ -286,6 +286,8 @@ jobs:
           if cv_path.exists():
               cv = cv_path.read_text(encoding="utf-8", errors="ignore")
               cv = re.sub(r'static let ipaVersion\s*=\s*"[0-9.]+"', 'static let ipaVersion = "2.8"', cv)
+              cv = cv.replace('decoded.patches.map { "($0.id):($0.sha256.lowercased())" }', 'decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }')
+              cv = cv.replace('+ "(nonce)|(ts)|(uid)|(path)"', '+ [nonce, ts, uid, path].joined(separator: "|")')
               if "class _N01:" not in cv and "struct _W04: View" in cv:
                   if "import UserNotifications" not in cv:
                       cv = cv.replace("import UIKit", "import UIKit\nimport UserNotifications", 1)
