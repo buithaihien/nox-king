@@ -350,10 +350,7 @@ jobs:
             SYMROOT="$PWD/build" \
             OBJROOT="$PWD/build/Intermediates" \
             STRIP_INSTALLED_PRODUCT=YES \
-            COPY_PHASE_STRIP=YES \
-            STRIP_STYLE=non-global \
             DEPLOYMENT_POSTPROCESSING=YES \
-            SWIFT_REFLECTION_METADATA_LEVEL=none \
             DEAD_CODE_STRIPPING=YES \
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
             ENABLE_TESTABILITY=NO \
@@ -402,7 +399,6 @@ jobs:
           plistlib.dump(pl, plist_path.open("wb"))
           print("Renamed bundle to Payload/NOXKING.app, executable:", pl["CFBundleExecutable"], "bundleID:", pl.get("CFBundleIdentifier"))
           PY
-          xcrun strip -x Payload/NOXKING.app/NOXKING 2>/dev/null || true
           find Payload/NOXKING.app -name "*.swiftmodule" -o -name "*.swiftdoc" -o -name "*.dSYM" | xargs rm -rf 2>/dev/null || true
           zip -qry NOX_KING.ipa Payload
 
