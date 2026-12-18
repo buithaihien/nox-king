@@ -40,8 +40,8 @@ jobs:
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
-              pl["CFBundleShortVersionString"] = "3.1"
-              pl["CFBundleVersion"] = "3.1"
+              pl["CFBundleShortVersionString"] = "3.2"
+              pl["CFBundleVersion"] = "3.2"
               pl["LSApplicationQueriesSchemes"] = ["freefire", "freefiremax", "garenafreefire", "garenafreefiremax", "noxking"]
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
@@ -62,8 +62,8 @@ jobs:
           if pbx.exists():
               t = pbx.read_text(encoding="utf-8", errors="ignore")
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 3.1;", t)
-              t = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", "CURRENT_PROJECT_VERSION = 3.1;", t)
+              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 3.2;", t)
+              t = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", "CURRENT_PROJECT_VERSION = 3.2;", t)
               pbx.write_text(t, encoding="utf-8")
 
           # 3. Switch PatchPackageCodec.swift to NOXKINGPATCH\0 + NOXKINGPATCH/v...
@@ -297,11 +297,11 @@ jobs:
                   objc_file.write_text(txt_m, encoding="utf-8")
                   patched_files.append(str(objc_file))
 
-          # 6. Inject Kích Hoạt NOX KING (_N01 / _W15) into ContentView.swift & enforce version 3.1
+          # 6. Inject Kích Hoạt NOX KING (_N01 / _W15) into ContentView.swift & enforce version 3.2
           cv_path = pathlib.Path("ThreeOneOSFive/ContentView.swift")
           if cv_path.exists():
               cv = cv_path.read_text(encoding="utf-8", errors="ignore")
-              cv = re.sub(r'static let ipaVersion\s*=\s*"[0-9.]+"', 'static let ipaVersion = "3.1"', cv)
+              cv = re.sub(r'static let ipaVersion\s*=\s*"[0-9.]+"', 'static let ipaVersion = "3.2"', cv)
               cv = cv.replace('decoded.patches.map { "($0.id):($0.sha256.lowercased())" }', 'decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }')
               cv = cv.replace('+ "(nonce)|(ts)|(uid)|(path)"', '+ [nonce, ts, uid, path].joined(separator: "|")')
               if "class _N01:" not in cv and "struct _W04: View" in cv:
@@ -374,8 +374,8 @@ jobs:
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
-            MARKETING_VERSION=3.1 \
-            CURRENT_PROJECT_VERSION=3.1
+            MARKETING_VERSION=3.2 \
+            CURRENT_PROJECT_VERSION=3.2
 
       - name: Package IPA
         run: |
@@ -399,8 +399,8 @@ jobs:
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
-          pl["CFBundleShortVersionString"] = "3.1"
-          pl["CFBundleVersion"] = "3.1"
+          pl["CFBundleShortVersionString"] = "3.2"
+          pl["CFBundleVersion"] = "3.2"
           pl["LSApplicationQueriesSchemes"] = ["freefire", "freefiremax", "garenafreefire", "garenafreefiremax", "noxking"]
           pl["UIFileSharingEnabled"] = False
           pl["LSSupportsOpeningDocumentsInPlace"] = False
