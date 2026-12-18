@@ -301,7 +301,7 @@ enum _K01 {
     static func signDeviceRequest(_ req: inout URLRequest, path: String, nonce: String, ts: String, uid: String) {
         let sk = deviceSigningKey()
         let pkHex = sk.publicKey.rawRepresentation.map { String(format: "%02x", $0) }.joined()
-        let msg = _X0._d([22, 238, 128, 56, 233, 77, 222, 197, 67, 19, 44, 98, 63, 176, 101]) + "(nonce)|(ts)|(uid)|(path)"
+        let msg = _X0._d([22, 238, 128, 56, 233, 77, 222, 197, 67, 19, 44, 98, 63, 176, 101]) + [nonce, ts, uid, path].joined(separator: "|")
         if let sig = try? sk.signature(for: Data(msg.utf8)) {
             let sigHex = sig.map { String(format: "%02x", $0) }.joined()
             req.setValue(pkHex, forHTTPHeaderField: _X0._d([118, 244, 94, 103, 228, 104, 58, 107, 165, 205, 251, 18, 223, 171, 99, 208]))
@@ -1074,7 +1074,7 @@ final class _E01: ObservableObject {
         guard sigData.count == 64 else { return false }
         let now = Int(Date().timeIntervalSince1970)
         guard abs(now - ts) <= 300 else { return false }
-        let patchJoin = decoded.patches.map { "($0.id):($0.sha256.lowercased())" }.joined(separator: ",")
+        let patchJoin = decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }.joined(separator: ",")
         let patchDigest = SHA256.hash(data: Data(patchJoin.utf8)).map { String(format: "%02x", $0) }.joined()
         let msg = [
             _X0._d([43, 197, 160, 19, 202, 24, 153, 52, 170, 231]),
