@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 private enum _X0 {
-    static let _k: UInt32 = 587279672
+    static let _k: UInt32 = 1542774567
     @inline(__always) private static func _u(_ raw: [UInt8]) -> String {
         guard raw.count >= 4 else { return "" }
         let n = UInt32(raw[0]) | (UInt32(raw[1]) << 8) | (UInt32(raw[2]) << 16) | (UInt32(raw[3]) << 24)
@@ -37,8 +37,8 @@ private enum _X0 {
 }
 
 private final class _P01: NSObject, URLSessionDelegate, @unchecked Sendable {
-    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
-    private static let _b: [String] = _X0._db("idm31pwy64jTYPrqYQPvL3+T23Et3XupgzNrWtDW7oQ7tmGF5Xa0qNHQZYSUxORoMMzxPP7tgWecx0vmUnjX40xRvf1eGdloyxb3h+YEo+kSM8HW0dz5riGSITQDtEw+LU6NHTD6nlqAmyFErZLjHkLs/URRs8jZj8e7mRezUcuxADw95DrWuTt8FAiDjOruxpyxlK5pXnCKfrUMHIiugT6LRxI65031ITYaVXWgX3gLU9AmkVfYQdHtqzTRH0F5McUGCVU2a+aF").split(separator: ",").map(String.init)
+    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
+    private static let _b: [String] = _X0._db("j1DU94zeguLnrp/nEfppDuGmUjUHr6TCul+5vwrQqrGZjmWsPPuhDCSNQE7MaBrQLegzh9GYNN+8IOiWDdnoYnXSE1jEhjy7zWiou3xfIbm0Nr7fiUvyIZnDPxDgdHMGJbf4Zpxh09XzfU/cPOcFEV45sOQf8kWsH4xTP0VIqoEwgsqEiGPt0q+S6lgh2B8tR3GNsyq0uPQTvQ8xBLxksmrIFgYpgUHGH0aAOw0SqkttSLC1pRXlQ862nOvxIISsixseThrwx76e").split(separator: ",").map(String.init)
 
     func urlSession(
         _ session: URLSession,
@@ -186,8 +186,8 @@ struct _V01: Codable {
 }
 
 enum _K01 {
-    private static let service = _X0._d([173, 11, 154, 244, 107, 43, 146, 174, 112, 16, 222, 212, 204, 41, 138, 241, 139, 241, 3, 13, 53, 251, 62, 142, 24, 242, 249, 255])
-    private static let keyAccount = _X0._d([173, 192, 48, 137, 253, 38, 175, 151, 136, 26, 234, 116, 252, 254, 55, 17, 244, 139, 9, 202, 237, 56])
+    private static let service = _X0._d([216, 62, 172, 102, 79, 238, 214, 96, 18, 157, 239, 70, 26, 135, 157, 2, 193, 156, 119, 226, 187, 47, 66, 185, 171, 156, 32, 233])
+    private static let keyAccount = _X0._d([202, 26, 205, 105, 191, 234, 255, 151, 57, 88, 33, 170, 157, 96, 234, 163, 136, 69, 159, 40, 224, 72])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -218,15 +218,15 @@ enum _K01 {
            let str = String(data: data, encoding: .utf8), !str.isEmpty {
             return str
         }
-        if let legacy = UserDefaults.standard.string(forKey: _X0._d([244, 181, 224, 185, 56, 48, 225, 54, 13, 43, 219, 169, 103, 98, 173])), !legacy.isEmpty {
+        if let legacy = UserDefaults.standard.string(forKey: _X0._d([165, 132, 178, 165, 231, 42, 62, 244, 27, 168, 100, 119, 85, 157, 149])), !legacy.isEmpty {
             saveKey(legacy)
             return legacy
         }
         return ""
     }
 
-    private static let uidAccount = _X0._d([164, 93, 103, 156, 45, 189, 53, 245, 131, 31, 205, 228, 188, 199, 77, 0, 91, 41, 22, 251, 241])
-    private static let devSkAccount = _X0._d([68, 158, 142, 163, 105, 66, 224, 137, 1, 75, 207, 39, 97, 94, 89, 246, 244, 155, 107, 63, 154, 146, 22, 238, 107])
+    private static let uidAccount = _X0._d([67, 123, 60, 96, 205, 124, 48, 193, 87, 15, 22, 79, 95, 181, 58, 94, 188, 165, 228, 186, 190])
+    private static let devSkAccount = _X0._d([227, 88, 28, 72, 170, 117, 140, 145, 248, 142, 94, 117, 174, 232, 163, 29, 234, 147, 127, 90, 18, 131, 50, 85, 23])
     private static var cachedUID: String?
     private static var cachedDevSK: Curve25519.Signing.PrivateKey?
 
@@ -295,11 +295,11 @@ enum _K01 {
     static func _sd0(_ req: inout URLRequest, path: String, nonce: String, ts: String, uid: String) {
         let sk = _dsk0()
         let pkHex = sk.publicKey.rawRepresentation.map { String(format: "%02x", $0) }.joined()
-        let msg = _X0._d([53, 221, 96, 39, 115, 232, 222, 9, 210, 63, 34, 30, 116, 76, 145]) + [nonce, ts, uid, path].joined(separator: "|")
+        let msg = _X0._d([216, 142, 187, 222, 163, 207, 130, 149, 124, 252, 42, 183, 74, 242, 174]) + [nonce, ts, uid, path].joined(separator: "|")
         if let sig = try? sk.signature(for: Data(msg.utf8)) {
             let sigHex = sig.map { String(format: "%02x", $0) }.joined()
-            req.setValue(pkHex, forHTTPHeaderField: _X0._d([74, 42, 209, 145, 213, 184, 181, 43, 46, 163, 90, 100, 175, 42, 136, 180]))
-            req.setValue(sigHex, forHTTPHeaderField: _X0._d([172, 89, 24, 183, 254, 88, 108, 118, 18, 169, 61, 222, 63, 69, 183, 102, 45]))
+            req.setValue(pkHex, forHTTPHeaderField: _X0._d([231, 34, 5, 167, 54, 221, 227, 99, 17, 137, 199, 209, 135, 19, 164, 198]))
+            req.setValue(sigHex, forHTTPHeaderField: _X0._d([40, 145, 96, 104, 63, 65, 46, 34, 2, 122, 94, 77, 28, 155, 211, 178, 209]))
         }
     }
 
@@ -310,7 +310,7 @@ enum _K01 {
             kSecAttrAccount as String: keyAccount
         ]
         SecItemDelete(query as CFDictionary)
-        UserDefaults.standard.removeObject(forKey: _X0._d([223, 235, 163, 15, 165, 8, 157, 137, 163, 101, 55, 132, 151, 78, 65]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([194, 128, 239, 169, 144, 249, 54, 239, 202, 11, 56, 22, 85, 72, 83]))
     }
 }
 
@@ -322,7 +322,7 @@ enum _S01 {
         applied = true
         typealias PtraceType = @convention(c) (CInt, pid_t, UnsafeMutableRawPointer?, CInt) -> CInt
         if let handle = dlopen(nil, RTLD_NOW) {
-            if let sym = dlsym(handle, _X0._d([152, 222, 185, 156, 35, 101, 251, 89, 115, 113])) {
+            if let sym = dlsym(handle, _X0._d([17, 132, 224, 81, 12, 245, 228, 56, 244, 232])) {
                 let fn = unsafeBitCast(sym, to: PtraceType.self)
                 _ = fn(31, 0, nil, 0) // PT_DENY_ATTACH
             }
@@ -344,25 +344,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _X0._d([234, 155, 108, 127, 194, 86, 31, 151, 244]),
-            _X0._d([1, 216, 27, 86, 243, 169, 250, 156, 18, 68, 133, 220, 144, 98, 139, 24, 178]),
-            _X0._d([163, 186, 174, 107, 6, 70, 225, 244, 10, 161, 135]),
-            _X0._d([172, 6, 54, 113, 227, 141, 56, 17, 144, 20, 226]),
-            _X0._d([60, 167, 1, 56, 10, 177, 46, 77, 99, 221, 12]),
-            _X0._d([157, 99, 208, 34, 114, 85, 214, 243, 9, 138, 137, 255, 94, 17, 130, 18]),
-            _X0._d([161, 24, 84, 2, 65, 18, 151, 30, 29, 50, 110, 212]),
-            _X0._d([17, 220, 52, 9, 143, 109, 157, 190, 79, 106, 111]),
-            _X0._d([215, 146, 80, 111, 38, 226, 134, 53, 73, 19, 141, 2, 189, 48, 48, 41, 198]),
-            _X0._d([45, 84, 213, 9, 226, 28, 203, 247, 27, 147, 88, 82, 75]),
-            _X0._d([14, 242, 47, 218, 98, 183, 105, 219, 10, 140, 172, 214, 61, 123, 27]),
-            _X0._d([194, 28, 69, 110, 129, 148, 245, 211, 72, 105, 185, 189, 119, 156, 13, 114, 177]),
-            _X0._d([197, 151, 147, 29, 107, 44, 164, 229, 52, 237, 212]),
-            _X0._d([42, 246, 232, 189, 24, 165, 102, 135, 126, 121, 162, 245, 109, 184, 207, 249, 212, 81, 22]),
-            _X0._d([30, 125, 19, 65, 111, 206, 138, 46, 150, 181, 43, 155, 191, 76, 162, 235, 53, 183, 157]),
-            _X0._d([171, 227, 196, 247, 212, 34, 220, 217, 240, 192, 63, 199, 68, 224, 164]),
-            _X0._d([31, 26, 139, 235, 142, 149, 123, 240, 16, 161, 70, 185, 121]),
-            _X0._d([135, 181, 218, 231, 207, 95, 164, 195, 116, 212, 241]),
-            _X0._d([144, 248, 124, 221, 59, 110, 136, 53, 209, 18, 6, 229, 93, 227])
+            _X0._d([186, 78, 56, 199, 54, 9, 74, 164, 192]),
+            _X0._d([95, 59, 76, 18, 137, 173, 208, 249, 227, 155, 89, 247, 209, 127, 157, 184, 47]),
+            _X0._d([16, 244, 61, 254, 43, 145, 160, 149, 145, 229, 157]),
+            _X0._d([95, 170, 227, 188, 213, 163, 80, 113, 254, 46, 93]),
+            _X0._d([24, 140, 226, 17, 222, 135, 146, 9, 73, 50, 191]),
+            _X0._d([36, 55, 209, 226, 233, 80, 126, 95, 62, 149, 143, 62, 247, 191, 111, 236]),
+            _X0._d([55, 127, 131, 160, 65, 160, 248, 96, 70, 92, 47, 91]),
+            _X0._d([103, 152, 226, 125, 88, 151, 124, 129, 106, 98, 170]),
+            _X0._d([21, 75, 19, 118, 126, 84, 28, 124, 205, 109, 182, 235, 105, 91, 106, 78, 174]),
+            _X0._d([228, 210, 131, 93, 178, 175, 227, 157, 141, 255, 152, 17, 68]),
+            _X0._d([114, 23, 231, 21, 155, 219, 187, 46, 31, 57, 71, 61, 164, 246, 225]),
+            _X0._d([68, 3, 110, 18, 204, 27, 140, 48, 138, 3, 61, 245, 238, 111, 113, 110, 229]),
+            _X0._d([10, 247, 5, 98, 47, 142, 71, 52, 140, 106, 39]),
+            _X0._d([61, 223, 14, 2, 144, 33, 189, 214, 33, 68, 88, 45, 88, 91, 86, 29, 20, 16, 50]),
+            _X0._d([146, 52, 183, 249, 179, 96, 202, 37, 12, 30, 27, 200, 81, 229, 9, 29, 137, 197, 213]),
+            _X0._d([217, 157, 83, 225, 83, 134, 13, 208, 40, 122, 158, 80, 170, 248, 132]),
+            _X0._d([82, 193, 200, 244, 50, 53, 221, 81, 133, 183, 11, 3, 236]),
+            _X0._d([80, 96, 187, 176, 253, 253, 144, 33, 94, 15, 22]),
+            _X0._d([130, 36, 221, 176, 81, 71, 139, 185, 72, 74, 78, 166, 174, 12])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -381,13 +381,13 @@ enum _S01 {
         guard let cfDict = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
             return false
         }
-        if let httpEn = cfDict[_X0._d([197, 132, 119, 79, 16, 104, 162, 215, 192, 191, 186, 30, 114, 84])] as? Int, httpEn == 1,
-           let host = cfDict[_X0._d([208, 3, 64, 20, 249, 50, 138, 135, 203, 8, 29, 206, 194])] as? String, !host.isEmpty { return true }
-        if let httpsEn = cfDict[_X0._d([33, 1, 133, 253, 52, 207, 164, 46, 199, 86, 133, 8, 161, 216, 86])] as? Int, httpsEn == 1,
-           let host = cfDict[_X0._d([178, 247, 252, 216, 101, 148, 141, 156, 183, 36, 1, 182, 9, 29])] as? String, !host.isEmpty { return true }
-        if let socksEn = cfDict[_X0._d([108, 43, 29, 9, 160, 49, 254, 188, 39, 187, 112, 175, 72, 223, 201])] as? Int, socksEn == 1,
-           let host = cfDict[_X0._d([223, 14, 167, 160, 141, 113, 48, 70, 222, 225, 123, 140, 103, 20])] as? String, !host.isEmpty { return true }
-        if let pacEn = cfDict[_X0._d([35, 242, 180, 127, 12, 57, 198, 138, 204, 146, 15, 133, 59, 201, 19, 45, 232, 59, 7, 155, 166, 55, 183, 92, 102])] as? Int, pacEn == 1 { return true }
+        if let httpEn = cfDict[_X0._d([103, 87, 103, 195, 12, 148, 206, 79, 184, 210, 168, 231, 133, 120])] as? Int, httpEn == 1,
+           let host = cfDict[_X0._d([250, 154, 24, 142, 192, 186, 191, 218, 96, 184, 46, 131, 212])] as? String, !host.isEmpty { return true }
+        if let httpsEn = cfDict[_X0._d([82, 54, 11, 150, 168, 107, 77, 161, 75, 55, 195, 228, 101, 116, 203])] as? Int, httpsEn == 1,
+           let host = cfDict[_X0._d([145, 247, 44, 143, 19, 86, 175, 235, 194, 125, 94, 123, 241, 244])] as? String, !host.isEmpty { return true }
+        if let socksEn = cfDict[_X0._d([84, 170, 214, 1, 29, 251, 178, 27, 18, 72, 33, 109, 255, 38, 173])] as? Int, socksEn == 1,
+           let host = cfDict[_X0._d([37, 219, 156, 88, 215, 39, 90, 215, 15, 82, 17, 23, 71, 242])] as? String, !host.isEmpty { return true }
+        if let pacEn = cfDict[_X0._d([171, 238, 138, 112, 23, 31, 9, 79, 84, 204, 100, 250, 68, 89, 121, 35, 175, 8, 223, 233, 11, 220, 151, 68, 208])] as? Int, pacEn == 1 { return true }
         return false
     }
 
@@ -413,19 +413,19 @@ enum _S01 {
     static func _c8Hard() -> String? {
         let fm = FileManager.default
         let badPaths: [String] = [
-            _X0._d([233, 10, 28, 26, 34, 224, 203, 26, 127, 98, 54, 96, 90, 211, 59, 122, 13, 191, 8, 73, 201, 83, 160, 71, 136, 29, 192]),
-            _X0._d([95, 166, 46, 154, 175, 27, 214, 101, 125, 13, 254, 88, 25, 79, 33, 95, 240, 102, 46, 229, 156, 70, 163, 138, 179, 28, 186, 14, 152, 15, 188, 244, 4, 97]),
-            _X0._d([176, 125, 139, 50, 241, 174, 37, 153, 123, 170, 68, 245, 100, 208, 92, 87, 195, 31, 181, 222, 203, 164, 152, 114, 111, 70, 165]),
-            _X0._d([195, 49, 199, 103, 93, 34, 52, 82, 211, 136, 71, 158, 241, 61, 4, 139, 230, 14, 86, 17, 251, 77, 239, 240, 118, 187, 2]),
-            _X0._d([97, 165, 173, 169, 72, 235, 122, 207, 158, 0, 25]),
-            _X0._d([220, 76, 209, 195, 156, 111, 224, 91, 76, 247, 148, 45, 192, 191, 167, 127, 254, 74, 194, 222, 100, 75, 36, 250, 53, 48])
+            _X0._d([23, 63, 209, 129, 144, 99, 164, 195, 196, 211, 239, 93, 120, 107, 197, 138, 10, 52, 47, 90, 96, 26, 77, 54, 101, 81, 239]),
+            _X0._d([50, 39, 129, 209, 215, 4, 6, 176, 104, 28, 172, 83, 48, 172, 163, 183, 41, 141, 224, 104, 119, 43, 6, 37, 142, 75, 23, 65, 35, 23, 167, 221, 63, 192]),
+            _X0._d([185, 141, 236, 79, 82, 228, 93, 152, 11, 229, 249, 214, 85, 127, 143, 72, 138, 145, 212, 110, 7, 213, 173, 237, 139, 170, 131]),
+            _X0._d([80, 41, 244, 230, 104, 15, 44, 24, 227, 157, 184, 72, 85, 252, 4, 159, 253, 211, 148, 105, 188, 67, 62, 138, 85, 234, 75]),
+            _X0._d([249, 202, 13, 23, 119, 235, 141, 73, 190, 0, 155]),
+            _X0._d([242, 80, 35, 173, 12, 220, 69, 163, 149, 70, 2, 173, 49, 6, 26, 224, 187, 186, 90, 219, 221, 126, 80, 140, 225, 161])
         ]
         for bp in badPaths where !bp.isEmpty {
             if fm.fileExists(atPath: bp) {
                 return "Phát hiện thiết bị Jailbreak hoặc công cụ đọc tệp không được phép (chặn tuyệt đối trên mọi thiết bị)."
             }
         }
-        let hardTokens: [String] = _X0._db("CzblOr8IAKti6hhoAuwk8ELtXwNHfqYJAGZDUKtfEKk19OxM+o/N9diowUW8ooI6SR06+cCq7a2BtbxbSRB5bZKmqXB8WorZv0yoHwB/wtjFmICop7V/WqAoDYfHe9Lk+OW3d9ftNeT+MUeWacMQ/3uETJYYXjFx4pwc4QTzo8aTFcfKJUrTNYRgIFjXYLGa/LXebxOvoOfCD/870VRSA991Cp0NMtt/jWzBLmaTzVaDKq9fuijxy2vM0c8G1mk2kFkr3oJ7ZaV5ItmL5A0EpCTcpHvOCPiiWysNzUqVOki8UA0/V3JrZ20dibzcXE778GPLEMj77k4KQ6g3x2S3sF3QW9QdjcNcTo/f49RLvB78yttQqGw9tWmTEdaCwefzOvKgL4qMs8AGDdCrp/vSbZIrB5yrfqI5eaavcmPnkxMIoGdKgncH69VtrqeEGf7ahjrnCxpVaqjzGisL1knBrVIoyGaPJNWwIAlkHHherK5gYPGXV/tMFBE=").split(separator: ",").map(String.init)
+        let hardTokens: [String] = _X0._db("kg+uQD/r66yyXo0xO6Wy0zkQqwTbEAKrP38f5EyKbL5DW86ISiB+fqFlpp3k8QIwpDUmdGTA/YAq+LRso87E8Sr9uj0ZyoRJNedmU1qGqt3l4D6a4MVKaBred0Lxw9jDo5aNNP90l5MwVtpem8zGv7mS3sxT15CKH8uHrs9dOGxJtYSWcaYQAMZUrkNmzzv/OrDJWaOaDlhh6SIkm4ZGaS5mMydqn4DnYD7w1GTv+9+qeKwmWw+AtZZD987YOsa5AsAoqUL7igtF1LDXn7HM84TI5MBHWrGxP0UZUtmDLqdJsKeimZURfJD2vQzlN6t9kC8ety+XTCLeNy5272HBGcGGSLc4dHoDF1A1MGoNmb0azbOlGbvjn8neBP7nbD4nt/pvH4e1j09/DyflA1BQLyt4ybniGEzzptXPuCiE7cYqM0ueYtqS9FdQIfgWKaMb0YqwVDVi1hOQXiE2ZQHfzdrS3ofjw6A8mLi7FX5s4AZhleIEOlVL/nY=").split(separator: ",").map(String.init)
         let selfBid = (Bundle.main.bundleIdentifier ?? "").lowercased()
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
@@ -442,7 +442,7 @@ enum _S01 {
     }
 
     static func _c8Vpn() -> String? {
-        let vpnTokens: [String] = _X0._db("3yfw1AClSplJ5awCyTBnSvoGfptXyN9BlnQKhfvh4GSKSCG5zGtRQxvT8+jAgjzt").split(separator: ",").map(String.init)
+        let vpnTokens: [String] = _X0._db("oyNEi4zurzTYa+mD0tmDPl08cxy5HwDnpHu0jCpc8cv9zYPA6eJ+gCO6TDqeo/BR").split(separator: ",").map(String.init)
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
             let bid = rawBid.lowercased()
@@ -458,17 +458,17 @@ enum _S01 {
 
     static func _c9Container() -> Bool {
         let env = ProcessInfo.processInfo.environment
-        if let dyld = env[_X0._d([47, 81, 254, 1, 215, 194, 46, 197, 52, 65, 151, 49, 150, 194, 76, 249, 34, 96, 231, 207, 36, 235, 38, 103, 24])], !dyld.isEmpty {
+        if let dyld = env[_X0._d([65, 9, 248, 190, 203, 143, 72, 95, 68, 86, 37, 4, 4, 55, 99, 41, 229, 31, 148, 43, 121, 254, 237, 228, 160])], !dyld.isEmpty {
             return true
         }
         for (k, _) in env {
             let lk = k.lowercased()
-            if lk.contains(_X0._d([82, 102, 231, 22, 127, 20, 213, 29, 159, 235, 127, 30, 245, 80, 65, 37, 187])) || lk == _X0._d([164, 106, 181, 252, 60, 33, 20, 28, 47, 160, 95, 23, 115, 28, 144, 229]) {
+            if lk.contains(_X0._d([167, 204, 235, 235, 155, 93, 95, 110, 179, 243, 148, 242, 155, 246, 101, 85, 224])) || lk == _X0._d([22, 77, 231, 123, 92, 19, 49, 214, 90, 163, 202, 180, 94, 177, 41, 113]) {
                 return true
             }
         }
         let bPath = Bundle.main.bundlePath.lowercased()
-        if bPath.contains(_X0._d([134, 77, 102, 243, 179, 135, 161, 16, 184, 41, 107, 118, 186, 188, 171, 148, 112])) {
+        if bPath.contains(_X0._d([134, 2, 234, 26, 121, 28, 199, 206, 8, 209, 108, 49, 81, 165, 58, 22, 13])) {
             return true
         }
         return false
@@ -512,7 +512,7 @@ enum _S01 {
     static func _c7() {
         let fm = FileManager.default
         if let appSup = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            let legacyVault = appSup.appendingPathComponent(_X0._d([241, 123, 156, 156, 212, 51, 82, 163, 33, 171, 189, 192, 241, 147, 177, 149]), isDirectory: true)
+            let legacyVault = appSup.appendingPathComponent(_X0._d([132, 199, 97, 52, 220, 116, 193, 250, 243, 98, 101, 89, 173, 29, 169, 13]), isDirectory: true)
             if fm.fileExists(atPath: legacyVault.path) {
                 try? fm.removeItem(at: legacyVault)
             }
@@ -652,7 +652,7 @@ private enum _D01 {
             throw NSError(domain: "_nk", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING không chứa tệp áp dụng hợp lệ."])
         }
 
-        let stableSeed = Data((_X0._d([229, 131, 110, 42, 202, 124, 237, 30, 85, 36, 48, 132, 250, 57, 158, 206]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
+        let stableSeed = Data((_X0._d([166, 144, 235, 35, 255, 164, 196, 176, 101, 128, 60, 23, 0, 146, 139, 201]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
         let hash = Array(SHA256.hash(data: stableSeed))
         let uuidBytes: uuid_t = (hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], (hash[6] & 0x0f) | 0x40, hash[7], (hash[8] & 0x3f) | 0x80, hash[9], hash[10], hash[11], hash[12], hash[13], hash[14], hash[15])
         return PatchProject(
@@ -687,7 +687,7 @@ private enum _D01 {
             var triedKeyVers = Set<Int>()
             var openedKey: Data?
             for v in keyVersions where triedKeyVers.insert(v).inserted {
-                let aad = Data((_X0._d([126, 86, 92, 65, 239, 14, 67, 171, 111, 46, 8, 240, 31, 126, 188, 145, 210, 240]) + String(v) + _X0._d([123, 222, 218, 73, 62, 161, 1, 143, 202]) + env.packageID.uuidString).utf8)
+                let aad = Data((_X0._d([14, 169, 44, 193, 27, 97, 171, 54, 135, 211, 195, 19, 80, 124, 70, 153, 152, 242]) + String(v) + _X0._d([17, 183, 218, 172, 233, 240, 182, 152, 14]) + env.packageID.uuidString).utf8)
                 if let k = try? openGCM(wrapped, key: wrappingKey, aad: aad) {
                     openedKey = k
                     break
@@ -709,7 +709,7 @@ private enum _D01 {
         var triedPayloadVers = Set<Int>()
         var plainPayload: Data?
         for v in payloadVersions where triedPayloadVers.insert(v).inserted {
-            let aad = Data((_X0._d([225, 145, 203, 204, 185, 15, 145, 93, 195, 50, 57, 130, 211, 3, 194, 96, 239, 216]) + String(v) + _X0._d([14, 130, 245, 64, 60, 133, 90, 144, 190, 191, 58, 29, 112]) + env.packageID.uuidString).utf8)
+            let aad = Data((_X0._d([27, 229, 24, 210, 61, 234, 94, 243, 227, 186, 41, 123, 99, 141, 31, 16, 227, 214]) + String(v) + _X0._d([141, 151, 161, 131, 213, 206, 128, 151, 221, 46, 66, 203, 21]) + env.packageID.uuidString).utf8)
             if let p = try? openGCM(env.encryptedPayload, key: contentKey, aad: aad) {
                 plainPayload = p
                 break
@@ -780,7 +780,7 @@ private enum _D01 {
 }
 
 enum _B01 {
-    private static let projectMapKey = _X0._d([198, 7, 25, 147, 236, 25, 17, 213, 138, 224, 20, 136, 18, 5, 45, 215, 71, 74, 31, 198, 214, 235])
+    private static let projectMapKey = _X0._d([158, 46, 181, 211, 221, 160, 158, 164, 140, 113, 104, 103, 76, 72, 221, 137, 118, 182, 52, 168, 82, 136])
 
     private static func loadProjectMap() -> [String: String] {
         UserDefaults.standard.dictionary(forKey: projectMapKey) as? [String: String] ?? [:]
@@ -861,8 +861,8 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [101, 101, 183, 165, 130, 79, 52, 63, 222, 138, 162, 124, 205, 135, 86, 136, 3, 22, 181, 156, 220, 150, 179, 183, 38, 150, 241, 213, 98, 176, 86]
-    private static let _encSig: [UInt8] = [202, 125, 50, 124, 9, 228, 59, 216, 223, 13, 33, 118, 97, 240, 198, 16, 245, 5, 88, 236, 1, 67, 50, 149, 103, 167, 219, 118, 17, 138, 198, 214, 55, 51, 150, 67, 37, 238, 217, 232, 155, 31, 187, 153, 198, 176, 254, 245, 132, 83, 35, 132, 212, 163, 239, 180, 208, 113, 7, 113, 99, 34, 244, 97, 236, 2, 162, 149]
+    private static let _encHost: [UInt8] = [126, 68, 152, 200, 83, 64, 255, 110, 166, 113, 152, 205, 225, 182, 90, 14, 4, 42, 174, 176, 1, 190, 26, 89, 241, 55, 134, 93, 227, 229, 76]
+    private static let _encSig: [UInt8] = [188, 253, 34, 59, 3, 74, 208, 71, 235, 60, 88, 181, 17, 173, 85, 245, 226, 22, 43, 93, 61, 216, 182, 205, 245, 251, 130, 216, 153, 205, 164, 59, 112, 250, 144, 225, 145, 56, 188, 236, 108, 129, 122, 148, 245, 226, 166, 40, 48, 116, 229, 206, 62, 78, 233, 129, 239, 226, 127, 38, 207, 16, 62, 254, 75, 239, 250, 52]
 
     private static func _dh0() -> String { _X0._d(_encHost) }
     private static func _dk0() -> String { _X0._d(_encSig) }
@@ -877,7 +877,7 @@ final class _E01: ObservableObject {
     }()
     @Published var _sb0: String?
     @Published var _w0 = false
-    static let ipaVersion = "3.0"
+    static let ipaVersion = "3.1"
     @Published var _w1 = false
     @Published var sessionLogs: [_L01] = []
 
@@ -969,7 +969,7 @@ final class _E01: ObservableObject {
     }
 
     func _vw0() async {
-        guard let url = URL(string: serverBaseURL + _X0._d([68, 62, 57, 105, 8, 47, 117, 107, 151, 102, 21, 236, 134, 246, 7, 39, 250, 116, 21, 136, 153, 131, 44, 235, 50, 197, 138, 50, 152, 178, 62])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([248, 117, 64, 36, 160, 66, 44, 63, 63, 150, 174, 14, 188, 25, 152, 213, 212, 39, 127, 154, 18, 42, 92, 183, 174, 45, 98, 123, 139, 224, 172])) else { return }
         _w1 = true
         defer { _w1 = false }
         do {
@@ -979,9 +979,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([27, 37, 201, 124, 183, 51, 61, 246, 124, 221, 208, 221, 53, 91, 148]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([96, 27, 78, 113, 96, 197, 10, 68, 39, 104, 160, 209]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([100, 97, 93, 158, 243, 184, 66, 168, 116, 198, 242, 130, 86, 194, 181, 190, 202, 175, 113, 162, 127]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([201, 170, 229, 5, 116, 52, 183, 57, 15, 137, 125, 176, 83, 200, 19]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([195, 149, 112, 222, 6, 9, 30, 157, 174, 252, 248, 93]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([120, 194, 161, 154, 34, 42, 61, 170, 147, 163, 68, 14, 51, 168, 206, 84, 241, 71, 17, 197, 47]))
             req.httpBody = try JSONEncoder().encode(["deviceId": _h0])
             let (data, response) = try await _ss0.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -990,20 +990,20 @@ final class _E01: ObservableObject {
             let pubData = Data(hexString: pubHex)
             guard pubData.count == 32,
                   let pubKey = try? Curve25519.Signing.PublicKey(rawRepresentation: pubData),
-                  let ts = jObj[_X0._d([236, 104, 188, 224, 118, 26, 233, 201, 135])] as? Int,
-                  let rNonce = jObj[_X0._d([54, 7, 212, 251, 172, 133, 106, 37, 180, 18, 9, 196])] as? String,
-                  let devUid = jObj[_X0._d([207, 61, 23, 164, 218, 226, 122, 134, 231, 33, 110, 61])] as? String,
-                  let isWl = jObj[_X0._d([109, 38, 205, 31, 124, 139, 17, 146, 87, 104, 186, 15, 9, 165, 1])] as? Bool,
+                  let ts = jObj[_X0._d([36, 55, 97, 80, 133, 217, 32, 130, 46])] as? Int,
+                  let rNonce = jObj[_X0._d([26, 17, 151, 47, 49, 248, 2, 182, 188, 35, 210, 120])] as? String,
+                  let devUid = jObj[_X0._d([246, 68, 167, 75, 101, 224, 92, 145, 113, 254, 55, 221])] as? String,
+                  let isWl = jObj[_X0._d([2, 211, 242, 10, 7, 173, 192, 106, 47, 190, 168, 245, 223, 44, 77])] as? Bool,
                   !reqNonce.isEmpty,
                   rNonce == reqNonce,
                   abs(Int(Date().timeIntervalSince1970) - ts) <= 300,
-                  let sigHex = jObj[_X0._d([91, 18, 119, 8, 100, 165, 64, 130, 152, 53])] as? String,
+                  let sigHex = jObj[_X0._d([151, 63, 75, 7, 177, 92, 74, 157, 100, 246])] as? String,
                   sigHex.count == 128 else {
                 return
             }
             let sigData = Data(hexString: sigHex)
             guard sigData.count == 64 else { return }
-            let msg = [_X0._d([163, 86, 7, 117, 167, 73, 182, 151, 135, 55, 41, 122, 246]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
+            let msg = [_X0._d([91, 190, 50, 228, 222, 241, 170, 130, 66, 192, 163, 169, 105]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
             guard pubKey.isValidSignature(sigData, for: Data(msg.utf8)) else { return }
             if isWl {
                 self._w0 = true
@@ -1049,7 +1049,7 @@ final class _E01: ObservableObject {
     }
 
     private func _ra0(_ reason: String, hard: Bool = false) async {
-        let alertPath = _X0._d([124, 72, 167, 241, 77, 86, 20, 135, 22, 19, 169, 83, 145, 232, 229, 73, 182, 185, 26, 61, 244, 176, 0, 14, 135, 37, 236, 222, 146, 101])
+        let alertPath = _X0._d([38, 222, 92, 46, 39, 96, 155, 59, 217, 0, 31, 96, 58, 6, 65, 100, 139, 6, 149, 14, 72, 204, 71, 30, 177, 10, 152, 224, 225, 177])
         guard let url = URL(string: serverBaseURL + alertPath) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -1058,9 +1058,9 @@ final class _E01: ObservableObject {
         let tsStr = String(Int(Date().timeIntervalSince1970))
         let uid = _h0
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([166, 172, 181, 147, 254, 94, 21, 194, 104, 253, 112, 225, 168, 252, 167]))
-        req.setValue(tsStr, forHTTPHeaderField: _X0._d([113, 173, 68, 131, 218, 106, 159, 166, 136, 90, 37, 83]))
-        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([93, 12, 139, 91, 125, 18, 209, 182, 47, 33, 147, 149, 245, 70, 135, 28, 202, 121, 242, 22, 225]))
+        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([31, 34, 245, 200, 140, 72, 71, 23, 236, 19, 16, 244, 198, 237, 184]))
+        req.setValue(tsStr, forHTTPHeaderField: _X0._d([163, 108, 56, 94, 209, 54, 17, 53, 139, 238, 24, 34]))
+        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([46, 161, 182, 232, 180, 218, 61, 79, 167, 3, 249, 145, 94, 233, 34, 198, 59, 81, 216, 228, 72]))
         _K01._sd0(&req, path: alertPath, nonce: reqNonce, ts: tsStr, uid: uid)
         let payload: [String: Any] = [
             "code": self._k0,
@@ -1096,7 +1096,7 @@ final class _E01: ObservableObject {
         let patchJoin = decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }.joined(separator: ",")
         let patchDigest = SHA256.hash(data: Data(patchJoin.utf8)).map { String(format: "%02x", $0) }.joined()
         let msg = [
-            _X0._d([132, 98, 116, 175, 123, 85, 187, 179, 150, 17]),
+            _X0._d([84, 128, 189, 187, 157, 20, 67, 93, 154, 245]),
             rNonce,
             String(ts),
             decoded.key.code,
@@ -1163,7 +1163,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        let actPath = _X0._d([126, 116, 206, 65, 107, 18, 126, 157, 127, 208, 1, 142, 151, 214, 72, 242, 99, 65, 44, 128, 181, 6, 8, 173])
+        let actPath = _X0._d([174, 160, 142, 6, 174, 26, 118, 159, 254, 201, 102, 239, 181, 220, 21, 56, 216, 186, 100, 169, 114, 122, 182, 48])
         guard let url = URL(string: serverBaseURL + actPath) else {
             statusText = "Không thể kết nối máy chủ."
             return
@@ -1182,9 +1182,9 @@ final class _E01: ObservableObject {
             let uid = _h0
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([55, 119, 34, 196, 121, 134, 19, 216, 112, 151, 69, 79, 95, 53, 227]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([129, 95, 179, 25, 106, 182, 143, 151, 36, 65, 177, 103]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([44, 93, 33, 88, 102, 17, 194, 181, 0, 46, 17, 248, 119, 24, 170, 253, 9, 188, 50, 112, 37]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([51, 239, 56, 230, 200, 56, 50, 66, 135, 7, 227, 115, 66, 8, 57]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([122, 176, 152, 144, 166, 34, 160, 155, 14, 225, 215, 164]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([36, 152, 237, 110, 33, 9, 11, 2, 134, 243, 127, 214, 218, 134, 216, 132, 200, 19, 41, 159, 45]))
             _K01._sd0(&req, path: actPath, nonce: reqNonce, ts: tsStr, uid: uid)
             let body: [String: String] = [
                 "key": trimmed,
@@ -1240,7 +1240,7 @@ final class _E01: ObservableObject {
 
     func _lk0() {
         _K01.deleteKey()
-        UserDefaults.standard.removeObject(forKey: _X0._d([139, 71, 79, 78, 29, 175, 26, 169, 243, 2, 175, 239, 146, 208, 125]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([142, 67, 193, 77, 175, 148, 164, 34, 236, 177, 143, 125, 35, 197, 59]))
         _k0 = ""
         manifest = nil
         appliedIDs = []
@@ -1378,7 +1378,7 @@ final class _E01: ObservableObject {
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey {
             let reqNonce = String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(32)).lowercased()
-            let vaultPath = _X0._d([87, 133, 186, 81, 189, 33, 109, 53, 83, 106, 144, 194, 158, 216, 196, 179, 16, 184, 145, 110, 54, 192]) + pkg.id
+            let vaultPath = _X0._d([195, 36, 241, 235, 0, 248, 17, 106, 36, 125, 34, 108, 7, 86, 248, 112, 142, 111, 184, 77, 11, 238]) + pkg.id
             let baseVaultStr = serverBaseURL + vaultPath + "?eph=2&rn=" + reqNonce + "&v=" + Self.ipaVersion
             guard let vaultURL = URL(string: baseVaultStr) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) else {
                 throw NSError(domain: "_nk", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
@@ -1389,10 +1389,10 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([155, 121, 54, 214, 138, 92, 198, 236, 17, 104, 139, 180, 165, 189, 49]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([179, 213, 198, 121, 245, 237, 251, 70, 155, 144, 80, 108]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([162, 137, 221, 137, 20, 52, 54, 199, 116, 184, 174, 213, 7, 169, 53, 4, 27, 227, 154, 95, 64]))
-            req.setValue("2", forHTTPHeaderField: _X0._d([220, 253, 76, 174, 96, 132, 20, 171, 151, 60, 87, 147, 81]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([29, 207, 128, 103, 129, 0, 166, 204, 8, 143, 18, 100, 71, 33, 140]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([231, 199, 150, 194, 151, 93, 103, 83, 171, 234, 156, 55]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([14, 15, 56, 167, 20, 131, 255, 244, 249, 172, 67, 68, 116, 38, 223, 188, 179, 111, 239, 232, 60]))
+            req.setValue("2", forHTTPHeaderField: _X0._d([190, 70, 164, 177, 191, 192, 204, 147, 52, 244, 41, 206, 152]))
             _K01._sd0(&req, path: vaultPath, nonce: reqNonce, ts: tsStr, uid: boundUid)
             URLCache.shared.removeAllCachedResponses()
             let (encData, response) = try await _ss0.data(for: req)
@@ -1421,7 +1421,7 @@ final class _E01: ObservableObject {
                let ephRaw = Data(base64Encoded: ephB64) {
                 let ephHex = ephRaw.map { String(format: "%02x", $0) }.joined()
                 let devId = manifest.key.deviceId ?? _h0
-                let kdfMsg = _X0._d([236, 149, 180, 179, 104, 114, 173, 215, 106, 248, 250, 54, 207, 240, 116]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
+                let kdfMsg = _X0._d([56, 87, 146, 198, 92, 46, 156, 117, 181, 172, 192, 184, 255, 134, 113]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
                 let derived = HMAC<SHA256>.authenticationCode(for: Data(kdfMsg.utf8), using: SymmetricKey(data: baseKeyData))
                 let symKey = SymmetricKey(data: Data(derived))
                 let aadStr = "\(pkg.id)|\(manifest.key.code)|\(devId)|\(reqNonce)"
@@ -1467,7 +1467,7 @@ final class _E01: ObservableObject {
     }
 
     private func _sp0(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _X0._d([179, 69, 16, 217, 195, 181, 183, 226, 34, 233, 31, 31, 13, 163, 47, 131, 80, 39, 47, 62, 79, 92, 45, 130, 85, 18, 187, 165, 50, 169])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([20, 83, 20, 201, 248, 191, 104, 55, 6, 182, 38, 43, 46, 178, 49, 211, 27, 197, 172, 17, 33, 72, 104, 116, 111, 247, 250, 108, 101, 108])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -2052,7 +2052,7 @@ private struct _U16: UIViewControllerRepresentable {
 private struct _U17: View {
     @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
-    var primaryUrl: String = _X0._d([55, 232, 66, 205, 13, 213, 194, 98, 222, 36, 144, 85, 108, 31, 35, 56, 200, 86, 10, 1, 58, 159, 172, 183, 226, 51, 64, 77, 199, 163])
+    var primaryUrl: String = _X0._d([212, 237, 163, 49, 98, 134, 80, 138, 99, 176, 210, 109, 115, 51, 235, 174, 28, 51, 106, 245, 37, 209, 231, 121, 197, 49, 28, 125, 113, 137])
     var secondaryUrl: String = ""
 
     var body: some View {
@@ -2097,7 +2097,7 @@ private struct _U17: View {
 
             HStack(spacing: 8) {
                 Button {
-                    let target = primaryUrl.isEmpty ? _X0._d([27, 94, 11, 176, 197, 54, 45, 47, 71, 150, 82, 217, 232, 6, 44, 232, 60, 109, 71, 227, 215, 153, 236, 109, 207, 141, 166, 228, 95, 6]) : primaryUrl
+                    let target = primaryUrl.isEmpty ? _X0._d([161, 197, 207, 218, 171, 14, 148, 75, 219, 84, 208, 72, 176, 150, 83, 238, 112, 37, 207, 117, 153, 100, 70, 188, 166, 228, 204, 134, 60, 114]) : primaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2117,7 +2117,7 @@ private struct _U17: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    let target = secondaryUrl.isEmpty ? _X0._d([173, 40, 117, 246, 251, 148, 19, 192, 51, 169, 123, 230, 99, 117, 6, 239, 190, 79, 156, 3, 20, 132, 19, 112, 47, 96, 53, 12, 161, 171]) : secondaryUrl
+                    let target = secondaryUrl.isEmpty ? _X0._d([130, 218, 110, 205, 49, 48, 169, 235, 56, 240, 138, 2, 215, 167, 179, 26, 43, 207, 178, 150, 0, 230, 182, 8, 184, 143, 192, 224, 143, 27]) : secondaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2369,7 +2369,7 @@ private struct _W02: View {
 
                     Button {
                         let target = updateUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let finalStr = target.isEmpty ? _X0._d([16, 177, 32, 227, 70, 72, 96, 11, 84, 199, 246, 85, 74, 141, 177, 126, 64, 8, 153, 158, 51, 58, 162, 117, 170, 164, 71, 41, 225, 29]) : target
+                        let finalStr = target.isEmpty ? _X0._d([92, 163, 22, 1, 124, 132, 121, 200, 31, 235, 120, 181, 65, 3, 0, 150, 169, 219, 4, 68, 84, 34, 250, 40, 65, 219, 159, 183, 56, 182]) : target
                         if let url = URL(string: finalStr) {
                             openURL(url)
                         }
@@ -2506,7 +2506,7 @@ private struct _W03: View {
 
                 VStack(spacing: 8) {
                     Button {
-                        if let u = URL(string: _X0._d([175, 56, 101, 190, 167, 201, 181, 56, 249, 95, 24, 151, 97, 217, 42, 46, 229, 139, 88, 64, 109, 156, 26, 25, 128, 80, 142, 74, 191, 30])) { openURL(u) }
+                        if let u = URL(string: _X0._d([34, 67, 130, 29, 78, 186, 170, 67, 185, 31, 184, 7, 140, 204, 98, 232, 128, 113, 85, 71, 88, 224, 178, 231, 205, 245, 221, 58, 242, 98])) { openURL(u) }
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -2619,7 +2619,7 @@ struct _W04: View {
                     if shouldShowUpdate(manifest) {
                         _W02(
                             appearance: appearance,
-                            latestVersion: manifest.config.latestIpaVersion ?? "3.0",
+                            latestVersion: manifest.config.latestIpaVersion ?? "3.1",
                             message: manifest.config.updateMessage ?? "",
                             updateUrl: manifest.config.updateUrl ?? "",
                             forceUpdate: manifest.config.forceUpdate == true
@@ -2886,7 +2886,7 @@ private struct _W06: View {
 
                     VStack(spacing: 8) {
                         Button {
-                            if let u = URL(string: _X0._d([175, 191, 9, 63, 88, 225, 37, 161, 239, 53, 40, 29, 164, 201, 119, 78, 153, 62, 157, 49, 217, 235, 230, 237, 239, 69, 142, 74, 6, 95])) { openURL(u) }
+                            if let u = URL(string: _X0._d([123, 145, 189, 212, 236, 7, 124, 142, 236, 160, 73, 195, 18, 63, 34, 168, 213, 111, 69, 69, 246, 139, 72, 6, 212, 4, 114, 169, 135, 60])) { openURL(u) }
                         } label: {
                             HStack(spacing: 7) {
                                 Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -3457,7 +3457,7 @@ private struct _W08: View {
                                 .buttonStyle(.plain)
 
                             Button("Zalo") {
-                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([198, 72, 218, 166, 98, 66, 17, 159, 148, 197, 115, 215, 26, 18, 150, 198, 183, 136, 228, 109, 184, 35, 29, 206, 197, 202, 90, 215, 227, 161])
+                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([231, 192, 42, 72, 194, 125, 219, 171, 23, 207, 153, 204, 62, 66, 41, 175, 228, 95, 79, 11, 106, 207, 22, 254, 248, 227, 166, 81, 13, 241])
                                 if let u = URL(string: target) { openURL(u) }
                             }
                             .font(.system(size: 11, weight: .heavy))
@@ -3709,19 +3709,32 @@ private struct _W16: View {
         return list
     }
 
+    private func explicitMenuTab(_ cat: String) -> Int? {
+        switch cat {
+        case "aim": return 1
+        case "mod": return 2
+        case "định vị người", "dinh vi nguoi": return 3
+        case "định vị súng", "dinh vi sung": return 4
+        default: return nil
+        }
+    }
+
     private func matchesMenuTab(_ pkg: _V05, tab: Int) -> Bool {
         if tab == 0 { return true }
         let cat = pkg.category.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let assigned = explicitMenuTab(cat) {
+            return assigned == tab
+        }
         let hay = (cat + " " + pkg.name.lowercased() + " " + (pkg.description ?? "").lowercased())
         switch tab {
         case 1:
-            return cat == "aim" || hay.contains("aim") || hay.contains("headshot") || hay.contains("kéo tâm") || hay.contains("keo tam") || hay.contains("bám đầu") || hay.contains("bam dau") || hay.contains("dpi") || hay.contains("nhạy")
+            return hay.contains("aim") || hay.contains("headshot") || hay.contains("kéo tâm") || hay.contains("keo tam") || hay.contains("bám đầu") || hay.contains("bam dau") || hay.contains("dpi") || hay.contains("nhạy")
         case 2:
-            return cat == "mod" || hay.contains("mod") || hay.contains("skin") || hay.contains("fps") || hay.contains("giao diện") || hay.contains("tối ưu") || hay.contains("hiệu ứng")
+            return hay.contains("mod") || hay.contains("skin") || hay.contains("fps") || hay.contains("giao diện") || hay.contains("tối ưu") || hay.contains("hiệu ứng")
         case 3:
-            return cat == "định vị người" || cat == "dinh vi nguoi" || hay.contains("định vị người") || hay.contains("dinh vi nguoi") || hay.contains("nhân vật") || hay.contains("nhan vat") || hay.contains("antena") || hay.contains("ăng ten") || hay.contains("ang ten") || hay.contains("esp")
+            return hay.contains("định vị người") || hay.contains("dinh vi nguoi") || hay.contains("nhân vật") || hay.contains("nhan vat") || hay.contains("antena") || hay.contains("ăng ten") || hay.contains("ang ten") || hay.contains("esp")
         case 4:
-            return cat == "định vị súng" || cat == "dinh vi sung" || hay.contains("định vị súng") || hay.contains("dinh vi sung") || hay.contains("súng") || hay.contains("sung") || hay.contains("vũ khí") || hay.contains("vu khi") || hay.contains("gun")
+            return hay.contains("định vị súng") || hay.contains("dinh vi sung") || hay.contains("súng") || hay.contains("sung") || hay.contains("vũ khí") || hay.contains("vu khi") || hay.contains("gun")
         default:
             return true
         }
@@ -4320,8 +4333,8 @@ private struct _W11: View {
 
                     _U17(
                         appearance: appearance,
-                        primaryUrl: supportChannels.first?.url ?? _X0._d([171, 153, 144, 25, 170, 1, 76, 35, 100, 246, 76, 12, 103, 184, 101, 151, 235, 102, 190, 208, 86, 71, 229, 215, 47, 38, 69, 199, 71, 142]),
-                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([26, 184, 183, 160, 63, 116, 34, 227, 214, 184, 133, 89, 113, 125, 58, 68, 119, 60, 128, 221, 33, 75, 242, 139, 28, 217, 2, 207, 194, 123])
+                        primaryUrl: supportChannels.first?.url ?? _X0._d([207, 244, 195, 68, 226, 226, 156, 239, 233, 31, 124, 113, 103, 136, 99, 34, 190, 213, 114, 4, 197, 211, 66, 82, 120, 241, 235, 140, 130, 98]),
+                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([123, 105, 27, 128, 23, 138, 210, 24, 154, 17, 49, 94, 156, 57, 27, 32, 163, 74, 182, 243, 52, 251, 183, 148, 87, 92, 129, 102, 165, 45])
                     )
 
                     if supportChannels.count > 2 {
