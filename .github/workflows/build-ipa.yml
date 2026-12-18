@@ -30,8 +30,8 @@ jobs:
               pl = plistlib.load(p.open("rb"))
               pl["CFBundleDisplayName"] = "NOX KING"
               pl["CFBundleName"] = "NOX KING"
-              pl["CFBundleShortVersionString"] = "2.8"
-              pl["CFBundleVersion"] = "2.8"
+              pl["CFBundleShortVersionString"] = "3.0"
+              pl["CFBundleVersion"] = "3.0"
               pl["LSApplicationQueriesSchemes"] = ["freefire", "freefiremax", "garenafreefire", "garenafreefiremax", "noxking"]
               for k in ("NSDocumentsFolderUsageDescription", "NSPhotoLibraryUsageDescription", "NSLocalNetworkUsageDescription"):
                   if isinstance(pl.get(k), str):
@@ -52,8 +52,8 @@ jobs:
           if pbx.exists():
               t = pbx.read_text(encoding="utf-8", errors="ignore")
               t = t.replace("INFOPLIST_KEY_CFBundleDisplayName = 3105;", 'INFOPLIST_KEY_CFBundleDisplayName = "NOX KING";')
-              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 2.8;", t)
-              t = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", "CURRENT_PROJECT_VERSION = 2.8;", t)
+              t = re.sub(r"MARKETING_VERSION = [^;]+;", "MARKETING_VERSION = 3.0;", t)
+              t = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", "CURRENT_PROJECT_VERSION = 3.0;", t)
               pbx.write_text(t, encoding="utf-8")
 
           # 3. Switch PatchPackageCodec.swift to NOXKINGPATCH\0 + NOXKINGPATCH/v...
@@ -99,9 +99,9 @@ jobs:
                   "    }",
               ])
               new_journal_io = "\n".join([
-                  f"    private static let buildJournalPepper: [UInt8] = [{build_pepper_bytes}]",
+                  f"    private static let _jp0: [UInt8] = [{build_pepper_bytes}]",
                   "",
-                  "    private static func mainBinaryUUIDBytes() -> Data {",
+                  "    private static func _mu0() -> Data {",
                   "        guard let header = _dyld_get_image_header(0) else { return Data() }",
                   "        let header64 = UnsafeRawPointer(header).assumingMemoryBound(to: mach_header_64.self)",
                   "        var cmdPtr = UnsafeRawPointer(header).advanced(by: MemoryLayout<mach_header_64>.size)",
@@ -119,16 +119,16 @@ jobs:
                   "        return Data()",
                   "    }",
                   "",
-                  "    private static func deriveBoundJournalKey(_ baseSecret: Data) -> SymmetricKey {",
-                  "        var ctx = Data(buildJournalPepper)",
-                  "        ctx.append(mainBinaryUUIDBytes())",
+                  "    private static func _dk0(_ baseSecret: Data) -> SymmetricKey {",
+                  "        var ctx = Data(_jp0)",
+                  "        ctx.append(_mu0())",
                   "        let mac = HMAC<SHA256>.authenticationCode(for: ctx, using: SymmetricKey(data: baseSecret))",
                   "        return SymmetricKey(data: Data(mac))",
                   "    }",
                   "",
-                  "    private static func journalSymmetricKey() throws -> SymmetricKey {",
-                  '        let service = "com.noxking.journal.key"',
-                  '        let account = "device_journal_aes256_v28"',
+                  "    private static func _jk0() throws -> SymmetricKey {",
+                  '        let service = "_nk.s1"',
+                  '        let account = "_nk.a1"',
                   "        let query: [String: Any] = [",
                   "            kSecClass as String: kSecClassGenericPassword,",
                   "            kSecAttrService as String: service,",
@@ -139,7 +139,7 @@ jobs:
                   "        var item: AnyObject?",
                   "        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,",
                   "           let keyData = item as? Data, keyData.count == 32 {",
-                  "            return deriveBoundJournalKey(keyData)",
+                  "            return _dk0(keyData)",
                   "        }",
                   "        var raw = Data(count: 32)",
                   "        let status = raw.withUnsafeMutableBytes { buf in",
@@ -161,28 +161,28 @@ jobs:
                   "            kSecAttrAccount as String: account",
                   "        ] as CFDictionary)",
                   "        SecItemAdd(add as CFDictionary, nil)",
-                  "        return deriveBoundJournalKey(raw)",
+                  "        return _dk0(raw)",
                   "    }",
                   "",
                   "    private static func writeJournal(_ journal: Journal, to url: URL) throws {",
                   "        let encoder = PropertyListEncoder()",
                   "        encoder.outputFormat = .binary",
                   "        let plain = try encoder.encode(journal)",
-                  "        let key = try journalSymmetricKey()",
+                  "        let key = try _jk0()",
                   "        let sealed = try AES.GCM.seal(plain, using: key)",
                   "        guard let combined = sealed.combined else {",
                   "            throw PatchPackageError.applyFailed",
                   "        }",
-                  '        var blob = Data("NKJRNL2\\0".utf8)',
+                  '        var blob = Data([0x4e, 0x4b, 0x4a, 0x52, 0x4e, 0x4c, 0x32, 0x00])',
                   "        blob.append(combined)",
                   "        try blob.write(to: url, options: [.atomic, .completeFileProtection])",
                   "    }",
                   "",
                   "    private static func readJournal(_ url: URL) throws -> Journal {",
                   "        let raw = try Data(contentsOf: url)",
-                  '        let hdr = Data("NKJRNL2\\0".utf8)',
+                  '        let hdr = Data([0x4e, 0x4b, 0x4a, 0x52, 0x4e, 0x4c, 0x32, 0x00])',
                   "        if raw.count > hdr.count, raw.prefix(hdr.count) == hdr {",
-                  "            let key = try journalSymmetricKey()",
+                  "            let key = try _jk0()",
                   "            let box = try AES.GCM.SealedBox(combined: Data(raw.dropFirst(hdr.count)))",
                   "            let plain = try AES.GCM.open(box, using: key)",
                   "            return try PropertyListDecoder().decode(Journal.self, from: plain)",
@@ -275,17 +275,23 @@ jobs:
               txt = txt.replace('== "3105"', '== "noxking"')
               txt = txt.replace('appendingPathExtension("3105")', 'appendingPathExtension("noxking")')
               txt = txt.replace('filenameExtension: "3105"', 'filenameExtension: "noxking"')
-              txt = txt.replace('".3105-', '".noxking-')
+              txt = txt.replace('".3105-', '"._nk-')
               txt = txt.replace('[3105]', '[NOX KING]')
               if txt != orig:
                   swift_file.write_text(txt, encoding="utf-8")
                   patched_files.append(str(swift_file))
+          for objc_file in sorted(pathlib.Path("ThreeOneOSFive").rglob("*.m")):
+              orig_m = objc_file.read_text(encoding="utf-8", errors="ignore")
+              txt_m = orig_m.replace("[3105]", "[NK]").replace("3105 launching", "NK launching")
+              if txt_m != orig_m:
+                  objc_file.write_text(txt_m, encoding="utf-8")
+                  patched_files.append(str(objc_file))
 
-          # 6. Inject Kích Hoạt NOX KING (_N01 / _W15) into ContentView.swift & enforce version 2.8
+          # 6. Inject Kích Hoạt NOX KING (_N01 / _W15) into ContentView.swift & enforce version 3.0
           cv_path = pathlib.Path("ThreeOneOSFive/ContentView.swift")
           if cv_path.exists():
               cv = cv_path.read_text(encoding="utf-8", errors="ignore")
-              cv = re.sub(r'static let ipaVersion\s*=\s*"[0-9.]+"', 'static let ipaVersion = "2.8"', cv)
+              cv = re.sub(r'static let ipaVersion\s*=\s*"[0-9.]+"', 'static let ipaVersion = "3.0"', cv)
               cv = cv.replace('decoded.patches.map { "($0.id):($0.sha256.lowercased())" }', 'decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }')
               cv = cv.replace('+ "(nonce)|(ts)|(uid)|(path)"', '+ [nonce, ts, uid, path].joined(separator: "|")')
               if "class _N01:" not in cv and "struct _W04: View" in cv:
@@ -356,8 +362,8 @@ jobs:
             ENABLE_TESTABILITY=NO \
             SWIFT_OPTIMIZATION_LEVEL=-O \
             INFOPLIST_KEY_CFBundleDisplayName="NOX KING" \
-            MARKETING_VERSION=2.8 \
-            CURRENT_PROJECT_VERSION=2.8
+            MARKETING_VERSION=3.0 \
+            CURRENT_PROJECT_VERSION=3.0
 
       - name: Package IPA
         run: |
@@ -381,8 +387,8 @@ jobs:
           pl["CFBundleExecutable"] = "NOXKING"
           pl["CFBundleName"] = "NOX KING"
           pl["CFBundleDisplayName"] = "NOX KING"
-          pl["CFBundleShortVersionString"] = "2.8"
-          pl["CFBundleVersion"] = "2.8"
+          pl["CFBundleShortVersionString"] = "3.0"
+          pl["CFBundleVersion"] = "3.0"
           pl["LSApplicationQueriesSchemes"] = ["freefire", "freefiremax", "garenafreefire", "garenafreefiremax", "noxking"]
           pl["UIFileSharingEnabled"] = False
           pl["LSSupportsOpeningDocumentsInPlace"] = False
