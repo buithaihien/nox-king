@@ -3663,7 +3663,7 @@ private struct _W09: View {
 }
 
 private struct _W16: View {
-    @Environment(.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject var engine: _E01
     @ObservedObject var appearance: _U02
     let manifest: _V03
@@ -3851,7 +3851,7 @@ private struct _W16: View {
 
                 if availableTypes.count > 1 {
                     HStack(spacing: 4) {
-                        ForEach(availableTypes, id: .0) { item in
+                        ForEach(availableTypes, id: \.0) { item in
                             let active = selectedFileType == item.0
                             Button {
                                 withAnimation(.easeInOut(duration: 0.16)) { selectedFileType = item.0 }
@@ -3937,7 +3937,7 @@ private struct _W16: View {
             VStack {
                 Spacer()
                 HStack(spacing: 4) {
-                    ForEach(tabs, id: .id) { item in
+                    ForEach(tabs, id: \.id) { item in
                         let active = menuTab == item.id
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
