@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 private enum _X0 {
-    static let _k: UInt32 = 1616928814
+    static let _k: UInt32 = 598025231
     @inline(__always) private static func _u(_ raw: [UInt8]) -> String {
         guard raw.count >= 4 else { return "" }
         let n = UInt32(raw[0]) | (UInt32(raw[1]) << 8) | (UInt32(raw[2]) << 16) | (UInt32(raw[3]) << 24)
@@ -37,8 +37,8 @@ private enum _X0 {
 }
 
 private final class _P01: NSObject, URLSessionDelegate, @unchecked Sendable {
-    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
-    private static let _b: [String] = _X0._db("mxROtd6DYxYjikh9g+vWMr4VeBGmoz3rCpgAHNZQWkDcaGzgm+EzCtNu9H8HqWJm4I6wjery7kGAD77FMrL2EIPIX0A5FGZhLcc10ILY4HjLymdE4O9dQJjj3uvCZrlav6NqKlHCgZzgzG0OO4+VWYeKLUgB/Orv15rLzk/jRDOgzkIC2qyxDg2pYK9pnSrP2VtfbWBZ2aYjEU/txNLgFLaF96N7uXUNQlbWagMx0rckWgKyYF1Gg4MQuIen+AOV0Mlw1RPR/elr").split(separator: ",").map(String.init)
+    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
+    private static let _b: [String] = _X0._db("eXwzyGJAkmNsP21qHXAsGIIychs6yvL8AFYn0h3XheJnnNS4H98050xjPT4JDFPxnIEGTr3f3nAVu/yu78XQudk+33N6++FqiL5diGKHP3T3bd8Rb0kMwDxuf7QnzKHriu3d8sd+sXZHKDzw7rFXW+6KV1eZBqyOenuy6/XvUzURnhJj8hA+o/4ximJtGl4VjZYyBG2dS9B3ZKEdSUbp3KkbDJEbDjeY3M+jqD4v/ziBVDCwb4EJK2Vv3SQVGYVXe9oz0dZE48AC").split(separator: ",").map(String.init)
 
     func urlSession(
         _ session: URLSession,
@@ -194,8 +194,8 @@ struct _V01: Codable {
 }
 
 enum _K01 {
-    private static let service = _X0._d([244, 37, 219, 101, 231, 62, 169, 73, 235, 186, 63, 191, 231, 168, 168, 255, 238, 83, 200, 218, 96, 89, 154, 52, 180, 103, 51, 159])
-    private static let keyAccount = _X0._d([51, 99, 227, 131, 245, 129, 251, 142, 138, 175, 194, 152, 181, 198, 48, 27, 249, 194, 69, 59, 112, 120])
+    private static let service = _X0._d([67, 235, 51, 248, 91, 185, 34, 58, 159, 192, 88, 83, 19, 23, 89, 81, 141, 29, 27, 102, 76, 44, 218, 211, 66, 41, 11, 151])
+    private static let keyAccount = _X0._d([98, 248, 72, 229, 80, 234, 84, 83, 93, 243, 245, 218, 43, 149, 108, 51, 69, 142, 204, 16, 109, 239])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -226,15 +226,15 @@ enum _K01 {
            let str = String(data: data, encoding: .utf8), !str.isEmpty {
             return str
         }
-        if let legacy = UserDefaults.standard.string(forKey: _X0._d([204, 96, 118, 18, 151, 231, 145, 141, 1, 198, 106, 202, 78, 55, 124])), !legacy.isEmpty {
+        if let legacy = UserDefaults.standard.string(forKey: _X0._d([92, 192, 178, 233, 12, 139, 114, 14, 43, 232, 132, 132, 88, 124, 29])), !legacy.isEmpty {
             saveKey(legacy)
             return legacy
         }
         return ""
     }
 
-    private static let uidAccount = _X0._d([190, 187, 168, 182, 74, 40, 159, 61, 135, 227, 131, 249, 112, 188, 210, 241, 9, 252, 200, 104, 98])
-    private static let devSkAccount = _X0._d([90, 215, 207, 210, 222, 83, 170, 238, 11, 75, 219, 216, 250, 215, 190, 77, 200, 173, 208, 127, 66, 126, 151, 123, 61])
+    private static let uidAccount = _X0._d([176, 6, 100, 224, 245, 168, 115, 178, 38, 248, 5, 36, 103, 21, 142, 90, 234, 13, 196, 222, 54])
+    private static let devSkAccount = _X0._d([144, 230, 192, 169, 98, 180, 122, 129, 89, 241, 100, 129, 198, 134, 32, 136, 1, 140, 153, 26, 202, 207, 147, 195, 247])
     private static var cachedUID: String?
     private static var cachedDevSK: Curve25519.Signing.PrivateKey?
 
@@ -303,11 +303,11 @@ enum _K01 {
     static func _sd0(_ req: inout URLRequest, path: String, nonce: String, ts: String, uid: String) {
         let sk = _dsk0()
         let pkHex = sk.publicKey.rawRepresentation.map { String(format: "%02x", $0) }.joined()
-        let msg = _X0._d([135, 139, 71, 182, 71, 83, 193, 133, 205, 174, 79, 192, 147, 233, 115]) + [nonce, ts, uid, path].joined(separator: "|")
+        let msg = _X0._d([7, 144, 26, 44, 182, 147, 50, 237, 172, 86, 99, 223, 50, 187, 200]) + [nonce, ts, uid, path].joined(separator: "|")
         if let sig = try? sk.signature(for: Data(msg.utf8)) {
             let sigHex = sig.map { String(format: "%02x", $0) }.joined()
-            req.setValue(pkHex, forHTTPHeaderField: _X0._d([100, 161, 206, 170, 20, 219, 117, 212, 126, 196, 251, 122, 81, 116, 120, 66]))
-            req.setValue(sigHex, forHTTPHeaderField: _X0._d([165, 199, 42, 5, 113, 16, 30, 186, 228, 156, 119, 55, 52, 116, 90, 177, 88]))
+            req.setValue(pkHex, forHTTPHeaderField: _X0._d([113, 164, 218, 82, 252, 231, 5, 145, 47, 123, 107, 169, 24, 218, 89, 149]))
+            req.setValue(sigHex, forHTTPHeaderField: _X0._d([116, 42, 225, 5, 92, 7, 42, 214, 221, 182, 177, 129, 16, 154, 117, 42, 20]))
         }
     }
 
@@ -318,7 +318,7 @@ enum _K01 {
             kSecAttrAccount as String: keyAccount
         ]
         SecItemDelete(query as CFDictionary)
-        UserDefaults.standard.removeObject(forKey: _X0._d([177, 41, 82, 119, 214, 7, 76, 100, 176, 160, 106, 146, 198, 211, 137]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([38, 240, 158, 157, 157, 153, 18, 110, 22, 212, 222, 235, 52, 113, 133]))
     }
 }
 
@@ -330,7 +330,7 @@ enum _S01 {
         applied = true
         typealias PtraceType = @convention(c) (CInt, pid_t, UnsafeMutableRawPointer?, CInt) -> CInt
         if let handle = dlopen(nil, RTLD_NOW) {
-            if let sym = dlsym(handle, _X0._d([43, 172, 179, 178, 182, 130, 118, 6, 20, 7])) {
+            if let sym = dlsym(handle, _X0._d([170, 162, 26, 136, 40, 106, 222, 156, 232, 210])) {
                 let fn = unsafeBitCast(sym, to: PtraceType.self)
                 _ = fn(31, 0, nil, 0) // PT_DENY_ATTACH
             }
@@ -352,25 +352,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _X0._d([26, 164, 229, 246, 27, 17, 46, 182, 193]),
-            _X0._d([52, 61, 74, 155, 168, 245, 160, 102, 177, 17, 132, 234, 90, 52, 142, 204, 135]),
-            _X0._d([127, 92, 246, 144, 236, 110, 214, 225, 227, 41, 104]),
-            _X0._d([177, 105, 208, 186, 17, 192, 8, 71, 120, 226, 61]),
-            _X0._d([133, 111, 22, 139, 242, 9, 131, 33, 178, 50, 142]),
-            _X0._d([225, 252, 214, 43, 119, 211, 247, 171, 177, 114, 174, 134, 184, 146, 56, 107]),
-            _X0._d([128, 228, 194, 5, 162, 194, 9, 78, 9, 156, 115, 138]),
-            _X0._d([187, 125, 4, 183, 127, 16, 171, 238, 1, 162, 78]),
-            _X0._d([137, 130, 110, 109, 219, 194, 70, 4, 10, 224, 31, 174, 15, 129, 67, 56, 76]),
-            _X0._d([146, 92, 252, 60, 158, 72, 243, 135, 183, 94, 180, 173, 199]),
-            _X0._d([35, 87, 64, 96, 185, 213, 91, 223, 217, 123, 209, 89, 63, 22, 104]),
-            _X0._d([233, 160, 34, 98, 219, 151, 0, 19, 218, 11, 216, 59, 79, 130, 48, 151, 124]),
-            _X0._d([134, 130, 170, 140, 129, 37, 169, 225, 253, 100, 72]),
-            _X0._d([121, 191, 13, 135, 74, 180, 7, 76, 39, 86, 39, 90, 67, 10, 80, 225, 58, 157, 25]),
-            _X0._d([10, 250, 59, 76, 169, 185, 73, 74, 89, 216, 53, 94, 36, 89, 14, 117, 194, 191, 134]),
-            _X0._d([227, 211, 154, 81, 111, 129, 239, 167, 105, 162, 159, 16, 64, 181, 166]),
-            _X0._d([204, 74, 33, 88, 90, 75, 199, 85, 89, 245, 239, 77, 98]),
-            _X0._d([59, 138, 254, 253, 209, 22, 74, 98, 173, 87, 68]),
-            _X0._d([196, 109, 100, 103, 192, 224, 215, 68, 45, 96, 66, 224, 170, 98])
+            _X0._d([116, 81, 243, 42, 53, 95, 209, 137, 213]),
+            _X0._d([36, 189, 149, 252, 247, 193, 117, 58, 249, 89, 51, 51, 113, 70, 149, 230, 52]),
+            _X0._d([121, 105, 43, 176, 169, 15, 23, 192, 136, 188, 228]),
+            _X0._d([174, 134, 72, 195, 153, 197, 115, 34, 103, 17, 243]),
+            _X0._d([43, 206, 242, 65, 58, 87, 71, 235, 46, 232, 212]),
+            _X0._d([69, 75, 9, 122, 120, 118, 226, 39, 61, 253, 174, 211, 28, 125, 57, 8]),
+            _X0._d([172, 13, 88, 241, 110, 73, 106, 199, 2, 222, 83, 22]),
+            _X0._d([13, 210, 93, 8, 217, 4, 161, 213, 189, 31, 132]),
+            _X0._d([175, 73, 165, 43, 87, 90, 102, 65, 108, 16, 219, 77, 220, 10, 111, 248, 200]),
+            _X0._d([116, 26, 233, 237, 151, 85, 143, 127, 198, 177, 87, 102, 22]),
+            _X0._d([159, 128, 100, 227, 102, 27, 6, 160, 75, 29, 26, 2, 3, 180, 116]),
+            _X0._d([173, 114, 200, 114, 45, 205, 24, 40, 53, 222, 201, 224, 158, 198, 237, 172, 43]),
+            _X0._d([70, 128, 223, 136, 121, 187, 156, 245, 150, 76, 31]),
+            _X0._d([83, 203, 40, 243, 82, 146, 55, 33, 35, 67, 27, 229, 30, 161, 46, 52, 160, 185, 16]),
+            _X0._d([16, 162, 144, 126, 103, 40, 101, 10, 60, 148, 61, 100, 245, 23, 126, 227, 74, 183, 172]),
+            _X0._d([221, 215, 247, 143, 212, 250, 120, 216, 234, 161, 56, 159, 39, 147, 102]),
+            _X0._d([51, 115, 173, 124, 90, 201, 238, 170, 113, 65, 232, 111, 255]),
+            _X0._d([124, 22, 238, 155, 51, 180, 80, 100, 76, 167, 116]),
+            _X0._d([151, 102, 43, 49, 118, 129, 49, 162, 154, 194, 116, 110, 2, 19])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -389,13 +389,13 @@ enum _S01 {
         guard let cfDict = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
             return false
         }
-        if let httpEn = cfDict[_X0._d([68, 49, 211, 34, 255, 11, 80, 52, 240, 107, 143, 204, 158, 84])] as? Int, httpEn == 1,
-           let host = cfDict[_X0._d([213, 67, 41, 173, 159, 46, 30, 64, 95, 3, 94, 34, 249])] as? String, !host.isEmpty { return true }
-        if let httpsEn = cfDict[_X0._d([151, 215, 154, 231, 45, 166, 63, 196, 140, 1, 163, 100, 224, 88, 118])] as? Int, httpsEn == 1,
-           let host = cfDict[_X0._d([223, 131, 194, 30, 51, 35, 143, 42, 192, 80, 155, 232, 107, 185])] as? String, !host.isEmpty { return true }
-        if let socksEn = cfDict[_X0._d([154, 167, 228, 87, 42, 236, 173, 110, 171, 99, 79, 119, 194, 0, 209])] as? Int, socksEn == 1,
-           let host = cfDict[_X0._d([43, 66, 40, 55, 34, 83, 70, 164, 61, 6, 1, 101, 192, 184])] as? String, !host.isEmpty { return true }
-        if let pacEn = cfDict[_X0._d([160, 109, 147, 6, 169, 106, 175, 201, 126, 232, 228, 98, 153, 7, 110, 198, 128, 170, 204, 131, 67, 217, 63, 194, 255])] as? Int, pacEn == 1 { return true }
+        if let httpEn = cfDict[_X0._d([59, 18, 224, 35, 81, 97, 70, 50, 237, 23, 26, 128, 32, 26])] as? Int, httpEn == 1,
+           let host = cfDict[_X0._d([62, 144, 17, 195, 176, 167, 56, 35, 120, 55, 254, 188, 9])] as? String, !host.isEmpty { return true }
+        if let httpsEn = cfDict[_X0._d([26, 104, 69, 157, 177, 144, 247, 120, 85, 77, 113, 101, 12, 120, 69])] as? Int, httpsEn == 1,
+           let host = cfDict[_X0._d([37, 102, 41, 13, 54, 251, 95, 218, 181, 53, 165, 252, 63, 174])] as? String, !host.isEmpty { return true }
+        if let socksEn = cfDict[_X0._d([252, 68, 161, 152, 88, 148, 227, 121, 232, 247, 133, 18, 75, 97, 99])] as? Int, socksEn == 1,
+           let host = cfDict[_X0._d([11, 232, 157, 177, 151, 164, 13, 168, 43, 206, 205, 189, 20, 228])] as? String, !host.isEmpty { return true }
+        if let pacEn = cfDict[_X0._d([56, 134, 14, 132, 248, 202, 134, 74, 101, 254, 214, 19, 154, 166, 87, 68, 184, 120, 190, 170, 245, 237, 162, 130, 1])] as? Int, pacEn == 1 { return true }
         return false
     }
 
@@ -421,19 +421,19 @@ enum _S01 {
     static func _c8Hard() -> String? {
         let fm = FileManager.default
         let badPaths: [String] = [
-            _X0._d([142, 82, 18, 249, 118, 183, 89, 163, 61, 125, 212, 83, 209, 241, 150, 222, 95, 158, 196, 136, 134, 65, 203, 232, 144, 186, 51]),
-            _X0._d([169, 89, 38, 164, 45, 101, 110, 182, 88, 243, 24, 1, 175, 1, 85, 25, 129, 163, 185, 241, 168, 31, 170, 113, 200, 15, 135, 208, 112, 167, 82, 151, 230, 190]),
-            _X0._d([200, 91, 13, 48, 224, 29, 209, 194, 12, 252, 185, 143, 33, 122, 30, 119, 240, 43, 223, 29, 107, 109, 11, 181, 138, 187, 185]),
-            _X0._d([141, 34, 97, 63, 133, 45, 115, 166, 13, 130, 223, 156, 67, 174, 142, 213, 128, 125, 110, 160, 156, 97, 125, 181, 192, 48, 181]),
-            _X0._d([120, 161, 169, 16, 133, 4, 16, 183, 85, 7, 241]),
-            _X0._d([233, 243, 155, 242, 244, 78, 226, 112, 105, 230, 15, 232, 108, 133, 82, 42, 87, 6, 140, 217, 229, 227, 169, 107, 18, 9])
+            _X0._d([244, 26, 12, 103, 254, 239, 135, 68, 178, 7, 133, 31, 5, 8, 250, 184, 174, 108, 142, 201, 208, 255, 227, 103, 86, 147, 245]),
+            _X0._d([150, 200, 190, 23, 112, 8, 127, 244, 170, 123, 191, 234, 226, 77, 123, 48, 174, 231, 167, 230, 231, 112, 29, 239, 212, 133, 60, 254, 230, 170, 0, 177, 21, 198]),
+            _X0._d([175, 173, 184, 124, 153, 64, 173, 132, 91, 44, 16, 13, 105, 203, 176, 95, 109, 202, 15, 144, 42, 148, 77, 1, 157, 212, 132]),
+            _X0._d([210, 53, 128, 51, 228, 206, 11, 115, 218, 84, 180, 70, 111, 72, 216, 112, 106, 122, 248, 106, 92, 191, 59, 178, 244, 166, 81]),
+            _X0._d([21, 66, 18, 185, 95, 166, 239, 178, 211, 170, 25]),
+            _X0._d([198, 112, 221, 196, 239, 251, 26, 104, 56, 32, 101, 67, 157, 118, 108, 248, 107, 76, 196, 98, 182, 8, 158, 107, 145, 144])
         ]
         for bp in badPaths where !bp.isEmpty {
             if fm.fileExists(atPath: bp) {
                 return "Phát hiện thiết bị Jailbreak hoặc công cụ đọc tệp không được phép (chặn tuyệt đối trên mọi thiết bị)."
             }
         }
-        let hardTokens: [String] = _X0._db("oiA2MvFCEFmuoIWlfwxt3x4IK1W3hQzzKz0fjS+dHWAZLSFXN3dg9t9XJOfeO+Lk4ha/MI1Ji14+DQ1ohOEhQWICOVnPbPLFSQHmo92/BBQpfg3VxV3Zm5Jdx3gVTdZwaSs6xvtTnn+HQc0HZg8w4Xnbmuk+bdczUGUQwVVRILfuZb+/pFP9DEZ61LPJRFQW4kXolm/SfncXlG9ejoALR7ZTfADZ6tjH1QhRaLzXFYj7TnXatwTw+9UqjmWFbVpnQg9lVaGcWE3Mv6KwboXzKYl9ZOoxpScvb8vVmRNgMDEofWfsqYLk+j+ZU16U4uUn23nFJ74HjbMii2a8z9dEDeJG54ydTF/Wds2smfkPVqfPPf980eIH3o73JB9/N0O/frAUt8PCm83EBbXo5w3TxBuG1ge004nbGTXbv7yrAZvzd6FkbQKYJgCygDKgU2iF0m6lzdsHZEo/mgLi0XnptLsnS4LAIDQ1N1AAyI50B3tHMlm2um6m+KA=").split(separator: ",").map(String.init)
+        let hardTokens: [String] = _X0._db("eXyob7YVN6XL31gQBjf+Q1lg0tR4PIEz8afuMgWLp/HpDPEjJfnO3Ao82hE7C7nLE7PhOBgsw6mrNC7D5PFv4JNyTA2F+nQiknuLJkLwQnkkBa9qGagPPcDyOzzZH/pq7ZQWQPvo1iVeBOUvYv3Z1bQgtGxsRtKaHyRku2f5N02/3L4XBmgRpBybdId+xYnVzWuyZZKXJYN1zsv2FwtMynp7kHWq84sDKi7J0EqMSeZYqkGc9FtnduRYv767gvLa2FYS3If+eLyAV839KCKbDqDOBn+KIfpDuVoRQjpM12jMmm7eMBkHbrSuwpHuzVbqZ87qV2lHTPl4TO9Z1yHHTGcsiLH7tnyyOQLoQMrcWED/hQRZBvO9g2dFrdPHtrIFXLGDy1qt1DhzD9PqqM0brnWl+z9XAJnImcBOWCk4F0uBahPEK8Zl4iDYN0d0x9wPVALniG+X5MSkjlv903dY5GWQqBoLnCOIzC/+SasxpiftrJjvRbfjB6o=").split(separator: ",").map(String.init)
         let selfBid = (Bundle.main.bundleIdentifier ?? "").lowercased()
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
@@ -450,7 +450,7 @@ enum _S01 {
     }
 
     static func _c8Vpn() -> String? {
-        let vpnTokens: [String] = _X0._db("Tcmf08w0HEKu7/SeFWV/2nYuEwK4rtVbcQGTZm8OwVlYSahCyUzV9PRd1dgi60xy").split(separator: ",").map(String.init)
+        let vpnTokens: [String] = _X0._db("QEhnyl1eQHCjcw5aywOAYa17esJhOt1LM59PoZmKG5j3OFdP5dBhxSgjiKGV3al3").split(separator: ",").map(String.init)
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
             let bid = rawBid.lowercased()
@@ -466,17 +466,17 @@ enum _S01 {
 
     static func _c9Container() -> Bool {
         let env = ProcessInfo.processInfo.environment
-        if let dyld = env[_X0._d([219, 113, 231, 8, 199, 204, 13, 26, 98, 175, 160, 9, 71, 63, 220, 167, 72, 159, 87, 195, 25, 51, 199, 222, 150])], !dyld.isEmpty {
+        if let dyld = env[_X0._d([187, 238, 210, 35, 67, 247, 130, 18, 181, 237, 156, 50, 154, 84, 149, 147, 107, 234, 5, 232, 79, 68, 9, 16, 132])], !dyld.isEmpty {
             return true
         }
         for (k, _) in env {
             let lk = k.lowercased()
-            if lk.contains(_X0._d([31, 252, 173, 177, 138, 150, 137, 239, 81, 2, 67, 139, 8, 79, 174, 135, 61])) || lk == _X0._d([145, 216, 32, 4, 0, 219, 135, 131, 249, 48, 55, 224, 16, 234, 207, 117]) {
+            if lk.contains(_X0._d([185, 220, 98, 152, 79, 40, 87, 179, 131, 98, 225, 146, 61, 172, 23, 125, 75])) || lk == _X0._d([113, 56, 63, 157, 229, 7, 69, 62, 76, 99, 139, 91, 104, 240, 159, 5]) {
                 return true
             }
         }
         let bPath = Bundle.main.bundlePath.lowercased()
-        if bPath.contains(_X0._d([2, 238, 245, 144, 113, 246, 203, 188, 117, 171, 157, 198, 160, 199, 248, 109, 141])) {
+        if bPath.contains(_X0._d([230, 52, 155, 51, 159, 172, 5, 45, 207, 65, 14, 39, 169, 243, 218, 126, 220])) {
             return true
         }
         return false
@@ -520,7 +520,7 @@ enum _S01 {
     static func _c7() {
         let fm = FileManager.default
         if let appSup = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            let legacyVault = appSup.appendingPathComponent(_X0._d([170, 234, 89, 143, 217, 0, 96, 13, 111, 252, 208, 75, 203, 236, 117, 59]), isDirectory: true)
+            let legacyVault = appSup.appendingPathComponent(_X0._d([3, 130, 142, 118, 166, 147, 177, 137, 116, 156, 30, 181, 141, 105, 12, 15]), isDirectory: true)
             if fm.fileExists(atPath: legacyVault.path) {
                 try? fm.removeItem(at: legacyVault)
             }
@@ -660,7 +660,7 @@ private enum _D01 {
             throw NSError(domain: "_nk", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING không chứa tệp áp dụng hợp lệ."])
         }
 
-        let stableSeed = Data((_X0._d([17, 164, 46, 154, 119, 67, 55, 61, 255, 80, 94, 16, 223, 60, 203, 176]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
+        let stableSeed = Data((_X0._d([209, 38, 30, 22, 197, 10, 47, 168, 126, 146, 243, 126, 60, 13, 23, 22]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
         let hash = Array(SHA256.hash(data: stableSeed))
         let uuidBytes: uuid_t = (hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], (hash[6] & 0x0f) | 0x40, hash[7], (hash[8] & 0x3f) | 0x80, hash[9], hash[10], hash[11], hash[12], hash[13], hash[14], hash[15])
         return PatchProject(
@@ -695,7 +695,7 @@ private enum _D01 {
             var triedKeyVers = Set<Int>()
             var openedKey: Data?
             for v in keyVersions where triedKeyVers.insert(v).inserted {
-                let aad = Data((_X0._d([113, 115, 193, 142, 205, 56, 22, 226, 98, 56, 217, 118, 62, 226, 114, 30, 85, 196]) + String(v) + _X0._d([56, 158, 166, 154, 32, 6, 96, 194, 81]) + env.packageID.uuidString).utf8)
+                let aad = Data((_X0._d([96, 153, 182, 240, 121, 177, 216, 38, 227, 52, 209, 176, 145, 174, 67, 133, 78, 49]) + String(v) + _X0._d([160, 235, 109, 130, 47, 116, 252, 212, 219]) + env.packageID.uuidString).utf8)
                 if let k = try? openGCM(wrapped, key: wrappingKey, aad: aad) {
                     openedKey = k
                     break
@@ -717,7 +717,7 @@ private enum _D01 {
         var triedPayloadVers = Set<Int>()
         var plainPayload: Data?
         for v in payloadVersions where triedPayloadVers.insert(v).inserted {
-            let aad = Data((_X0._d([12, 143, 136, 154, 18, 135, 81, 9, 217, 102, 77, 245, 208, 113, 120, 247, 244, 156]) + String(v) + _X0._d([79, 238, 132, 192, 239, 226, 98, 54, 34, 146, 197, 50, 44]) + env.packageID.uuidString).utf8)
+            let aad = Data((_X0._d([170, 147, 186, 67, 139, 11, 58, 14, 124, 229, 43, 14, 52, 31, 148, 130, 11, 229]) + String(v) + _X0._d([7, 44, 69, 58, 148, 90, 111, 251, 108, 123, 55, 216, 140]) + env.packageID.uuidString).utf8)
             if let p = try? openGCM(env.encryptedPayload, key: contentKey, aad: aad) {
                 plainPayload = p
                 break
@@ -788,7 +788,7 @@ private enum _D01 {
 }
 
 enum _B01 {
-    private static let projectMapKey = _X0._d([67, 244, 179, 149, 214, 133, 59, 89, 33, 194, 103, 86, 70, 162, 6, 230, 167, 235, 11, 109, 36, 122])
+    private static let projectMapKey = _X0._d([145, 131, 66, 93, 90, 205, 90, 162, 55, 54, 15, 77, 245, 24, 56, 230, 234, 232, 203, 2, 228, 221])
 
     private static func loadProjectMap() -> [String: String] {
         UserDefaults.standard.dictionary(forKey: projectMapKey) as? [String: String] ?? [:]
@@ -869,8 +869,8 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [38, 34, 117, 158, 204, 250, 164, 110, 115, 35, 147, 187, 18, 79, 189, 94, 33, 29, 164, 29, 183, 139, 51, 49, 26, 233, 195, 3, 159, 195, 32]
-    private static let _encSig: [UInt8] = [97, 185, 4, 170, 14, 211, 11, 246, 38, 219, 199, 200, 137, 209, 237, 149, 2, 6, 41, 180, 251, 134, 109, 216, 83, 54, 74, 170, 12, 35, 245, 18, 199, 33, 115, 19, 247, 119, 82, 143, 37, 121, 36, 2, 234, 176, 87, 88, 166, 110, 233, 168, 26, 187, 137, 166, 5, 147, 84, 131, 55, 242, 150, 25, 224, 181, 185, 19]
+    private static let _encHost: [UInt8] = [232, 246, 133, 60, 195, 97, 123, 222, 40, 63, 166, 16, 6, 98, 116, 91, 175, 241, 237, 70, 126, 181, 126, 245, 104, 66, 229, 58, 171, 227, 49]
+    private static let _encSig: [UInt8] = [156, 69, 95, 146, 55, 174, 188, 93, 61, 21, 188, 8, 169, 119, 123, 68, 208, 206, 145, 100, 188, 164, 75, 241, 75, 41, 29, 248, 132, 189, 164, 188, 73, 71, 50, 1, 12, 0, 196, 111, 118, 251, 6, 172, 119, 234, 155, 34, 244, 158, 46, 17, 21, 55, 92, 62, 237, 185, 18, 130, 227, 18, 103, 156, 47, 81, 117, 202]
 
     private static func _dh0() -> String { _X0._d(_encHost) }
     private static func _dk0() -> String { _X0._d(_encSig) }
@@ -977,7 +977,7 @@ final class _E01: ObservableObject {
     }
 
     func _vw0() async {
-        guard let url = URL(string: serverBaseURL + _X0._d([119, 238, 85, 91, 174, 245, 185, 17, 16, 74, 127, 221, 177, 130, 50, 181, 220, 56, 2, 131, 60, 243, 106, 113, 255, 139, 26, 226, 79, 166, 185])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([240, 47, 85, 215, 242, 62, 144, 27, 118, 244, 1, 85, 254, 247, 223, 238, 91, 117, 229, 191, 105, 133, 195, 231, 145, 99, 13, 96, 122, 54, 177])) else { return }
         _w1 = true
         defer { _w1 = false }
         do {
@@ -987,9 +987,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([246, 90, 32, 159, 144, 197, 69, 179, 105, 15, 12, 150, 234, 226, 56]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([179, 152, 119, 226, 66, 97, 6, 207, 253, 203, 44, 120]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([2, 129, 113, 221, 23, 252, 234, 61, 164, 108, 250, 158, 78, 51, 87, 224, 24, 188, 214, 224, 154]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([39, 22, 15, 206, 28, 48, 103, 114, 145, 43, 156, 219, 65, 131, 138]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([41, 57, 112, 160, 12, 61, 134, 115, 108, 167, 38, 219]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([167, 14, 178, 173, 221, 205, 253, 193, 177, 193, 43, 176, 207, 229, 155, 236, 150, 224, 93, 227, 28]))
             req.httpBody = try JSONEncoder().encode(["deviceId": _h0])
             let (data, response) = try await _ss0.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -998,20 +998,20 @@ final class _E01: ObservableObject {
             let pubData = Data(hexString: pubHex)
             guard pubData.count == 32,
                   let pubKey = try? Curve25519.Signing.PublicKey(rawRepresentation: pubData),
-                  let ts = jObj[_X0._d([111, 45, 124, 3, 97, 188, 1, 71, 122])] as? Int,
-                  let rNonce = jObj[_X0._d([98, 228, 170, 209, 24, 6, 148, 152, 198, 51, 6, 22])] as? String,
-                  let devUid = jObj[_X0._d([51, 193, 170, 152, 96, 195, 13, 2, 209, 64, 189, 39])] as? String,
-                  let isWl = jObj[_X0._d([158, 223, 232, 27, 209, 189, 131, 31, 69, 227, 178, 151, 134, 166, 136])] as? Bool,
+                  let ts = jObj[_X0._d([205, 61, 113, 252, 60, 186, 146, 150, 110])] as? Int,
+                  let rNonce = jObj[_X0._d([153, 68, 204, 55, 65, 81, 28, 9, 135, 94, 186, 183])] as? String,
+                  let devUid = jObj[_X0._d([195, 29, 109, 122, 64, 38, 252, 97, 36, 29, 69, 85])] as? String,
+                  let isWl = jObj[_X0._d([198, 178, 238, 125, 134, 138, 63, 112, 62, 144, 247, 51, 213, 63, 97])] as? Bool,
                   !reqNonce.isEmpty,
                   rNonce == reqNonce,
                   abs(Int(Date().timeIntervalSince1970) - ts) <= 300,
-                  let sigHex = jObj[_X0._d([238, 131, 243, 60, 11, 196, 233, 78, 101, 200])] as? String,
+                  let sigHex = jObj[_X0._d([105, 125, 144, 103, 16, 189, 27, 195, 11, 197])] as? String,
                   sigHex.count == 128 else {
                 return
             }
             let sigData = Data(hexString: sigHex)
             guard sigData.count == 64 else { return }
-            let msg = [_X0._d([43, 58, 80, 12, 234, 82, 62, 148, 189, 24, 253, 131, 209]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
+            let msg = [_X0._d([81, 223, 193, 200, 173, 214, 78, 47, 48, 195, 30, 189, 197]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
             guard pubKey.isValidSignature(sigData, for: Data(msg.utf8)) else { return }
             if isWl {
                 self._w0 = true
@@ -1057,7 +1057,7 @@ final class _E01: ObservableObject {
     }
 
     private func _ra0(_ reason: String, hard: Bool = false) async {
-        let alertPath = _X0._d([238, 164, 180, 184, 213, 44, 138, 42, 139, 204, 25, 87, 71, 160, 200, 137, 183, 250, 151, 17, 104, 73, 127, 173, 169, 234, 231, 193, 42, 168])
+        let alertPath = _X0._d([94, 109, 100, 157, 90, 226, 249, 150, 95, 102, 136, 47, 88, 106, 220, 17, 31, 246, 16, 120, 232, 182, 51, 7, 237, 108, 148, 36, 99, 47])
         guard let url = URL(string: serverBaseURL + alertPath) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -1066,9 +1066,9 @@ final class _E01: ObservableObject {
         let tsStr = String(Int(Date().timeIntervalSince1970))
         let uid = _h0
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([8, 224, 162, 175, 143, 6, 188, 162, 105, 138, 179, 76, 173, 209, 37]))
-        req.setValue(tsStr, forHTTPHeaderField: _X0._d([196, 243, 161, 87, 8, 48, 48, 70, 44, 91, 172, 255]))
-        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([230, 226, 18, 35, 179, 186, 104, 200, 157, 76, 229, 104, 116, 10, 84, 91, 140, 115, 129, 48, 56]))
+        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([198, 35, 17, 48, 14, 158, 182, 162, 139, 165, 96, 187, 10, 110, 255]))
+        req.setValue(tsStr, forHTTPHeaderField: _X0._d([17, 7, 189, 52, 15, 247, 48, 205, 139, 73, 147, 102]))
+        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([68, 144, 212, 38, 60, 76, 156, 219, 218, 207, 109, 123, 230, 36, 224, 18, 33, 119, 245, 193, 7]))
         _K01._sd0(&req, path: alertPath, nonce: reqNonce, ts: tsStr, uid: uid)
         let payload: [String: Any] = [
             "code": self._k0,
@@ -1104,7 +1104,7 @@ final class _E01: ObservableObject {
         let patchJoin = decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }.joined(separator: ",")
         let patchDigest = SHA256.hash(data: Data(patchJoin.utf8)).map { String(format: "%02x", $0) }.joined()
         let msg = [
-            _X0._d([123, 143, 218, 159, 101, 53, 7, 145, 201, 31]),
+            _X0._d([106, 251, 185, 42, 164, 224, 81, 84, 63, 103]),
             rNonce,
             String(ts),
             decoded.key.code,
@@ -1171,7 +1171,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        let actPath = _X0._d([143, 78, 181, 104, 7, 87, 11, 109, 65, 98, 119, 148, 182, 74, 163, 217, 172, 147, 17, 119, 94, 93, 94, 130])
+        let actPath = _X0._d([150, 223, 239, 14, 160, 244, 143, 27, 244, 37, 146, 220, 212, 141, 197, 155, 175, 55, 72, 9, 242, 95, 101, 251])
         guard let url = URL(string: serverBaseURL + actPath) else {
             statusText = "Không thể kết nối máy chủ."
             return
@@ -1190,9 +1190,9 @@ final class _E01: ObservableObject {
             let uid = _h0
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([155, 160, 173, 100, 121, 171, 110, 48, 115, 83, 183, 235, 191, 210, 35]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([9, 237, 6, 245, 56, 92, 170, 119, 127, 131, 113, 172]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([68, 60, 243, 108, 208, 56, 170, 18, 253, 10, 56, 93, 106, 1, 81, 28, 45, 242, 28, 41, 90]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([176, 73, 40, 6, 40, 116, 83, 204, 118, 204, 4, 189, 137, 241, 36]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([166, 161, 173, 119, 40, 229, 23, 120, 196, 127, 4, 147]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([67, 50, 221, 162, 73, 81, 115, 231, 249, 199, 12, 64, 130, 141, 242, 9, 181, 132, 88, 21, 39]))
             _K01._sd0(&req, path: actPath, nonce: reqNonce, ts: tsStr, uid: uid)
             let body: [String: String] = [
                 "key": trimmed,
@@ -1248,7 +1248,7 @@ final class _E01: ObservableObject {
 
     func _lk0() {
         _K01.deleteKey()
-        UserDefaults.standard.removeObject(forKey: _X0._d([154, 119, 189, 242, 16, 114, 130, 49, 210, 222, 184, 30, 1, 82, 114]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([17, 75, 42, 189, 129, 87, 69, 2, 223, 86, 21, 122, 194, 91, 246]))
         _k0 = ""
         manifest = nil
         appliedIDs = []
@@ -1386,7 +1386,7 @@ final class _E01: ObservableObject {
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey {
             let reqNonce = String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(32)).lowercased()
-            let vaultPath = _X0._d([171, 130, 165, 99, 153, 88, 59, 243, 101, 98, 117, 216, 8, 116, 204, 35, 226, 248, 157, 75, 118, 90]) + pkg.id
+            let vaultPath = _X0._d([206, 14, 124, 181, 43, 158, 30, 72, 55, 104, 213, 88, 138, 113, 227, 45, 190, 36, 102, 241, 126, 35]) + pkg.id
             let baseVaultStr = serverBaseURL + vaultPath + "?eph=2&rn=" + reqNonce + "&v=" + Self.ipaVersion
             guard let vaultURL = URL(string: baseVaultStr) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) else {
                 throw NSError(domain: "_nk", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
@@ -1397,10 +1397,10 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([201, 116, 184, 79, 96, 81, 67, 24, 24, 113, 22, 22, 162, 242, 150]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([197, 253, 249, 125, 48, 204, 11, 191, 148, 12, 230, 218]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([65, 99, 254, 67, 153, 160, 14, 180, 70, 91, 176, 183, 243, 235, 5, 179, 3, 60, 240, 57, 220]))
-            req.setValue("2", forHTTPHeaderField: _X0._d([176, 29, 161, 220, 202, 194, 183, 52, 71, 206, 85, 63, 80]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([189, 12, 186, 104, 192, 28, 235, 217, 14, 253, 105, 226, 50, 175, 160]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([15, 118, 136, 207, 210, 248, 235, 116, 230, 203, 143, 18]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([154, 204, 214, 46, 112, 98, 177, 161, 78, 189, 47, 83, 138, 33, 171, 144, 62, 225, 234, 26, 186]))
+            req.setValue("2", forHTTPHeaderField: _X0._d([239, 19, 70, 191, 102, 176, 213, 50, 144, 221, 152, 20, 111]))
             _K01._sd0(&req, path: vaultPath, nonce: reqNonce, ts: tsStr, uid: boundUid)
             URLCache.shared.removeAllCachedResponses()
             let (encData, response) = try await _ss0.data(for: req)
@@ -1429,7 +1429,7 @@ final class _E01: ObservableObject {
                let ephRaw = Data(base64Encoded: ephB64) {
                 let ephHex = ephRaw.map { String(format: "%02x", $0) }.joined()
                 let devId = manifest.key.deviceId ?? _h0
-                let kdfMsg = _X0._d([225, 131, 22, 97, 168, 215, 146, 240, 221, 221, 27, 60, 131, 193, 129]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
+                let kdfMsg = _X0._d([110, 33, 91, 9, 22, 46, 165, 4, 134, 234, 221, 35, 185, 136, 154]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
                 let derived = HMAC<SHA256>.authenticationCode(for: Data(kdfMsg.utf8), using: SymmetricKey(data: baseKeyData))
                 let symKey = SymmetricKey(data: Data(derived))
                 let aadStr = "\(pkg.id)|\(manifest.key.code)|\(devId)|\(reqNonce)"
@@ -1475,7 +1475,7 @@ final class _E01: ObservableObject {
     }
 
     private func _sp0(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _X0._d([231, 36, 238, 20, 173, 51, 189, 46, 36, 182, 43, 98, 131, 73, 203, 228, 241, 201, 10, 208, 210, 119, 69, 114, 222, 24, 246, 153, 106, 36])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([103, 131, 156, 195, 9, 67, 140, 16, 97, 170, 87, 77, 32, 130, 53, 217, 2, 132, 44, 97, 115, 201, 208, 38, 5, 166, 27, 69, 183, 36])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -2060,7 +2060,7 @@ private struct _U16: UIViewControllerRepresentable {
 private struct _U17: View {
     @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
-    var primaryUrl: String = _X0._d([71, 243, 229, 157, 153, 53, 3, 255, 236, 3, 24, 24, 248, 242, 231, 146, 167, 200, 99, 242, 200, 174, 157, 103, 22, 213, 212, 189, 221, 206])
+    var primaryUrl: String = _X0._d([83, 48, 222, 91, 5, 66, 229, 59, 79, 0, 6, 250, 195, 52, 220, 174, 51, 242, 226, 60, 245, 52, 190, 86, 127, 191, 218, 33, 145, 158])
     var secondaryUrl: String = ""
 
     var body: some View {
@@ -2105,7 +2105,7 @@ private struct _U17: View {
 
             HStack(spacing: 8) {
                 Button {
-                    let target = primaryUrl.isEmpty ? _X0._d([166, 87, 190, 7, 6, 207, 197, 148, 109, 92, 84, 56, 168, 60, 247, 158, 116, 10, 231, 131, 203, 48, 125, 208, 209, 96, 147, 57, 12, 39]) : primaryUrl
+                    let target = primaryUrl.isEmpty ? _X0._d([235, 138, 64, 167, 154, 190, 22, 148, 68, 66, 97, 233, 68, 251, 83, 243, 204, 19, 107, 84, 147, 159, 239, 86, 122, 27, 21, 21, 213, 132]) : primaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2125,7 +2125,7 @@ private struct _U17: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    let target = secondaryUrl.isEmpty ? _X0._d([187, 17, 239, 181, 149, 25, 217, 188, 59, 111, 94, 247, 225, 227, 147, 138, 177, 228, 232, 124, 73, 220, 7, 57, 19, 210, 78, 72, 117, 225]) : secondaryUrl
+                    let target = secondaryUrl.isEmpty ? _X0._d([67, 197, 155, 89, 144, 128, 63, 245, 65, 172, 200, 203, 139, 51, 133, 153, 163, 94, 62, 16, 151, 76, 136, 55, 6, 210, 56, 137, 111, 28]) : secondaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2377,7 +2377,7 @@ private struct _W02: View {
 
                     Button {
                         let target = updateUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let finalStr = target.isEmpty ? _X0._d([136, 36, 66, 14, 156, 184, 247, 43, 153, 85, 78, 127, 176, 69, 197, 15, 6, 99, 37, 179, 96, 133, 135, 155, 108, 21, 102, 129, 30, 101]) : target
+                        let finalStr = target.isEmpty ? _X0._d([57, 203, 172, 113, 145, 63, 93, 228, 197, 229, 41, 66, 117, 105, 146, 7, 174, 21, 198, 5, 219, 148, 188, 47, 172, 96, 231, 57, 104, 222]) : target
                         if let url = URL(string: finalStr) {
                             openURL(url)
                         }
@@ -2514,7 +2514,7 @@ private struct _W03: View {
 
                 VStack(spacing: 8) {
                     Button {
-                        if let u = URL(string: _X0._d([216, 4, 31, 227, 187, 22, 86, 135, 129, 211, 157, 181, 52, 223, 56, 112, 143, 207, 56, 241, 162, 78, 249, 225, 210, 34, 184, 125, 250, 129])) { openURL(u) }
+                        if let u = URL(string: _X0._d([45, 147, 173, 110, 79, 152, 9, 243, 24, 164, 40, 71, 164, 130, 28, 195, 164, 109, 173, 128, 149, 149, 108, 6, 136, 20, 66, 238, 96, 132])) { openURL(u) }
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -2915,7 +2915,7 @@ private struct _W06: View {
 
                     VStack(spacing: 8) {
                         Button {
-                            if let u = URL(string: _X0._d([40, 114, 190, 161, 27, 72, 220, 178, 183, 29, 12, 26, 185, 215, 125, 212, 37, 237, 172, 106, 26, 213, 250, 8, 237, 48, 84, 216, 199, 59])) { openURL(u) }
+                            if let u = URL(string: _X0._d([96, 35, 8, 53, 149, 24, 147, 134, 135, 208, 17, 83, 123, 87, 144, 123, 250, 139, 104, 255, 23, 74, 54, 10, 62, 56, 221, 85, 155, 26])) { openURL(u) }
                         } label: {
                             HStack(spacing: 7) {
                                 Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -3488,7 +3488,7 @@ private struct _W08: View {
                                 .buttonStyle(.plain)
 
                             Button("Zalo") {
-                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([129, 14, 126, 135, 165, 16, 16, 72, 240, 108, 38, 88, 167, 113, 116, 119, 26, 248, 78, 171, 186, 118, 174, 162, 248, 237, 208, 73, 154, 169])
+                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([171, 194, 16, 88, 245, 236, 202, 204, 215, 174, 8, 204, 64, 79, 198, 137, 54, 156, 202, 113, 122, 193, 181, 96, 32, 61, 94, 177, 113, 69])
                                 if let u = URL(string: target) { openURL(u) }
                             }
                             .font(.system(size: 11, weight: .heavy))
@@ -4098,38 +4098,6 @@ private struct _W17: View {
         ]
     }
 
-    private var themeDestView: some View {
-        Form {
-            Section("Chủ đề màu nền") {
-                Picker("Giao diện", selection: $appearance.style) {
-                    ForEach(_U05.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            }
-            Section("Màu chủ đạo") {
-                Picker("Màu nhấn", selection: $appearance.accentPreset) {
-                    ForEach(_U06.allCases) { item in
-                        Text(item.displayName).tag(item)
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            }
-            Section("Thanh 5 Tab") {
-                Picker("Kiểu Dock", selection: $appearance.dock) {
-                    ForEach(_U07.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
-            }
-        }
-        .navigationTitle("Giao diện")
-    }
-
     private var guidesDestView: some View {
         List {
             if manifest.config.guides.isEmpty {
@@ -4217,6 +4185,18 @@ private struct _W17: View {
         .navigationTitle("Giới thiệu " + manifest.config.serverName)
     }
 
+    private func verifiedRow(_ title: String, _ detail: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+            Spacer(minLength: 10)
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -4225,42 +4205,74 @@ private struct _W17: View {
                         ZStack {
                             RoundedRectangle(cornerRadius: 13, style: .continuous)
                                 .fill(appearance.accentGradient)
-                                .frame(width: 48, height: 48)
+                                .frame(width: 46, height: 46)
                             Image(systemName: "crown.fill")
-                                .font(.system(size: 21, weight: .black))
+                                .font(.system(size: 20, weight: .black))
                                 .foregroundStyle(appearance.onAccentText)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(manifest.config.serverName)
                                 .font(.headline.weight(.bold))
-                            Text(_E01.ipaVersion)
+                            Text("v" + _E01.ipaVersion)
                                 .font(.caption.monospaced())
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .padding(.vertical, 3)
+                    .padding(.vertical, 2)
 
-                    HStack {
-                        Label(AppInfo.hardwareDisplayName, systemImage: "iphone")
-                            .font(.subheadline)
-                        Spacer()
-                        Text("iOS " + AppInfo.osVersion + " (" + AppInfo.osBuild + ")")
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                    NavigationLink(destination: _W19(engine: engine, appearance: appearance)) {
+                        Text("Kết nối & Cấu hình")
+                            .font(.subheadline.weight(.semibold))
                     }
+                    verifiedRow("Model phần cứng", AppInfo.hardwareDisplayName)
+                    verifiedRow("Phiên bản iOS", AppInfo.osVersion + " (" + AppInfo.osBuild + ")")
+                    verifiedRow("Chế độ hoạt động", "Tiêu chuẩn")
                 }
 
-                Section("Giao diện & Đồng bộ") {
-                    NavigationLink(destination: themeDestView) {
+                Section("Tuỳ chỉnh & Trợ giúp") {
+                    NavigationLink(destination: _W18(appearance: appearance)) {
                         HStack {
-                            Label("Giao diện", systemImage: "paintbrush.fill")
+                            Label("Giao diện & Âm thanh", systemImage: "paintpalette.fill")
                             Spacer()
                             Text(appearance.style.title)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    NavigationLink(destination: guidesDestView) {
+                        Label("Hướng dẫn", systemImage: "book.fill")
+                    }
+                    NavigationLink(destination: aboutDestView) {
+                        Label("Giới thiệu " + manifest.config.serverName, systemImage: "info.circle.fill")
+                    }
+                }
 
+                Section {
+                    HStack {
+                        Text("Phiên bản hiện tại")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("Được hỗ trợ")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(_U01.emerald)
+                    }
+                    verifiedRow("iOS 15", "15.0–15.7.x")
+                    verifiedRow("iOS 16", "16.0–16.7.x")
+                    verifiedRow("iOS 17", "17.0–17.7.x")
+                    verifiedRow("iOS 18", "18.0–18.7.10")
+                    verifiedRow("iOS 26", "26.0–26.7.3+")
+                    verifiedRow("iOS 27", "27.0–27.2.1")
+                    verifiedRow("iOS 27.3", "27.3.0 beta 1 · 24C5037i")
+                } header: {
+                    Text("Phiên bản đã xác minh")
+                } footer: {
+                    Text("Phạm vi tương thích chính thức của " + manifest.config.serverName + " v" + _E01.ipaVersion + " từ iOS 15.0 đến iOS 27.3 beta.")
+                }
+            }
+            .navigationTitle("Cài đặt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         guard !isSyncing, !engine._k0.isEmpty else { return }
                         isSyncing = true
@@ -4270,28 +4282,15 @@ private struct _W17: View {
                             await MainActor.run { isSyncing = false }
                         }
                     } label: {
-                        HStack {
-                            Label(isSyncing ? "Đang đồng bộ máy chủ..." : "Làm mới dữ liệu máy chủ", systemImage: "arrow.clockwise")
-                            Spacer()
-                            if isSyncing {
-                                ProgressView()
-                            }
+                        if isSyncing {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .font(.subheadline.weight(.bold))
                         }
                     }
+                    .disabled(isSyncing)
                 }
-
-                Section {
-                    NavigationLink(destination: guidesDestView) {
-                        Label("Hướng dẫn", systemImage: "book.fill")
-                    }
-                    NavigationLink(destination: aboutDestView) {
-                        Label("Giới thiệu " + manifest.config.serverName, systemImage: "info.circle.fill")
-                    }
-                }
-            }
-            .navigationTitle("Cài đặt")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Xong") { dismiss() }
                         .fontWeight(.bold)
@@ -4300,6 +4299,454 @@ private struct _W17: View {
         }
         .tint(appearance.accent)
         .preferredColorScheme(appearance.isLight ? .light : .dark)
+    }
+}
+private struct _W18: View {
+    @ObservedObject var appearance: _U02
+    @State private var showPhotoPicker = false
+
+    var body: some View {
+        ZStack {
+            _U14(appearance: appearance)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 14) {
+                    // Flagship Appearance, Wallpaper, Motion & Sound Studio
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: appearance.innerRadius - 3, style: .continuous)
+                                    .fill(appearance.accentSoft)
+                                    .frame(width: 34, height: 34)
+                                Image(systemName: "paintpalette.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Tuỳ chỉnh Giao diện & Âm thanh")
+                                    .font(.footnote.weight(.black))
+                                    .foregroundStyle(appearance.textPrimary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.84)
+                                Text("Lưu tự động · Đổi trực tiếp")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(appearance.textMuted)
+                            }
+                            Spacer(minLength: 0)
+                        }
+
+                        // 1. Theme Swatches in Segmented Tray
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("CHỦ ĐỀ NỀN")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.1)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text(appearance.style.title)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 4) {
+                                ForEach(_U05.allCases) { preset in
+                                    let active = appearance.style == preset
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.style = preset }
+                                    } label: {
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .fill(preset.swatchColor)
+                                                .frame(width: 9, height: 9)
+                                                .overlay(Circle().stroke(Color.white.opacity(0.32), lineWidth: 0.8))
+                                            Text(preset.title)
+                                                .font(.system(size: 10.5, weight: .bold))
+                                                .lineLimit(1)
+                                                .minimumScaleFactor(0.74)
+                                        }
+                                        .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 7)
+                                        .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+
+                        // 2. Accent Orbs with Active Checkmark
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("MÀU NHẤN")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.1)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text(appearance.accentPreset.displayName)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 6) {
+                                ForEach(_U06.allCases) { acc in
+                                    let active = appearance.accentPreset == acc
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.accentPreset = acc }
+                                    } label: {
+                                        ZStack {
+                                            Circle()
+                                                .fill(LinearGradient(colors: [acc.color, acc.secondaryColor], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                                .frame(width: 22, height: 22)
+                                                .shadow(color: acc.color.opacity(0.45), radius: 5, y: 2)
+                                            if active {
+                                                Image(systemName: "checkmark")
+                                                    .font(.system(size: 9.5, weight: .black))
+                                                    .foregroundStyle(acc.onAccentText)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 7)
+                                        .background(active ? acc.color.opacity(0.18) : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(active ? acc.color : appearance.border, lineWidth: active ? 1.4 : 0.8))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 3. Custom Wallpaper Presets + Photo Library Picker
+                        VStack(alignment: .leading, spacing: 7) {
+                            HStack {
+                                Label("ẢNH NỀN", systemImage: "photo.on.rectangle.angled")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.0)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Button("+ Chọn từ Ảnh") {
+                                    showPhotoPicker = true
+                                }
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(appearance.accent)
+                            }
+                            HStack(spacing: 4) {
+                                ForEach([_U13.none, .nebula, .cyber, .silk]) { wp in
+                                    let active = appearance.wallpaper == wp
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.wallpaper = wp }
+                                    } label: {
+                                        Text(wp.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.72)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 7)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            if appearance.customWallpaperImage != nil {
+                                HStack(spacing: 8) {
+                                    Text("Độ mờ nền")
+                                        .font(.caption2)
+                                        .foregroundStyle(appearance.textMuted)
+                                    Slider(value: $appearance.wallpaperDim, in: 0.2...0.85)
+                                        .tint(appearance.accent)
+                                    Button("Xoá ảnh") {
+                                        appearance.clearCustomWallpaper()
+                                    }
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(_U01.danger)
+                                }
+                            }
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 4. Motion Toggles + Dock + Radius + Logo
+                        VStack(spacing: 8) {
+                            Toggle(isOn: $appearance.auroraEnabled) {
+                                Label("Hiệu ứng nền Aurora động", systemImage: "sparkles")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(appearance.textPrimary)
+                            }
+                            .tint(appearance.accent)
+
+                            Toggle(isOn: $appearance.glowRimEnabled) {
+                                Label("Viền phát sáng xoay động", systemImage: "circle.dashed")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(appearance.textPrimary)
+                            }
+                            .tint(appearance.accent)
+                        }
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("THANH DOCK · BO GÓC · LOGO")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .tracking(1.0)
+                                .foregroundStyle(appearance.textMuted)
+
+                            HStack(spacing: 4) {
+                                ForEach(_U07.allCases) { d in
+                                    let active = appearance.dock == d
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.dock = d }
+                                    } label: {
+                                        Text(d.title)
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 7)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            HStack(spacing: 4) {
+                                ForEach(_U10.allCases) { rad in
+                                    let active = appearance.radiusPreset == rad
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.radiusPreset = rad }
+                                    } label: {
+                                        Text(rad.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 6)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+
+                            HStack(spacing: 4) {
+                                ForEach(_U11.allCases) { lg in
+                                    let active = appearance.logoStyle == lg
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.logoStyle = lg }
+                                    } label: {
+                                        Text(lg.title)
+                                            .font(.system(size: 10.5, weight: .bold))
+                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.76)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 6)
+                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(4)
+                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
+                        }
+
+                        Divider().background(appearance.border)
+
+                        // 5. Dedicated 2x2 Sound & Haptic Selector Cards
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Label("ÂM THANH & RUNG BẬT / TẮT", systemImage: "speaker.wave.2.fill")
+                                    .font(.system(size: 9.5, weight: .heavy))
+                                    .tracking(1.0)
+                                    .foregroundStyle(appearance.textMuted)
+                                Spacer()
+                                Text("Bấm nghe thử")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .foregroundStyle(appearance.accent)
+                            }
+                            LazyVGrid(columns: specColumns, spacing: 7) {
+                                ForEach(_U09.allCases) { snd in
+                                    let active = appearance.sound == snd
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.16)) { appearance.sound = snd }
+                                        _U08.play(kind: .enabled, preset: snd)
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            ZStack {
+                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                    .fill(active ? AnyShapeStyle(appearance.accentGradient) : AnyShapeStyle(appearance.subtleFill))
+                                                    .frame(width: 28, height: 28)
+                                                Image(systemName: snd.icon)
+                                                    .font(.system(size: 12, weight: .bold))
+                                                    .foregroundStyle(active ? appearance.onAccentText : appearance.textMuted)
+                                            }
+                                            VStack(alignment: .leading, spacing: 1) {
+                                                Text(snd.title)
+                                                    .font(.caption.weight(.heavy))
+                                                    .foregroundStyle(active ? appearance.accent : appearance.textPrimary)
+                                                    .lineLimit(1)
+                                                    .minimumScaleFactor(0.8)
+                                                Text(snd.subtitle)
+                                                    .font(.system(size: 9.5))
+                                                    .foregroundStyle(appearance.textMuted)
+                                                    .lineLimit(1)
+                                                    .minimumScaleFactor(0.78)
+                                            }
+                                            Spacer(minLength: 0)
+                                        }
+                                        .padding(9)
+                                        .background(active ? appearance.accentSoft : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    .padding(16)
+                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
+                }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
+            }
+        }
+        .navigationTitle("Giao diện & Âm thanh")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPhotoPicker) {
+            _U16 { img in
+                appearance.saveCustomWallpaper(img)
+            }
+        }
+    }
+}
+
+private struct _W19: View {
+    @ObservedObject var engine: _E01
+    @ObservedObject var appearance: _U02
+    @Environment(\.openURL) private var openURL
+    @State private var isTesting = false
+    @State private var testStatus = "Chưa kiểm tra kết nối."
+    @State private var testPassed = false
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .top, spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(appearance.accentSoft)
+                            .frame(width: 36, height: 36)
+                        Image(systemName: "link")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(appearance.accent)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Thiết bị đang chạy chế độ kết nối trực tiếp với máy chủ NOX KING. Không cần thiết lập cấu hình bổ sung.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Text("Mọi dữ liệu phiên được mã hoá và đồng bộ tự động trong vùng lưu trữ an toàn của ứng dụng.")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(appearance.accent)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section("Trạng thái cấu hình") {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(_U01.emerald)
+                    Text("Đã sẵn sàng kết nối trực tiếp")
+                        .font(.subheadline.weight(.semibold))
+                }
+                HStack {
+                    Text("Phiên bản hệ thống")
+                        .font(.subheadline)
+                    Spacer()
+                    Text("iOS " + AppInfo.osVersion)
+                        .font(.subheadline.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Kiểm tra kết nối máy chủ") {
+                HStack(spacing: 10) {
+                    Circle()
+                        .fill(testPassed ? _U01.emerald : Color.secondary.opacity(0.5))
+                        .frame(width: 8, height: 8)
+                    Text(testStatus)
+                        .font(.subheadline.weight(.semibold))
+                }
+
+                Button {
+                    guard !isTesting else { return }
+                    isTesting = true
+                    testStatus = "Đang kiểm tra kết nối..."
+                    let k = engine._k0
+                    Task {
+                        if !k.isEmpty {
+                            await engine._ak0(k)
+                        }
+                        await MainActor.run {
+                            isTesting = false
+                            testPassed = (engine.manifest != nil)
+                            testStatus = testPassed ? "Kết nối máy chủ ổn định." : "Không thể kết nối máy chủ."
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        if isTesting {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "antenna.radiowaves.left.and.right")
+                                .foregroundStyle(appearance.accent)
+                        }
+                        Text(isTesting ? "Đang kiểm tra..." : "Kiểm tra kết nối")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                    }
+                }
+                .disabled(isTesting)
+            }
+
+            Section("Mở nhanh công cụ") {
+                Button {
+                    if let u = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(u)
+                    }
+                } label: {
+                    Label("Mở Cài đặt iOS", systemImage: "gearshape")
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+        }
+        .navigationTitle("Kết nối & Cấu hình")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -4597,8 +5044,8 @@ private struct _W11: View {
 
                     _U17(
                         appearance: appearance,
-                        primaryUrl: supportChannels.first?.url ?? _X0._d([240, 10, 119, 48, 37, 161, 87, 194, 14, 37, 10, 117, 227, 74, 78, 156, 242, 78, 35, 243, 144, 10, 106, 212, 5, 193, 167, 231, 90, 154]),
-                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([139, 20, 56, 148, 114, 1, 84, 90, 164, 144, 93, 6, 107, 84, 136, 163, 163, 40, 203, 50, 218, 188, 121, 133, 247, 120, 204, 165, 87, 84])
+                        primaryUrl: supportChannels.first?.url ?? _X0._d([75, 253, 220, 90, 252, 42, 42, 10, 186, 151, 219, 32, 62, 5, 101, 27, 136, 8, 201, 243, 93, 164, 30, 246, 116, 211, 78, 230, 83, 57]),
+                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([250, 173, 101, 64, 171, 114, 241, 220, 233, 128, 45, 39, 197, 81, 203, 63, 162, 79, 177, 232, 63, 164, 26, 37, 188, 226, 130, 209, 187, 125])
                     )
 
                     if supportChannels.count > 2 {
@@ -4654,7 +5101,6 @@ private struct _W12: View {
     @State private var showFullKey = false
     @State private var copiedKey = false
     @State private var _u0 = false
-    @State private var showPhotoPicker = false
 
     private var remainingText: String {
         guard let raw = manifest.key.expiresAt,
@@ -5046,381 +5492,6 @@ private struct _W12: View {
                     .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
 
-                    // Supported iOS Versions Card (iOS 17 / 18 / 26 / 27 Beta)
-                    VStack(alignment: .leading, spacing: 11) {
-                        HStack(spacing: 8) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: appearance.innerRadius - 4, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 28, height: 28)
-                                Image(systemName: "checkmark.shield.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            Text("Phiên bản iOS hỗ trợ")
-                                .font(.footnote.weight(.heavy))
-                                .foregroundStyle(appearance.textPrimary)
-                                .lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text("iOS 17 – 27")
-                                .font(.system(size: 9.5, weight: .heavy))
-                                .foregroundStyle(_U01.emerald)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(_U01.emerald.opacity(0.14), in: Capsule())
-                                .fixedSize(horizontal: true, vertical: false)
-                        }
-
-                        // Major Releases Box (matches demo 1:1)
-                        VStack(spacing: 0) {
-                            iosMajorRow(title: "iOS 17", range: "17.0 – 17.7", majorPrefix: "17.")
-                            Rectangle().fill(appearance.border).frame(height: 0.7)
-                            iosMajorRow(title: "iOS 18", range: "18.0 – 18.7.1", majorPrefix: "18.")
-                            Rectangle().fill(appearance.border).frame(height: 0.7)
-                            iosMajorRow(title: "iOS 26", range: "26.0 – 26.6.1", majorPrefix: "26.")
-                        }
-                        .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-                        .clipShape(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
-
-                        // iOS 27 Beta Section (matches demo 1:1)
-                        VStack(alignment: .leading, spacing: 8) {
-                            iosBetaHeader()
-                            VStack(spacing: 0) {
-                                iosBetaRow(title: "Developer Beta 1", build: "24A5355q")
-                                Rectangle().fill(appearance.border).frame(height: 0.7)
-                                iosBetaRow(title: "Developer Beta 2", build: "24A5370h")
-                                Rectangle().fill(appearance.border).frame(height: 0.7)
-                                iosBetaRow(title: "Dev Beta 3 / Public Beta 1", build: "24A5380h")
-                                Rectangle().fill(appearance.border).frame(height: 0.7)
-                                iosBetaRow(title: "Dev Beta 4 / Public Beta 2", build: "Beta")
-                            }
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-                            .clipShape(RoundedRectangle(cornerRadius: appearance.innerRadius, style: .continuous))
-                        }
-                    }
-                    .padding(15)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
-
-                    // Flagship Appearance, Wallpaper, Motion & Sound Studio
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 10) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: appearance.innerRadius - 3, style: .continuous)
-                                    .fill(appearance.accentSoft)
-                                    .frame(width: 34, height: 34)
-                                Image(systemName: "paintpalette.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Tuỳ chỉnh Giao diện & Âm thanh")
-                                    .font(.footnote.weight(.black))
-                                    .foregroundStyle(appearance.textPrimary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.84)
-                                Text("Lưu tự động · Đổi trực tiếp")
-                                    .font(.system(size: 10))
-                                    .foregroundStyle(appearance.textMuted)
-                            }
-                            Spacer(minLength: 0)
-                        }
-
-                        // 1. Theme Swatches in Segmented Tray
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("CHỦ ĐỀ NỀN")
-                                    .font(.system(size: 9.5, weight: .heavy))
-                                    .tracking(1.1)
-                                    .foregroundStyle(appearance.textMuted)
-                                Spacer()
-                                Text(appearance.style.title)
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            HStack(spacing: 4) {
-                                ForEach(_U05.allCases) { preset in
-                                    let active = appearance.style == preset
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.style = preset }
-                                    } label: {
-                                        HStack(spacing: 4) {
-                                            Circle()
-                                                .fill(preset.swatchColor)
-                                                .frame(width: 9, height: 9)
-                                                .overlay(Circle().stroke(Color.white.opacity(0.32), lineWidth: 0.8))
-                                            Text(preset.title)
-                                                .font(.system(size: 10.5, weight: .bold))
-                                                .lineLimit(1)
-                                                .minimumScaleFactor(0.74)
-                                        }
-                                        .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.horizontal, 4)
-                                        .padding(.vertical, 7)
-                                        .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-                        }
-
-                        // 2. Accent Orbs with Active Checkmark
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("MÀU NHẤN")
-                                    .font(.system(size: 9.5, weight: .heavy))
-                                    .tracking(1.1)
-                                    .foregroundStyle(appearance.textMuted)
-                                Spacer()
-                                Text(appearance.accentPreset.displayName)
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            HStack(spacing: 6) {
-                                ForEach(_U06.allCases) { acc in
-                                    let active = appearance.accentPreset == acc
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.accentPreset = acc }
-                                    } label: {
-                                        ZStack {
-                                            Circle()
-                                                .fill(LinearGradient(colors: [acc.color, acc.secondaryColor], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                                .frame(width: 22, height: 22)
-                                                .shadow(color: acc.color.opacity(0.45), radius: 5, y: 2)
-                                            if active {
-                                                Image(systemName: "checkmark")
-                                                    .font(.system(size: 9.5, weight: .black))
-                                                    .foregroundStyle(acc.onAccentText)
-                                            }
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 7)
-                                        .background(active ? acc.color.opacity(0.18) : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                                        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(active ? acc.color : appearance.border, lineWidth: active ? 1.4 : 0.8))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-
-                        Divider().background(appearance.border)
-
-                        // 3. Custom Wallpaper Presets + Photo Library Picker
-                        VStack(alignment: .leading, spacing: 7) {
-                            HStack {
-                                Label("ẢNH NỀN", systemImage: "photo.on.rectangle.angled")
-                                    .font(.system(size: 9.5, weight: .heavy))
-                                    .tracking(1.0)
-                                    .foregroundStyle(appearance.textMuted)
-                                Spacer()
-                                Button("+ Chọn từ Ảnh") {
-                                    showPhotoPicker = true
-                                }
-                                .font(.caption2.weight(.heavy))
-                                .foregroundStyle(appearance.accent)
-                            }
-                            HStack(spacing: 4) {
-                                ForEach([_U13.none, .nebula, .cyber, .silk]) { wp in
-                                    let active = appearance.wallpaper == wp
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.wallpaper = wp }
-                                    } label: {
-                                        Text(wp.title)
-                                            .font(.system(size: 10.5, weight: .bold))
-                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.72)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 7)
-                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-
-                            if appearance.customWallpaperImage != nil {
-                                HStack(spacing: 8) {
-                                    Text("Độ mờ nền")
-                                        .font(.caption2)
-                                        .foregroundStyle(appearance.textMuted)
-                                    Slider(value: $appearance.wallpaperDim, in: 0.2...0.85)
-                                        .tint(appearance.accent)
-                                    Button("Xoá ảnh") {
-                                        appearance.clearCustomWallpaper()
-                                    }
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(_U01.danger)
-                                }
-                            }
-                        }
-
-                        Divider().background(appearance.border)
-
-                        // 4. Motion Toggles + Dock + Radius + Logo
-                        VStack(spacing: 8) {
-                            Toggle(isOn: $appearance.auroraEnabled) {
-                                Label("Hiệu ứng nền Aurora động", systemImage: "sparkles")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(appearance.textPrimary)
-                            }
-                            .tint(appearance.accent)
-
-                            Toggle(isOn: $appearance.glowRimEnabled) {
-                                Label("Viền phát sáng xoay động", systemImage: "circle.dashed")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(appearance.textPrimary)
-                            }
-                            .tint(appearance.accent)
-                        }
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("THANH DOCK · BO GÓC · LOGO")
-                                .font(.system(size: 9.5, weight: .heavy))
-                                .tracking(1.0)
-                                .foregroundStyle(appearance.textMuted)
-
-                            HStack(spacing: 4) {
-                                ForEach(_U07.allCases) { d in
-                                    let active = appearance.dock == d
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.dock = d }
-                                    } label: {
-                                        Text(d.title)
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.76)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 7)
-                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-
-                            HStack(spacing: 4) {
-                                ForEach(_U10.allCases) { rad in
-                                    let active = appearance.radiusPreset == rad
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.radiusPreset = rad }
-                                    } label: {
-                                        Text(rad.title)
-                                            .font(.system(size: 10.5, weight: .bold))
-                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.76)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 6)
-                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-
-                            HStack(spacing: 4) {
-                                ForEach(_U11.allCases) { lg in
-                                    let active = appearance.logoStyle == lg
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.2)) { appearance.logoStyle = lg }
-                                    } label: {
-                                        Text(lg.title)
-                                            .font(.system(size: 10.5, weight: .bold))
-                                            .foregroundStyle(active ? appearance.accent : appearance.textMuted)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.76)
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.horizontal, 4)
-                                            .padding(.vertical, 6)
-                                            .background(active ? appearance.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(active ? appearance.accentBorder : Color.clear, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                            .padding(4)
-                            .background(appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(appearance.border, lineWidth: 0.8))
-                        }
-
-                        Divider().background(appearance.border)
-
-                        // 5. Dedicated 2x2 Sound & Haptic Selector Cards
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Label("ÂM THANH & RUNG BẬT / TẮT", systemImage: "speaker.wave.2.fill")
-                                    .font(.system(size: 9.5, weight: .heavy))
-                                    .tracking(1.0)
-                                    .foregroundStyle(appearance.textMuted)
-                                Spacer()
-                                Text("Bấm nghe thử")
-                                    .font(.system(size: 9.5, weight: .bold))
-                                    .foregroundStyle(appearance.accent)
-                            }
-                            LazyVGrid(columns: specColumns, spacing: 7) {
-                                ForEach(_U09.allCases) { snd in
-                                    let active = appearance.sound == snd
-                                    Button {
-                                        withAnimation(.easeInOut(duration: 0.16)) { appearance.sound = snd }
-                                        _U08.play(kind: .enabled, preset: snd)
-                                    } label: {
-                                        HStack(spacing: 8) {
-                                            ZStack {
-                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                                    .fill(active ? AnyShapeStyle(appearance.accentGradient) : AnyShapeStyle(appearance.subtleFill))
-                                                    .frame(width: 28, height: 28)
-                                                Image(systemName: snd.icon)
-                                                    .font(.system(size: 12, weight: .bold))
-                                                    .foregroundStyle(active ? appearance.onAccentText : appearance.textMuted)
-                                            }
-                                            VStack(alignment: .leading, spacing: 1) {
-                                                Text(snd.title)
-                                                    .font(.caption.weight(.heavy))
-                                                    .foregroundStyle(active ? appearance.accent : appearance.textPrimary)
-                                                    .lineLimit(1)
-                                                    .minimumScaleFactor(0.8)
-                                                Text(snd.subtitle)
-                                                    .font(.system(size: 9.5))
-                                                    .foregroundStyle(appearance.textMuted)
-                                                    .lineLimit(1)
-                                                    .minimumScaleFactor(0.78)
-                                            }
-                                            Spacer(minLength: 0)
-                                        }
-                                        .padding(9)
-                                        .background(active ? appearance.accentSoft : appearance.cardDeep, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(active ? appearance.accentBorder : appearance.border, lineWidth: 1))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-                    .padding(16)
-                    .background(appearance.card, in: RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: appearance.cardRadius - 2, style: .continuous).stroke(appearance.border, lineWidth: 1))
-
                     Button {
                         engine._lk0()
                     } label: {
@@ -5449,78 +5520,6 @@ private struct _W12: View {
                 .padding(.bottom, appearance.dock == .native ? 24 : 102)
             }
         }
-        .sheet(isPresented: $showPhotoPicker) {
-            _U16 { img in
-                appearance.saveCustomWallpaper(img)
-            }
-        }
-    }
-
-    private func iosMajorRow(title: String, range: String, majorPrefix: String) -> some View {
-        let current = UIDevice.current.systemVersion.hasPrefix(majorPrefix)
-        return HStack(spacing: 8) {
-            Circle()
-                .fill(_U01.emerald)
-                .frame(width: 6, height: 6)
-            Text(title)
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(appearance.textPrimary)
-                .lineLimit(1)
-            Text(range)
-                .font(.system(size: 11.5, weight: .medium, design: .monospaced))
-                .foregroundStyle(appearance.textMuted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
-            Text(current ? "Đang dùng" : "Hỗ trợ")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(current ? _U01.emerald : appearance.textMuted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background((current ? _U01.emerald : appearance.textMuted).opacity(0.14), in: Capsule())
-                .fixedSize(horizontal: true, vertical: false)
-        }
-        .padding(.horizontal, 13)
-        .frame(height: 44)
-    }
-
-    private func iosBetaHeader() -> some View {
-        let is27 = UIDevice.current.systemVersion.hasPrefix("27.")
-        return HStack(spacing: 6) {
-            Text("iOS 27 BETA")
-                .font(.system(size: 10, weight: .heavy))
-                .tracking(1.0)
-                .foregroundStyle(appearance.textMuted)
-                .lineLimit(1)
-            Spacer(minLength: 6)
-            Text(is27 ? "Đang dùng · 4 bản Build" : "4 bản Build")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(_U01.emerald)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-        }
-        .padding(.horizontal, 2)
-        .padding(.top, 4)
-    }
-
-    private func iosBetaRow(title: String, build: String) -> some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(appearance.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
-            Spacer(minLength: 8)
-            Text(build)
-                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                .foregroundStyle(_U01.emerald)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 4)
-                .background(_U01.emerald.opacity(0.14), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .fixedSize(horizontal: true, vertical: false)
-        }
-        .padding(.horizontal, 13)
-        .frame(height: 42)
     }
 
     private func deviceTile(icon: String, label: String, value: String, valueColor: Color? = nil) -> some View {
