@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 private enum _X0 {
-    static let _k: UInt32 = 1249328715
+    static let _k: UInt32 = 1001874671
     @inline(__always) private static func _u(_ raw: [UInt8]) -> String {
         guard raw.count >= 4 else { return "" }
         let n = UInt32(raw[0]) | (UInt32(raw[1]) << 8) | (UInt32(raw[2]) << 16) | (UInt32(raw[3]) << 24)
@@ -37,8 +37,8 @@ private enum _X0 {
 }
 
 private final class _P01: NSObject, URLSessionDelegate, @unchecked Sendable {
-    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
-    private static let _b: [String] = _X0._db("7StiG0odVH/fGTZT3kGu1XBgxNvTE68aT4BtwJOZmg4oFkqVJas7Akmrw54rIf5y6RCd51o20GIMpjT19xYJ94NlnSbXESlJIQuLEJzMPUjla7TwRr86c6getrXCmkBdy9xG1qcLOQgAVpcgaJmJsVOnahcXtwKhycUX0YdqcCs/sBec3tTj+kSSK2hlxWPET7KNwrbbDoCP6stIh6K4uOZdYvCQ3fg61+83KiPUx3ll/DAFJYoWt2AGMLit5+YRpDF5REkNpCbp").split(separator: ",").map(String.init)
+    private static let _r: Set<String> = Set(_X0._db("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").split(separator: ",").map(String.init))
+    private static let _b: [String] = _X0._db("5oMXQ4xmgVd1izr2uPU70gKO/AatFiO6I2/ykb49i28MLfwQ3EwTv5h4IBGCyaLyUkGJcoXpirdiFLIzkFlPArepxJk2y9XFEk5WzxjFNJP+3dY0ozqUOZlfuutiN+pgWnQKg5W/fbQmSkwsvDEpl7AJ2SFtkF6nsObWw5oyXZEM1DQSTnT4EXAwuhVjMMezDAmPga7vy3hRcadfglg6S6j6IMaUGP8e5LnJ6h5xRmuTPwYi3h8RePrT8BWjtcV4IKvrnY5n5Hg5").split(separator: ",").map(String.init)
 
     func urlSession(
         _ session: URLSession,
@@ -194,8 +194,8 @@ struct _V01: Codable {
 }
 
 enum _K01 {
-    private static let service = _X0._d([39, 240, 194, 248, 131, 140, 174, 191, 205, 155, 160, 165, 52, 237, 220, 55, 107, 91, 163, 190, 48, 25, 123, 210, 215, 85, 248, 87])
-    private static let keyAccount = _X0._d([213, 75, 65, 33, 75, 121, 123, 183, 71, 233, 202, 189, 240, 246, 84, 132, 146, 128, 126, 254, 220, 130])
+    private static let service = _X0._d([159, 121, 71, 119, 221, 245, 34, 214, 98, 187, 71, 230, 233, 168, 150, 109, 118, 76, 221, 164, 100, 242, 170, 115, 53, 6, 213, 163])
+    private static let keyAccount = _X0._d([105, 197, 151, 49, 189, 124, 96, 168, 85, 182, 83, 255, 71, 91, 125, 138, 5, 108, 188, 248, 179, 88])
 
     static func saveKey(_ value: String) {
         let data = Data(value.utf8)
@@ -226,15 +226,15 @@ enum _K01 {
            let str = String(data: data, encoding: .utf8), !str.isEmpty {
             return str
         }
-        if let legacy = UserDefaults.standard.string(forKey: _X0._d([4, 143, 52, 131, 191, 83, 238, 129, 46, 46, 240, 120, 174, 79, 99])), !legacy.isEmpty {
+        if let legacy = UserDefaults.standard.string(forKey: _X0._d([162, 82, 222, 243, 119, 221, 190, 91, 155, 58, 180, 251, 228, 208, 70])), !legacy.isEmpty {
             saveKey(legacy)
             return legacy
         }
         return ""
     }
 
-    private static let uidAccount = _X0._d([13, 36, 160, 33, 32, 196, 62, 9, 31, 228, 163, 57, 235, 224, 200, 250, 175, 13, 230, 28, 164])
-    private static let devSkAccount = _X0._d([176, 209, 146, 183, 241, 48, 40, 183, 83, 32, 175, 182, 43, 225, 196, 202, 17, 237, 28, 9, 87, 47, 5, 144, 77])
+    private static let uidAccount = _X0._d([119, 95, 50, 90, 237, 236, 190, 40, 120, 177, 83, 86, 152, 170, 110, 225, 210, 25, 20, 29, 12])
+    private static let devSkAccount = _X0._d([163, 164, 34, 233, 27, 37, 16, 200, 13, 218, 1, 5, 203, 251, 165, 194, 214, 217, 130, 9, 59, 109, 48, 253, 234])
     private static var cachedUID: String?
     private static var cachedDevSK: Curve25519.Signing.PrivateKey?
 
@@ -303,11 +303,11 @@ enum _K01 {
     static func _sd0(_ req: inout URLRequest, path: String, nonce: String, ts: String, uid: String) {
         let sk = _dsk0()
         let pkHex = sk.publicKey.rawRepresentation.map { String(format: "%02x", $0) }.joined()
-        let msg = _X0._d([86, 15, 128, 86, 189, 214, 36, 184, 83, 160, 37, 210, 37, 149, 246]) + [nonce, ts, uid, path].joined(separator: "|")
+        let msg = _X0._d([201, 11, 141, 247, 158, 182, 213, 215, 0, 252, 174, 230, 13, 162, 178]) + [nonce, ts, uid, path].joined(separator: "|")
         if let sig = try? sk.signature(for: Data(msg.utf8)) {
             let sigHex = sig.map { String(format: "%02x", $0) }.joined()
-            req.setValue(pkHex, forHTTPHeaderField: _X0._d([17, 117, 250, 5, 255, 159, 1, 19, 58, 233, 14, 242, 4, 196, 93, 203]))
-            req.setValue(sigHex, forHTTPHeaderField: _X0._d([193, 168, 9, 130, 236, 121, 16, 68, 125, 178, 111, 254, 7, 32, 41, 29, 240]))
+            req.setValue(pkHex, forHTTPHeaderField: _X0._d([42, 3, 253, 24, 86, 81, 248, 104, 200, 85, 211, 145, 113, 245, 130, 114]))
+            req.setValue(sigHex, forHTTPHeaderField: _X0._d([54, 86, 110, 101, 64, 242, 3, 3, 74, 103, 205, 163, 124, 124, 103, 223, 34]))
         }
     }
 
@@ -318,7 +318,7 @@ enum _K01 {
             kSecAttrAccount as String: keyAccount
         ]
         SecItemDelete(query as CFDictionary)
-        UserDefaults.standard.removeObject(forKey: _X0._d([63, 203, 239, 254, 255, 43, 30, 156, 166, 148, 27, 67, 30, 23, 196]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([205, 61, 98, 54, 87, 73, 195, 145, 132, 166, 177, 181, 136, 216, 160]))
     }
 }
 
@@ -330,7 +330,7 @@ enum _S01 {
         applied = true
         typealias PtraceType = @convention(c) (CInt, pid_t, UnsafeMutableRawPointer?, CInt) -> CInt
         if let handle = dlopen(nil, RTLD_NOW) {
-            if let sym = dlsym(handle, _X0._d([165, 203, 183, 147, 182, 236, 140, 7, 70, 0])) {
+            if let sym = dlsym(handle, _X0._d([101, 12, 213, 200, 6, 204, 30, 181, 147, 56])) {
                 let fn = unsafeBitCast(sym, to: PtraceType.self)
                 _ = fn(31, 0, nil, 0) // PT_DENY_ATTACH
             }
@@ -352,25 +352,25 @@ enum _S01 {
 
     static func _c3() -> Bool {
         let blocked: [String] = [
-            _X0._d([196, 208, 187, 61, 167, 67, 84, 61, 94]),
-            _X0._d([132, 43, 185, 140, 184, 73, 152, 51, 77, 32, 15, 96, 201, 110, 79, 188, 230]),
-            _X0._d([93, 76, 239, 122, 150, 95, 240, 193, 40, 76, 54]),
-            _X0._d([239, 238, 155, 155, 206, 255, 4, 196, 111, 216, 21]),
-            _X0._d([35, 94, 119, 246, 132, 160, 85, 183, 45, 177, 245]),
-            _X0._d([233, 17, 168, 79, 11, 100, 148, 177, 15, 170, 101, 119, 219, 250, 144, 4]),
-            _X0._d([254, 227, 192, 29, 77, 182, 158, 35, 104, 191, 125, 141]),
-            _X0._d([49, 177, 4, 141, 22, 92, 109, 85, 105, 100, 173]),
-            _X0._d([65, 24, 26, 7, 40, 216, 194, 198, 194, 7, 179, 47, 227, 1, 152, 170, 30]),
-            _X0._d([152, 152, 2, 45, 62, 219, 223, 71, 193, 148, 117, 184, 199]),
-            _X0._d([55, 215, 124, 239, 53, 15, 255, 222, 27, 180, 79, 127, 66, 104, 126]),
-            _X0._d([113, 159, 115, 89, 173, 151, 28, 41, 218, 225, 53, 202, 37, 76, 116, 112, 16]),
-            _X0._d([84, 210, 66, 223, 42, 255, 130, 183, 28, 225, 167]),
-            _X0._d([216, 33, 90, 11, 186, 106, 23, 84, 84, 162, 45, 8, 181, 11, 221, 184, 242, 98, 185]),
-            _X0._d([161, 33, 57, 68, 55, 120, 12, 90, 148, 210, 93, 199, 157, 174, 111, 215, 24, 23, 109]),
-            _X0._d([34, 142, 162, 135, 100, 35, 167, 207, 83, 229, 239, 21, 87, 0, 159]),
-            _X0._d([39, 128, 145, 114, 138, 255, 113, 253, 252, 96, 78, 19, 209]),
-            _X0._d([107, 90, 173, 199, 200, 183, 3, 103, 61, 202, 87]),
-            _X0._d([114, 81, 245, 199, 180, 157, 65, 2, 185, 92, 147, 224, 214, 54])
+            _X0._d([91, 191, 99, 25, 24, 213, 160, 103, 177]),
+            _X0._d([30, 68, 87, 191, 183, 119, 238, 198, 56, 127, 25, 25, 213, 112, 42, 132, 190]),
+            _X0._d([121, 66, 129, 99, 22, 221, 194, 224, 213, 35, 175]),
+            _X0._d([228, 31, 127, 28, 107, 52, 41, 20, 38, 195, 8]),
+            _X0._d([11, 236, 47, 37, 135, 72, 44, 233, 8, 4, 156]),
+            _X0._d([191, 99, 26, 148, 210, 187, 58, 207, 28, 121, 249, 156, 204, 45, 135, 102]),
+            _X0._d([177, 48, 249, 244, 236, 113, 225, 239, 99, 21, 44, 40]),
+            _X0._d([33, 127, 60, 120, 204, 27, 247, 55, 117, 128, 168]),
+            _X0._d([244, 240, 179, 235, 101, 96, 115, 89, 221, 157, 140, 136, 253, 116, 193, 0, 84]),
+            _X0._d([240, 203, 199, 208, 185, 163, 111, 221, 113, 153, 128, 52, 207]),
+            _X0._d([42, 176, 124, 175, 229, 120, 218, 10, 142, 92, 30, 23, 141, 190, 247]),
+            _X0._d([233, 123, 248, 91, 112, 255, 190, 167, 222, 238, 57, 80, 135, 152, 159, 202, 117]),
+            _X0._d([107, 125, 162, 130, 142, 130, 79, 223, 83, 72, 17]),
+            _X0._d([6, 16, 117, 15, 186, 225, 94, 36, 88, 193, 170, 182, 57, 88, 173, 158, 30, 196, 218]),
+            _X0._d([231, 206, 193, 78, 66, 160, 193, 242, 129, 110, 60, 27, 36, 190, 64, 56, 194, 0, 255]),
+            _X0._d([87, 110, 164, 89, 20, 221, 64, 132, 3, 152, 124, 89, 145, 164, 232]),
+            _X0._d([100, 161, 80, 171, 213, 52, 115, 116, 8, 23, 149, 219, 47]),
+            _X0._d([155, 163, 99, 4, 114, 35, 123, 70, 107, 192, 237]),
+            _X0._d([240, 118, 63, 121, 144, 176, 73, 15, 103, 39, 171, 206, 151, 135])
         ]
         let count = _dyld_image_count()
         for i in 0..<count {
@@ -389,13 +389,13 @@ enum _S01 {
         guard let cfDict = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any] else {
             return false
         }
-        if let httpEn = cfDict[_X0._d([126, 57, 222, 169, 160, 221, 22, 9, 22, 13, 142, 92, 113, 64])] as? Int, httpEn == 1,
-           let host = cfDict[_X0._d([66, 9, 181, 24, 150, 206, 93, 110, 145, 1, 35, 226, 226])] as? String, !host.isEmpty { return true }
-        if let httpsEn = cfDict[_X0._d([79, 62, 62, 193, 70, 148, 47, 11, 157, 17, 129, 250, 56, 237, 1])] as? Int, httpsEn == 1,
-           let host = cfDict[_X0._d([144, 147, 167, 108, 119, 94, 146, 170, 27, 199, 23, 234, 5, 181])] as? String, !host.isEmpty { return true }
-        if let socksEn = cfDict[_X0._d([157, 141, 173, 39, 172, 231, 133, 150, 76, 73, 141, 226, 49, 42, 185])] as? Int, socksEn == 1,
-           let host = cfDict[_X0._d([93, 176, 184, 240, 17, 243, 33, 235, 202, 123, 43, 125, 234, 111])] as? String, !host.isEmpty { return true }
-        if let pacEn = cfDict[_X0._d([224, 114, 170, 94, 120, 126, 41, 237, 226, 178, 31, 220, 244, 51, 25, 105, 9, 94, 141, 157, 176, 209, 70, 240, 45])] as? Int, pacEn == 1 { return true }
+        if let httpEn = cfDict[_X0._d([79, 205, 78, 178, 138, 202, 155, 141, 12, 31, 91, 101, 112, 19])] as? Int, httpEn == 1,
+           let host = cfDict[_X0._d([28, 206, 105, 34, 222, 59, 49, 4, 121, 145, 29, 93, 206])] as? String, !host.isEmpty { return true }
+        if let httpsEn = cfDict[_X0._d([64, 192, 125, 188, 108, 94, 65, 202, 141, 80, 251, 209, 57, 198, 141])] as? Int, httpsEn == 1,
+           let host = cfDict[_X0._d([146, 48, 200, 216, 199, 244, 60, 64, 111, 149, 111, 216, 36, 22])] as? String, !host.isEmpty { return true }
+        if let socksEn = cfDict[_X0._d([4, 214, 150, 80, 252, 103, 83, 3, 224, 149, 178, 141, 210, 216, 183])] as? Int, socksEn == 1,
+           let host = cfDict[_X0._d([61, 97, 131, 72, 30, 249, 55, 121, 249, 221, 254, 68, 112, 206])] as? String, !host.isEmpty { return true }
+        if let pacEn = cfDict[_X0._d([34, 251, 155, 10, 123, 191, 52, 172, 171, 6, 26, 19, 105, 7, 244, 6, 210, 7, 62, 4, 45, 170, 182, 248, 229])] as? Int, pacEn == 1 { return true }
         return false
     }
 
@@ -421,19 +421,19 @@ enum _S01 {
     static func _c8Hard() -> String? {
         let fm = FileManager.default
         let badPaths: [String] = [
-            _X0._d([199, 234, 7, 158, 186, 213, 86, 246, 37, 80, 42, 131, 121, 191, 109, 88, 162, 114, 121, 91, 152, 90, 151, 192, 93, 230, 178]),
-            _X0._d([2, 119, 24, 210, 56, 152, 206, 119, 3, 165, 165, 118, 140, 211, 66, 130, 10, 229, 120, 141, 158, 170, 87, 220, 68, 13, 204, 138, 10, 169, 119, 204, 104, 210]),
-            _X0._d([102, 53, 102, 17, 19, 138, 102, 155, 49, 144, 169, 227, 8, 209, 157, 211, 138, 120, 114, 9, 80, 47, 151, 255, 151, 12, 183]),
-            _X0._d([46, 172, 150, 22, 208, 245, 32, 9, 25, 12, 170, 71, 255, 228, 191, 1, 147, 14, 251, 38, 42, 220, 150, 249, 183, 123, 74]),
-            _X0._d([3, 90, 110, 230, 32, 4, 175, 55, 15, 19, 122]),
-            _X0._d([81, 19, 17, 132, 73, 203, 192, 188, 160, 33, 183, 35, 194, 220, 146, 129, 226, 14, 144, 131, 254, 60, 245, 184, 116, 195])
+            _X0._d([239, 110, 86, 218, 244, 30, 244, 194, 218, 33, 34, 165, 210, 157, 7, 106, 179, 67, 143, 192, 64, 190, 226, 105, 253, 202, 149]),
+            _X0._d([81, 137, 172, 70, 5, 105, 34, 124, 223, 77, 125, 68, 4, 24, 65, 37, 193, 190, 21, 70, 11, 122, 154, 153, 101, 117, 20, 156, 130, 212, 156, 198, 82, 56]),
+            _X0._d([50, 11, 31, 220, 76, 131, 131, 190, 196, 91, 16, 45, 59, 135, 219, 222, 150, 166, 205, 255, 164, 63, 73, 12, 24, 231, 222]),
+            _X0._d([33, 72, 54, 63, 71, 224, 150, 16, 54, 167, 28, 232, 59, 191, 132, 104, 26, 113, 20, 225, 189, 104, 186, 209, 35, 166, 153]),
+            _X0._d([251, 183, 153, 205, 60, 126, 211, 128, 110, 224, 191]),
+            _X0._d([23, 239, 13, 139, 170, 169, 191, 183, 107, 201, 232, 232, 155, 72, 237, 40, 245, 175, 13, 201, 89, 148, 2, 204, 254, 61])
         ]
         for bp in badPaths where !bp.isEmpty {
             if fm.fileExists(atPath: bp) {
                 return "Phát hiện thiết bị Jailbreak hoặc công cụ đọc tệp không được phép (chặn tuyệt đối trên mọi thiết bị)."
             }
         }
-        let hardTokens: [String] = _X0._db("uAWhv+XbA+RiCcWPNhvnZDBESEkCw4rwRSzdzK+TF/b1Atyji19/9UN+cQPAAq1Yg3LpjRREdcl8Vm1DC0cf+AUzg31llQyb/cy/59kPF1yjbtljnVJiPeVF7T48KM2vAMKkF527KiTQAia3GBwyCr6QL8fgsdcLwQx/Bm8Sevbxda8V2/jwoZfmHTAan3Kjb8BcsLgnQFFVrHlJrSTyTqFOn+WlEKvuxNcR+XkSIEOqc7jOHzIlwT9H/GT+LdZ5XyCNExHv+PtjaNVKoezjj1JU3/Xm5sW/VeMuFn748Eg9VqpG1rKcrk9RW+RpYPVulh3gbhxCHbU+wreOxePJ4u2LD5MJyugVBm42nsDvNvWYFyRBUQ56IVhrrsWUqcQx75F8jRRm4bjgOX/ZK0PbB1kdyfT4zDLpgklJm/RJXKpLVqf2PHMZ9d1floxMFzjIB/Xxq68UtYIvTU6FubZnvVRfKv/pSri7v+bJ1oo+4q5bLX8t4of+ssY=").split(separator: ",").map(String.init)
+        let hardTokens: [String] = _X0._db("JbBkhfNuMhFkNtwTfL45A+/whXaZ55oL0plnT9FffWgL1cSQLBPWmy1RZJIN5/PHtwTYXIx99fMijZy6b2m+9Hh/gagwCeRi+IM6NKuz2tXPJWe4OTuCfwut8MAboMy3cjN5P+5PYIuxSN+x/br1eW9/Pl8e2drNFXv0srcgIbkc+mfB+axWfdFraN2PEa1QuJjAgn5VgmJpt8HYlucOi80GRX/HOFiWlhJTrSzBYlXx1qvlOnonqFp5TfSqhHMLYy7Kdh3AkUWLxNMhKm0MjYD12+w7cSQx6pWWgT1U6xrI650D1xtTNhsgpE8yhB50v+548bJEzsoOkf6vDTLrt3/9fHOZe4N+gByhsDObUwnAWcSkQB1O9pVGAQ9ZLR1qBmC0TRVgGgfLZDrhyk8YG2E2bwmhNb7O8bECaaaGHGWw0wpTekCV4ffyD8vglulUBzRSuTEM/ipoOTcN+ecOwZvlx3auzP0xOMv5g24IZDbRbaY9SuUL4ls=").split(separator: ",").map(String.init)
         let selfBid = (Bundle.main.bundleIdentifier ?? "").lowercased()
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
@@ -450,7 +450,7 @@ enum _S01 {
     }
 
     static func _c8Vpn() -> String? {
-        let vpnTokens: [String] = _X0._db("5dfJEXqeb1LByjq3WQUCFkeHiF8xtaIiSjHaafv90OQ9gKxI/1kC3lQi0n1LqIDS").split(separator: ",").map(String.init)
+        let vpnTokens: [String] = _X0._db("ZBWUQeQimnbGFOsY87zchtekBLQwOrN8s9HxiVGadRXctxaFJ/L2UT3ZoQ8Fj8VL").split(separator: ",").map(String.init)
         let apps = installedAppInfo()
         for (rawBid, info) in apps {
             let bid = rawBid.lowercased()
@@ -466,17 +466,17 @@ enum _S01 {
 
     static func _c9Container() -> Bool {
         let env = ProcessInfo.processInfo.environment
-        if let dyld = env[_X0._d([246, 224, 115, 130, 92, 253, 190, 108, 217, 52, 4, 60, 101, 165, 112, 66, 41, 188, 236, 86, 234, 227, 254, 172, 77])], !dyld.isEmpty {
+        if let dyld = env[_X0._d([148, 200, 167, 194, 119, 73, 209, 75, 100, 40, 130, 46, 73, 247, 63, 33, 3, 30, 177, 126, 237, 165, 193, 224, 172])], !dyld.isEmpty {
             return true
         }
         for (k, _) in env {
             let lk = k.lowercased()
-            if lk.contains(_X0._d([136, 181, 187, 148, 247, 180, 40, 153, 221, 173, 80, 101, 158, 253, 148, 80, 126])) || lk == _X0._d([52, 187, 107, 82, 241, 69, 171, 104, 181, 244, 156, 140, 7, 249, 94, 17]) {
+            if lk.contains(_X0._d([219, 9, 120, 63, 5, 87, 149, 18, 190, 38, 80, 156, 41, 0, 152, 195, 137])) || lk == _X0._d([17, 124, 156, 119, 149, 244, 55, 192, 146, 163, 37, 12, 50, 40, 204, 115]) {
                 return true
             }
         }
         let bPath = Bundle.main.bundlePath.lowercased()
-        if bPath.contains(_X0._d([29, 82, 145, 82, 254, 97, 167, 254, 183, 129, 195, 52, 157, 223, 61, 151, 116])) {
+        if bPath.contains(_X0._d([205, 210, 208, 181, 103, 137, 68, 250, 105, 106, 197, 74, 205, 22, 205, 91, 254])) {
             return true
         }
         return false
@@ -520,7 +520,7 @@ enum _S01 {
     static func _c7() {
         let fm = FileManager.default
         if let appSup = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            let legacyVault = appSup.appendingPathComponent(_X0._d([80, 173, 60, 81, 147, 45, 19, 137, 235, 148, 39, 212, 30, 81, 23, 69]), isDirectory: true)
+            let legacyVault = appSup.appendingPathComponent(_X0._d([162, 50, 96, 44, 174, 97, 176, 87, 203, 226, 186, 62, 199, 164, 98, 58]), isDirectory: true)
             if fm.fileExists(atPath: legacyVault.path) {
                 try? fm.removeItem(at: legacyVault)
             }
@@ -660,7 +660,7 @@ private enum _D01 {
             throw NSError(domain: "_nk", code: 422, userInfo: [NSLocalizedDescriptionKey: "Gói NOX KING không chứa tệp áp dụng hợp lệ."])
         }
 
-        let stableSeed = Data((_X0._d([44, 228, 237, 162, 160, 240, 201, 151, 172, 132, 52, 144, 113, 15, 154, 111]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
+        let stableSeed = Data((_X0._d([74, 189, 167, 41, 98, 154, 225, 52, 25, 219, 156, 75, 64, 215, 231, 139]) + ((json["packageID"] as? String) ?? (json["id"] as? String) ?? name)).utf8)
         let hash = Array(SHA256.hash(data: stableSeed))
         let uuidBytes: uuid_t = (hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], (hash[6] & 0x0f) | 0x40, hash[7], (hash[8] & 0x3f) | 0x80, hash[9], hash[10], hash[11], hash[12], hash[13], hash[14], hash[15])
         return PatchProject(
@@ -695,7 +695,7 @@ private enum _D01 {
             var triedKeyVers = Set<Int>()
             var openedKey: Data?
             for v in keyVersions where triedKeyVers.insert(v).inserted {
-                let aad = Data((_X0._d([207, 108, 191, 100, 165, 190, 56, 35, 249, 160, 172, 147, 109, 33, 253, 142, 101, 136]) + String(v) + _X0._d([205, 161, 234, 59, 123, 206, 117, 60, 79]) + env.packageID.uuidString).utf8)
+                let aad = Data((_X0._d([12, 172, 131, 192, 87, 214, 148, 166, 60, 79, 240, 116, 153, 41, 149, 64, 120, 143]) + String(v) + _X0._d([196, 191, 197, 148, 133, 171, 79, 36, 118]) + env.packageID.uuidString).utf8)
                 if let k = try? openGCM(wrapped, key: wrappingKey, aad: aad) {
                     openedKey = k
                     break
@@ -717,7 +717,7 @@ private enum _D01 {
         var triedPayloadVers = Set<Int>()
         var plainPayload: Data?
         for v in payloadVersions where triedPayloadVers.insert(v).inserted {
-            let aad = Data((_X0._d([168, 5, 97, 163, 249, 11, 18, 215, 102, 24, 114, 218, 15, 221, 247, 225, 115, 18]) + String(v) + _X0._d([99, 71, 81, 133, 60, 234, 235, 32, 204, 241, 61, 181, 133]) + env.packageID.uuidString).utf8)
+            let aad = Data((_X0._d([100, 194, 243, 180, 118, 244, 36, 31, 162, 8, 161, 42, 195, 155, 68, 69, 104, 26]) + String(v) + _X0._d([241, 147, 35, 226, 48, 82, 82, 238, 94, 105, 128, 162, 71]) + env.packageID.uuidString).utf8)
             if let p = try? openGCM(env.encryptedPayload, key: contentKey, aad: aad) {
                 plainPayload = p
                 break
@@ -788,7 +788,15 @@ private enum _D01 {
 }
 
 enum _B01 {
-    private static let projectMapKey = _X0._d([85, 19, 54, 175, 133, 101, 5, 130, 41, 168, 184, 71, 213, 1, 53, 81, 132, 111, 171, 45, 62, 232])
+    private static let projectMapKey = _X0._d([217, 192, 185, 161, 177, 4, 159, 83, 40, 209, 190, 105, 252, 74, 197, 137, 80, 119, 140, 49, 60, 218])
+    private static let cacheLock = NSLock()
+    private static var decodedCache: [String: (sha256: String, project: PatchProject)] = [:]
+
+    static func clearCache() {
+        cacheLock.lock()
+        decodedCache.removeAll()
+        cacheLock.unlock()
+    }
 
     private static func loadProjectMap() -> [String: String] {
         UserDefaults.standard.dictionary(forKey: projectMapKey) as? [String: String] ?? [:]
@@ -807,9 +815,23 @@ enum _B01 {
         return DevicePatchService.latestReceipt(projectID: uuid) != nil
     }
 
-    static func applyPackage(packageID: String, data: Data, password: String? = nil) async throws {
+    static func applyPackage(packageID: String, data: Data, sha256: String = "", password: String? = nil) async throws {
         try await Task.detached(priority: .userInitiated) {
-            let project = try _D01.decodeProject(data, password: password)
+            let project: PatchProject
+            cacheLock.lock()
+            let cachedProj = (!sha256.isEmpty && decodedCache[packageID]?.sha256 == sha256) ? decodedCache[packageID]?.project : nil
+            cacheLock.unlock()
+            if let cachedProj {
+                project = cachedProj
+            } else {
+                let decoded = try _D01.decodeProject(data, password: password)
+                if !sha256.isEmpty {
+                    cacheLock.lock()
+                    decodedCache[packageID] = (sha256: sha256, project: decoded)
+                    cacheLock.unlock()
+                }
+                project = decoded
+            }
             saveProjectID(project.id, for: packageID)
             if let existing = DevicePatchService.latestReceipt(projectID: project.id) {
                 do {
@@ -869,8 +891,8 @@ struct _T02: Equatable {
 
 @MainActor
 final class _E01: ObservableObject {
-    private static let _encHost: [UInt8] = [187, 60, 41, 61, 47, 217, 205, 15, 191, 251, 8, 45, 98, 232, 176, 170, 248, 15, 215, 105, 212, 173, 40, 184, 72, 151, 27, 140, 181, 83, 52]
-    private static let _encSig: [UInt8] = [126, 69, 202, 45, 200, 36, 116, 36, 54, 39, 99, 124, 2, 185, 118, 120, 226, 65, 250, 79, 211, 209, 72, 57, 71, 197, 169, 108, 90, 217, 228, 29, 221, 40, 248, 220, 236, 43, 21, 134, 25, 118, 127, 66, 105, 211, 189, 160, 203, 235, 3, 8, 232, 106, 136, 140, 97, 48, 103, 243, 118, 84, 85, 27, 204, 17, 231, 232]
+    private static let _encHost: [UInt8] = [102, 215, 229, 153, 128, 220, 97, 27, 79, 207, 137, 80, 91, 66, 166, 89, 229, 8, 170, 157, 29, 73, 171, 236, 232, 76, 107, 222, 79, 178, 64]
+    private static let _encSig: [UInt8] = [70, 111, 167, 176, 166, 46, 69, 60, 43, 136, 133, 48, 190, 64, 65, 173, 158, 219, 105, 24, 182, 72, 147, 234, 163, 131, 220, 98, 100, 158, 68, 94, 182, 119, 110, 89, 113, 39, 6, 244, 56, 122, 218, 113, 248, 16, 239, 179, 92, 216, 229, 8, 28, 251, 48, 32, 106, 144, 211, 123, 198, 15, 227, 234, 39, 168, 132, 198]
 
     private static func _dh0() -> String { _X0._d(_encHost) }
     private static func _dk0() -> String { _X0._d(_encSig) }
@@ -980,7 +1002,7 @@ final class _E01: ObservableObject {
     }
 
     func _vw0() async {
-        guard let url = URL(string: serverBaseURL + _X0._d([241, 29, 19, 137, 192, 63, 70, 237, 132, 103, 226, 238, 49, 3, 26, 166, 85, 206, 123, 127, 101, 33, 56, 235, 89, 44, 132, 144, 85, 169, 250])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([140, 1, 78, 129, 238, 74, 251, 137, 90, 204, 168, 54, 9, 246, 51, 87, 3, 180, 148, 89, 226, 229, 36, 65, 200, 82, 249, 189, 130, 184, 102])) else { return }
         _w1 = true
         defer { _w1 = false }
         do {
@@ -990,9 +1012,9 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 12
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([234, 125, 67, 177, 8, 145, 42, 39, 103, 195, 231, 91, 182, 58, 213]))
-            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([44, 254, 167, 233, 53, 143, 103, 39, 127, 42, 15, 93]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([43, 246, 188, 106, 129, 123, 47, 111, 90, 111, 86, 40, 204, 221, 2, 91, 11, 67, 56, 43, 187]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([228, 193, 236, 104, 88, 13, 62, 94, 231, 29, 67, 107, 85, 124, 176]))
+            req.setValue(String(Int(Date().timeIntervalSince1970)), forHTTPHeaderField: _X0._d([19, 71, 124, 175, 164, 247, 214, 97, 176, 188, 145, 27]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([12, 59, 32, 236, 5, 0, 72, 254, 168, 218, 49, 0, 81, 145, 43, 174, 176, 230, 164, 214, 249]))
             req.httpBody = try JSONEncoder().encode(["deviceId": _h0])
             let (data, response) = try await _ss0.data(for: req)
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
@@ -1001,20 +1023,20 @@ final class _E01: ObservableObject {
             let pubData = Data(hexString: pubHex)
             guard pubData.count == 32,
                   let pubKey = try? Curve25519.Signing.PublicKey(rawRepresentation: pubData),
-                  let ts = jObj[_X0._d([220, 116, 237, 48, 255, 149, 202, 116, 198])] as? Int,
-                  let rNonce = jObj[_X0._d([170, 93, 44, 22, 200, 29, 255, 98, 189, 7, 61, 2])] as? String,
-                  let devUid = jObj[_X0._d([14, 121, 217, 83, 170, 98, 132, 104, 46, 58, 129, 23])] as? String,
-                  let isWl = jObj[_X0._d([167, 149, 145, 58, 161, 230, 200, 217, 226, 10, 35, 168, 205, 90, 69])] as? Bool,
+                  let ts = jObj[_X0._d([3, 158, 194, 15, 168, 105, 12, 250, 213])] as? Int,
+                  let rNonce = jObj[_X0._d([238, 144, 28, 198, 133, 104, 0, 213, 88, 215, 161, 59])] as? String,
+                  let devUid = jObj[_X0._d([225, 77, 165, 182, 234, 120, 66, 92, 95, 120, 214, 99])] as? String,
+                  let isWl = jObj[_X0._d([226, 34, 120, 35, 30, 166, 235, 230, 202, 15, 40, 49, 239, 211, 14])] as? Bool,
                   !reqNonce.isEmpty,
                   rNonce == reqNonce,
                   abs(Int(Date().timeIntervalSince1970) - ts) <= 300,
-                  let sigHex = jObj[_X0._d([36, 234, 243, 36, 139, 202, 246, 155, 188, 84])] as? String,
+                  let sigHex = jObj[_X0._d([230, 49, 114, 142, 5, 119, 112, 7, 97, 12])] as? String,
                   sigHex.count == 128 else {
                 return
             }
             let sigData = Data(hexString: sigHex)
             guard sigData.count == 64 else { return }
-            let msg = [_X0._d([14, 109, 72, 41, 213, 12, 140, 156, 36, 199, 80, 91, 220]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
+            let msg = [_X0._d([47, 200, 80, 118, 221, 24, 114, 129, 143, 241, 189, 45, 19]), rNonce, String(ts), devUid, isWl ? "1" : "0"].joined(separator: "|")
             guard pubKey.isValidSignature(sigData, for: Data(msg.utf8)) else { return }
             if isWl {
                 self._w0 = true
@@ -1060,7 +1082,7 @@ final class _E01: ObservableObject {
     }
 
     private func _ra0(_ reason: String, hard: Bool = false) async {
-        let alertPath = _X0._d([227, 190, 115, 253, 251, 248, 201, 211, 171, 121, 212, 42, 77, 48, 207, 1, 19, 194, 116, 139, 48, 58, 132, 53, 11, 34, 167, 110, 47, 108])
+        let alertPath = _X0._d([117, 247, 191, 233, 68, 148, 221, 176, 211, 251, 222, 167, 204, 175, 107, 191, 230, 4, 202, 149, 94, 114, 253, 193, 2, 200, 146, 127, 18, 98])
         guard let url = URL(string: serverBaseURL + alertPath) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -1069,9 +1091,9 @@ final class _E01: ObservableObject {
         let tsStr = String(Int(Date().timeIntervalSince1970))
         let uid = _h0
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([71, 3, 95, 147, 212, 8, 102, 113, 124, 153, 70, 69, 110, 67, 22]))
-        req.setValue(tsStr, forHTTPHeaderField: _X0._d([127, 68, 172, 106, 77, 8, 106, 169, 255, 52, 240, 169]))
-        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([64, 62, 141, 47, 2, 223, 69, 152, 22, 88, 207, 39, 147, 135, 177, 181, 80, 195, 196, 127, 244]))
+        req.setValue(reqNonce, forHTTPHeaderField: _X0._d([50, 142, 173, 148, 41, 217, 188, 64, 53, 27, 13, 152, 28, 184, 50]))
+        req.setValue(tsStr, forHTTPHeaderField: _X0._d([55, 251, 237, 65, 40, 30, 173, 70, 214, 155, 53, 79]))
+        req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([162, 175, 180, 6, 150, 139, 103, 23, 20, 180, 134, 55, 240, 207, 33, 79, 61, 151, 120, 217, 145]))
         _K01._sd0(&req, path: alertPath, nonce: reqNonce, ts: tsStr, uid: uid)
         let payload: [String: Any] = [
             "code": self._k0,
@@ -1107,7 +1129,7 @@ final class _E01: ObservableObject {
         let patchJoin = decoded.patches.map { $0.id + ":" + $0.sha256.lowercased() }.joined(separator: ",")
         let patchDigest = SHA256.hash(data: Data(patchJoin.utf8)).map { String(format: "%02x", $0) }.joined()
         let msg = [
-            _X0._d([234, 23, 118, 44, 204, 103, 40, 145, 30, 89]),
+            _X0._d([200, 76, 40, 151, 147, 28, 200, 76, 106, 21]),
             rNonce,
             String(ts),
             decoded.key.code,
@@ -1174,7 +1196,7 @@ final class _E01: ObservableObject {
             statusText = "Vui lòng nhập Key kích hoạt."
             return
         }
-        let actPath = _X0._d([146, 253, 244, 126, 5, 242, 49, 3, 216, 67, 168, 67, 40, 175, 91, 18, 124, 232, 233, 219, 243, 158, 232, 22])
+        let actPath = _X0._d([151, 93, 19, 17, 140, 171, 65, 206, 110, 144, 95, 86, 55, 138, 49, 129, 214, 186, 203, 249, 235, 163, 205, 69])
         guard let url = URL(string: serverBaseURL + actPath) else {
             statusText = "Không thể kết nối máy chủ."
             return
@@ -1193,9 +1215,9 @@ final class _E01: ObservableObject {
             let uid = _h0
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([171, 171, 54, 5, 232, 60, 239, 62, 86, 220, 250, 242, 134, 90, 228]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([62, 47, 49, 67, 187, 10, 34, 201, 42, 134, 16, 85]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([19, 122, 165, 126, 5, 0, 82, 137, 165, 89, 129, 244, 13, 182, 243, 121, 150, 184, 183, 248, 253]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([31, 92, 249, 187, 221, 40, 39, 49, 147, 50, 58, 121, 169, 132, 75]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([52, 88, 161, 42, 64, 236, 103, 94, 222, 163, 77, 110]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([12, 233, 83, 150, 77, 154, 244, 164, 110, 116, 155, 193, 109, 177, 236, 242, 217, 159, 36, 55, 171]))
             _K01._sd0(&req, path: actPath, nonce: reqNonce, ts: tsStr, uid: uid)
             let body: [String: String] = [
                 "key": trimmed,
@@ -1251,11 +1273,12 @@ final class _E01: ObservableObject {
 
     func _lk0() {
         _K01.deleteKey()
-        UserDefaults.standard.removeObject(forKey: _X0._d([142, 127, 62, 57, 229, 71, 123, 78, 38, 214, 92, 114, 232, 17, 199]))
+        UserDefaults.standard.removeObject(forKey: _X0._d([198, 98, 88, 15, 26, 196, 76, 0, 118, 148, 119, 57, 185, 44, 244]))
         _k0 = ""
         manifest = nil
         appliedIDs = []
         _pkgMemCache.removeAll()
+        _B01.clearCache()
         statusText = ""
     }
 
@@ -1312,6 +1335,7 @@ final class _E01: ObservableObject {
             manifest = nil
             appliedIDs = []
             _pkgMemCache.removeAll()
+        _B01.clearCache()
             return
         }
         guard var currentManifest = manifest else { return }
@@ -1342,24 +1366,28 @@ final class _E01: ObservableObject {
                     fetched = dl
                 }
                 let effectivePassword = (password?.isEmpty == false) ? password : fetched.packagePassword
-                try await _B01.applyPackage(packageID: pkg.id, data: fetched.data, password: effectivePassword)
+                try await _B01.applyPackage(packageID: pkg.id, data: fetched.data, sha256: pkg.sha256, password: effectivePassword)
                 appliedIDs.insert(pkg.id)
                 statusIsError = false
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 showTopToast(kind: .enabled, title: "Đã bật thành công", message: pkg.name, autoDismiss: 2.4)
                 appendLog("Bật \(pkg.name) (\(pkg.targetAppName))", kind: "ok")
             } else {
-                let cached: (data: Data, packagePassword: String?)?
-                if let hit = _pkgMemCache[pkg.id] {
-                    cached = (hit.data, hit.packagePassword)
-                } else if let dl = try? await _fdr0(pkg, manifest: &currentManifest) {
-                    _pkgMemCache[pkg.id] = (data: dl.data, packagePassword: dl.packagePassword, sha256: pkg.sha256)
-                    cached = dl
+                if _B01.hasLocalReceipt(packageID: pkg.id) {
+                    try await _B01.restorePackage(packageID: pkg.id, data: nil, password: nil)
                 } else {
-                    cached = nil
+                    let cached: (data: Data, packagePassword: String?)?
+                    if let hit = _pkgMemCache[pkg.id] {
+                        cached = (hit.data, hit.packagePassword)
+                    } else if let dl = try? await _fdr0(pkg, manifest: &currentManifest) {
+                        _pkgMemCache[pkg.id] = (data: dl.data, packagePassword: dl.packagePassword, sha256: pkg.sha256)
+                        cached = dl
+                    } else {
+                        cached = nil
+                    }
+                    let effectivePassword = (password?.isEmpty == false) ? password : cached?.packagePassword
+                    try await _B01.restorePackage(packageID: pkg.id, data: cached?.data, password: effectivePassword)
                 }
-                let effectivePassword = (password?.isEmpty == false) ? password : cached?.packagePassword
-                try await _B01.restorePackage(packageID: pkg.id, data: cached?.data, password: effectivePassword)
                 appliedIDs.remove(pkg.id)
                 statusIsError = false
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -1411,7 +1439,7 @@ final class _E01: ObservableObject {
         if let token = manifest.clientToken,
            let hexKey = manifest.vaultKey {
             let reqNonce = String((UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").prefix(32)).lowercased()
-            let vaultPath = _X0._d([86, 250, 83, 139, 127, 209, 237, 167, 70, 157, 110, 188, 25, 136, 183, 4, 132, 146, 107, 7, 230, 145]) + pkg.id
+            let vaultPath = _X0._d([31, 236, 131, 12, 94, 199, 173, 134, 16, 81, 187, 140, 208, 217, 204, 130, 120, 184, 57, 188, 194, 40]) + pkg.id
             let baseVaultStr = serverBaseURL + vaultPath + "?eph=2&rn=" + reqNonce + "&v=" + Self.ipaVersion
             guard let vaultURL = URL(string: baseVaultStr) ?? pkg.encryptedUrl.flatMap(URL.init(string:)) else {
                 throw NSError(domain: "_nk", code: 400, userInfo: [NSLocalizedDescriptionKey: "Không thể tải gói dữ liệu."])
@@ -1422,10 +1450,10 @@ final class _E01: ObservableObject {
             req.timeoutInterval = 30
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
-            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([219, 127, 199, 234, 177, 246, 184, 51, 141, 58, 34, 186, 212, 74, 102]))
-            req.setValue(tsStr, forHTTPHeaderField: _X0._d([229, 12, 90, 119, 84, 25, 143, 168, 69, 153, 211, 200]))
-            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([231, 62, 49, 212, 31, 56, 195, 125, 5, 129, 177, 188, 165, 48, 224, 200, 202, 140, 220, 27, 106]))
-            req.setValue("2", forHTTPHeaderField: _X0._d([193, 247, 30, 206, 195, 253, 63, 10, 181, 253, 19, 231, 85]))
+            req.setValue(reqNonce, forHTTPHeaderField: _X0._d([171, 144, 31, 166, 158, 36, 229, 177, 207, 213, 129, 168, 43, 59, 3]))
+            req.setValue(tsStr, forHTTPHeaderField: _X0._d([182, 112, 196, 89, 4, 130, 65, 216, 4, 141, 4, 90]))
+            req.setValue(Self.ipaVersion, forHTTPHeaderField: _X0._d([116, 131, 20, 121, 97, 104, 200, 71, 223, 98, 251, 77, 43, 87, 31, 194, 227, 233, 73, 243, 188]))
+            req.setValue("2", forHTTPHeaderField: _X0._d([61, 24, 62, 62, 196, 0, 222, 106, 183, 185, 115, 19, 81]))
             _K01._sd0(&req, path: vaultPath, nonce: reqNonce, ts: tsStr, uid: boundUid)
             let (encData, response) = try await _ss0.data(for: req)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -1453,7 +1481,7 @@ final class _E01: ObservableObject {
                let ephRaw = Data(base64Encoded: ephB64) {
                 let ephHex = ephRaw.map { String(format: "%02x", $0) }.joined()
                 let devId = manifest.key.deviceId ?? _h0
-                let kdfMsg = _X0._d([32, 207, 39, 47, 184, 65, 91, 63, 188, 81, 208, 248, 159, 100, 84]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
+                let kdfMsg = _X0._d([145, 201, 218, 88, 35, 95, 189, 169, 211, 180, 88, 41, 30, 76, 111]) + "\(manifest.key.code):\(devId):\(pkg.id):\(reqNonce):\(ephHex)"
                 let derived = HMAC<SHA256>.authenticationCode(for: Data(kdfMsg.utf8), using: SymmetricKey(data: baseKeyData))
                 let symKey = SymmetricKey(data: Data(derived))
                 let aadStr = "\(pkg.id)|\(manifest.key.code)|\(devId)|\(reqNonce)"
@@ -1499,7 +1527,7 @@ final class _E01: ObservableObject {
     }
 
     private func _sp0(manifest: _V03, patchId: String, applied: Bool) async throws {
-        guard let url = URL(string: serverBaseURL + _X0._d([187, 216, 17, 136, 92, 227, 213, 204, 79, 64, 139, 116, 194, 65, 192, 206, 192, 229, 246, 214, 126, 129, 9, 57, 58, 71, 0, 147, 69, 216])) else { return }
+        guard let url = URL(string: serverBaseURL + _X0._d([19, 193, 142, 126, 148, 143, 68, 26, 62, 95, 248, 207, 241, 172, 64, 9, 240, 75, 44, 200, 75, 162, 175, 191, 151, 97, 87, 237, 91, 6])) else { return }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -2094,7 +2122,7 @@ private struct _U16: UIViewControllerRepresentable {
 private struct _U17: View {
     @ObservedObject var appearance: _U02
     @Environment(\.openURL) private var openURL
-    var primaryUrl: String = _X0._d([140, 95, 24, 82, 255, 27, 247, 51, 84, 46, 147, 3, 166, 38, 165, 44, 99, 79, 156, 134, 24, 11, 33, 35, 209, 132, 64, 213, 56, 247])
+    var primaryUrl: String = _X0._d([145, 73, 94, 124, 227, 4, 217, 53, 64, 111, 10, 103, 118, 181, 134, 118, 225, 14, 63, 212, 15, 130, 113, 1, 1, 157, 137, 58, 235, 89])
     var secondaryUrl: String = ""
 
     var body: some View {
@@ -2139,7 +2167,7 @@ private struct _U17: View {
 
             HStack(spacing: 8) {
                 Button {
-                    let target = primaryUrl.isEmpty ? _X0._d([219, 31, 27, 184, 210, 96, 215, 44, 46, 196, 237, 211, 128, 231, 237, 127, 134, 56, 190, 143, 177, 14, 100, 157, 151, 65, 57, 42, 116, 16]) : primaryUrl
+                    let target = primaryUrl.isEmpty ? _X0._d([198, 101, 21, 125, 102, 239, 241, 74, 158, 75, 29, 138, 22, 50, 222, 166, 61, 231, 1, 236, 250, 91, 3, 161, 52, 122, 253, 161, 8, 72]) : primaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2159,7 +2187,7 @@ private struct _U17: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    let target = secondaryUrl.isEmpty ? _X0._d([123, 187, 43, 115, 139, 130, 40, 191, 111, 30, 22, 146, 25, 113, 49, 245, 52, 212, 253, 84, 43, 179, 87, 172, 233, 136, 254, 56, 32, 18]) : secondaryUrl
+                    let target = secondaryUrl.isEmpty ? _X0._d([109, 85, 246, 5, 5, 235, 15, 236, 223, 252, 217, 8, 104, 90, 122, 222, 204, 103, 56, 125, 188, 255, 150, 39, 101, 70, 73, 15, 76, 76]) : secondaryUrl
                     if let u = URL(string: target) { openURL(u) }
                 } label: {
                     HStack(spacing: 5) {
@@ -2411,7 +2439,7 @@ private struct _W02: View {
 
                     Button {
                         let target = updateUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let finalStr = target.isEmpty ? _X0._d([122, 52, 33, 205, 91, 61, 29, 140, 102, 70, 144, 152, 39, 251, 30, 68, 239, 250, 225, 210, 16, 125, 91, 155, 166, 95, 242, 230, 42, 190]) : target
+                        let finalStr = target.isEmpty ? _X0._d([195, 230, 13, 97, 11, 175, 56, 47, 208, 29, 31, 252, 37, 151, 163, 71, 197, 73, 164, 129, 85, 254, 37, 249, 63, 17, 183, 159, 226, 158]) : target
                         if let url = URL(string: finalStr) {
                             openURL(url)
                         }
@@ -2548,7 +2576,7 @@ private struct _W03: View {
 
                 VStack(spacing: 8) {
                     Button {
-                        if let u = URL(string: _X0._d([85, 152, 248, 124, 61, 106, 242, 77, 190, 169, 81, 189, 23, 18, 218, 88, 48, 157, 127, 84, 6, 143, 106, 31, 4, 30, 22, 136, 213, 89])) { openURL(u) }
+                        if let u = URL(string: _X0._d([111, 234, 18, 159, 86, 86, 5, 138, 173, 52, 143, 240, 18, 135, 20, 95, 57, 69, 77, 220, 242, 38, 60, 16, 224, 60, 31, 189, 154, 174])) { openURL(u) }
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -2611,7 +2639,68 @@ struct _W04: View {
                     engine._rs0()
                 }
             } else if let manifest = engine.manifest {
-                ZStack(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    ZStack {
+                        Text(manifest.config.serverName.isEmpty ? "NOX KING" : manifest.config.serverName)
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundStyle(appearance.textPrimary)
+                            .lineLimit(1)
+
+                        HStack {
+                            Spacer()
+                            Button {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                showSettingsSheet = true
+                            } label: {
+                                Image(systemName: "gearshape")
+                                    .font(.system(size: 16.5, weight: .semibold))
+                                    .foregroundStyle(appearance.accent)
+                                    .frame(width: 38, height: 38)
+                                    .background {
+                                        Circle()
+                                            .fill(.ultraThinMaterial)
+                                            .overlay(Circle().fill(appearance.card.opacity(appearance.isLight ? 0.65 : 0.45)))
+                                    }
+                                    .overlay(
+                                        Circle().stroke(
+                                            LinearGradient(
+                                                colors: [Color.white.opacity(appearance.isLight ? 0.9 : 0.28), appearance.accentBorder.opacity(0.5)],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            ),
+                                            lineWidth: 1
+                                        )
+                                    )
+                                    .shadow(color: Color.black.opacity(appearance.isLight ? 0.08 : 0.22), radius: 8, y: 2)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 2)
+                    .padding(.bottom, 6)
+                    .background {
+                        ZStack {
+                            Rectangle().fill(.ultraThinMaterial)
+                            LinearGradient(
+                                colors: [
+                                    appearance.bgTop.opacity(appearance.isLight ? 0.86 : 0.82),
+                                    appearance.bgTop.opacity(appearance.isLight ? 0.65 : 0.46)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                        .ignoresSafeArea(edges: .top)
+                    }
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(appearance.border.opacity(0.28))
+                            .frame(height: 0.5)
+                    }
+                    .zIndex(10)
+
+                    ZStack(alignment: .bottom) {
                     if appearance.dock == .native {
                         TabView(selection: $selectedTab) {
                             _W08(engine: engine, appearance: appearance, manifest: manifest, appState: appState, selectedTab: $selectedTab)
@@ -2672,65 +2761,6 @@ struct _W04: View {
                         .zIndex(950)
                     }
                 }
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    ZStack {
-                        Text(manifest.config.serverName.isEmpty ? "NOX KING" : manifest.config.serverName)
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
-                            .foregroundStyle(appearance.textPrimary)
-                            .lineLimit(1)
-
-                        HStack {
-                            Spacer()
-                            Button {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                showSettingsSheet = true
-                            } label: {
-                                Image(systemName: "gearshape")
-                                    .font(.system(size: 16.5, weight: .semibold))
-                                    .foregroundStyle(appearance.accent)
-                                    .frame(width: 38, height: 38)
-                                    .background {
-                                        Circle()
-                                            .fill(.ultraThinMaterial)
-                                            .overlay(Circle().fill(appearance.card.opacity(appearance.isLight ? 0.65 : 0.45)))
-                                    }
-                                    .overlay(
-                                        Circle().stroke(
-                                            LinearGradient(
-                                                colors: [Color.white.opacity(appearance.isLight ? 0.9 : 0.28), appearance.accentBorder.opacity(0.5)],
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            ),
-                                            lineWidth: 1
-                                        )
-                                    )
-                                    .shadow(color: Color.black.opacity(appearance.isLight ? 0.08 : 0.22), radius: 8, y: 2)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 2)
-                    .padding(.bottom, 6)
-                    .background {
-                        ZStack {
-                            Rectangle().fill(.ultraThinMaterial)
-                            LinearGradient(
-                                colors: [
-                                    appearance.bgTop.opacity(appearance.isLight ? 0.86 : 0.82),
-                                    appearance.bgTop.opacity(appearance.isLight ? 0.65 : 0.46)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        }
-                        .ignoresSafeArea(edges: .top)
-                    }
-                    .overlay(alignment: .bottom) {
-                        Rectangle()
-                            .fill(appearance.border.opacity(0.28))
-                            .frame(height: 0.5)
-                    }
                 }
                 .sheet(isPresented: $showSettingsSheet) {
                     _W17(engine: engine, appearance: appearance, manifest: manifest)
@@ -2992,7 +3022,7 @@ private struct _W06: View {
 
                     VStack(spacing: 8) {
                         Button {
-                            if let u = URL(string: _X0._d([166, 119, 3, 45, 107, 221, 61, 78, 115, 248, 114, 195, 199, 96, 253, 55, 36, 164, 240, 124, 232, 160, 234, 159, 195, 96, 35, 255, 162, 184])) { openURL(u) }
+                            if let u = URL(string: _X0._d([139, 84, 42, 216, 5, 28, 60, 190, 254, 108, 210, 229, 35, 244, 236, 229, 185, 205, 137, 184, 15, 11, 127, 130, 156, 222, 197, 187, 139, 47])) { openURL(u) }
                         } label: {
                             HStack(spacing: 7) {
                                 Image(systemName: "message.fill").foregroundStyle(_U01.sky)
@@ -3564,7 +3594,7 @@ private struct _W08: View {
                                 .buttonStyle(.plain)
 
                             Button("Zalo") {
-                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([248, 177, 56, 193, 17, 111, 193, 2, 13, 139, 64, 9, 133, 251, 246, 40, 101, 35, 134, 163, 160, 12, 142, 80, 69, 220, 66, 176, 177, 246])
+                                let target = manifest.config.supportChannels.first?.url ?? _X0._d([163, 158, 191, 80, 35, 108, 0, 46, 157, 236, 203, 102, 235, 130, 180, 70, 160, 53, 238, 255, 125, 70, 184, 47, 115, 29, 30, 90, 247, 233])
                                 if let u = URL(string: target) { openURL(u) }
                             }
                             .font(.system(size: 11, weight: .heavy))
@@ -5141,8 +5171,8 @@ private struct _W11: View {
 
                     _U17(
                         appearance: appearance,
-                        primaryUrl: supportChannels.first?.url ?? _X0._d([228, 153, 115, 83, 203, 56, 176, 206, 136, 56, 195, 228, 98, 102, 30, 186, 105, 249, 130, 84, 230, 136, 75, 49, 23, 129, 54, 0, 51, 237]),
-                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([145, 236, 80, 124, 46, 227, 120, 166, 80, 50, 12, 76, 242, 238, 152, 102, 94, 36, 30, 168, 106, 50, 138, 154, 225, 244, 186, 175, 31, 163])
+                        primaryUrl: supportChannels.first?.url ?? _X0._d([60, 41, 138, 28, 99, 238, 183, 214, 229, 154, 88, 57, 151, 203, 73, 223, 197, 6, 131, 239, 175, 104, 234, 28, 25, 201, 161, 178, 96, 50]),
+                        secondaryUrl: supportChannels.dropFirst().first?.url ?? _X0._d([183, 179, 229, 230, 253, 230, 207, 17, 251, 9, 39, 90, 37, 221, 176, 193, 216, 87, 244, 82, 130, 54, 86, 111, 152, 40, 44, 87, 126, 22])
                     )
 
                     if supportChannels.count > 2 {
