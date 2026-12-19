@@ -53,7 +53,7 @@ jobs:
           cp /tmp/m7c10/M7C/Vendor/AirliftFFI/airlift.h ThreeOneOSFive/Vendor/AirliftFFI/airlift.h
           cp /tmp/m7c10/M7C/Vendor/AirliftFFI/libairlift_ffi.a ThreeOneOSFive/Vendor/AirliftFFI/libairlift_ffi.a
 
-      - name: Rebrand to NOX KING, switch to .noxking & harden PatchTransaction
+      - name: 'Rebrand to NOX KING, switch to .noxking & harden PatchTransaction'
         run: |
           python3 - << 'PY'
           import base64, pathlib, plistlib, re, secrets
@@ -100,7 +100,7 @@ jobs:
                           ids.add(c); return c
                       i+=1
               def add_src(name, path, filetype, group_name, group_path, is_source=False, is_header=False):
-                  nonlocal t
+                  global t
                   if name in t: return
                   fr=nid("A1C0DE0000000000000000"); bf=nid("A1C0DE1000000000000000")
                   t=t.replace("/* End PBXFileReference section */", f"\t\t{fr} /* {name} */ = {{isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = {filetype}; name = {name}; path = {name}; sourceTree = \"<group>\"; }};\n/* End PBXFileReference section */",1)
@@ -143,23 +143,23 @@ jobs:
                   if mfw: t=t[:mfw.start(2)] + mfw.group(2) + f"\n\t\t\t\t{fr} /* libairlift_ffi.a */," + t[mfw.end(2):]
               if "Vendor/AirliftFFI" not in t:
                   t=t.replace("PRODUCT_BUNDLE_IDENTIFIER = com.apple.mobile.MobileHouseArrest;", """PRODUCT_BUNDLE_IDENTIFIER = com.apple.mobile.MobileHouseArrest;
-				LIBRARY_SEARCH_PATHS = (
-					\"$(inherited)\",
-					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI\",
-				);
-				HEADER_SEARCH_PATHS = (
-					\"$(inherited)\",
-					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI\",
-					\"$(PROJECT_DIR)/ThreeOneOSFive/NoxCore\",
-				);
-				OTHER_LDFLAGS = (
-					\"$(inherited)\",
-					\"-force_load\",
-					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI/libairlift_ffi.a\",
-					\"-lsqlite3\",
-					\"-liconv\",
-					\"-lresolv\",
-				);""")
+          				LIBRARY_SEARCH_PATHS = (
+          					\"$(inherited)\",
+          					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI\",
+          				);
+          				HEADER_SEARCH_PATHS = (
+          					\"$(inherited)\",
+          					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI\",
+          					\"$(PROJECT_DIR)/ThreeOneOSFive/NoxCore\",
+          				);
+          				OTHER_LDFLAGS = (
+          					\"$(inherited)\",
+          					\"-force_load\",
+          					\"$(PROJECT_DIR)/ThreeOneOSFive/Vendor/AirliftFFI/libairlift_ffi.a\",
+          					\"-lsqlite3\",
+          					\"-liconv\",
+          					\"-lresolv\",
+          				);""")
               pbx.write_text(t, encoding="utf-8")
 
           # 3. Switch PatchPackageCodec.swift to NOXKINGPATCH\0 + NOXKINGPATCH/v...
@@ -457,49 +457,49 @@ jobs:
                   cv = cv.replace("import UIKit", "import UIKit\nimport UserNotifications", 1)
               core_swift = r"""
 
-@MainActor
-private final class NoxKingCoreManager: ObservableObject {
-    static let shared = NoxKingCoreManager()
-    @Published var hotdogReady = false
-    @Published var lastLog = "Sẵn sàng"
-    @Published var statusLine = ""
-    @Published var routeMode: Int = Int(m7c_wq_get_access_route_mode())
+          @MainActor
+          private final class NoxKingCoreManager: ObservableObject {
+          static let shared = NoxKingCoreManager()
+          @Published var hotdogReady = false
+          @Published var lastLog = "Sẵn sàng"
+          @Published var statusLine = ""
+          @Published var routeMode: Int = Int(m7c_wq_get_access_route_mode())
 
-    func refresh() {
-        routeMode = Int(m7c_wq_get_access_route_mode())
-        let hasRoute: Bool = {
+          func refresh() {
+          routeMode = Int(m7c_wq_get_access_route_mode())
+          let hasRoute: Bool = {
             if #available(iOS 26.0, *) { return WQHasAccess() }
             return false
-        }()
-        hotdogReady = m7c_wq_is_hotdog_available()
-        let name = String(cString: m7c_wq_get_access_route_name())
-        if !statusLine.isEmpty { return }
-        statusLine = "Route: \(name) | WQ=\(hasRoute ? "OK" : "chưa") | Hotd0g=\(hotdogReady ? "sẵn sàng" : "không")"
-    }
+          }()
+          hotdogReady = m7c_wq_is_hotdog_available()
+          let name = String(cString: m7c_wq_get_access_route_name())
+          if !statusLine.isEmpty { return }
+          statusLine = "Route: \(name) | WQ=\(hasRoute ? "OK" : "chưa") | Hotd0g=\(hotdogReady ? "sẵn sàng" : "không")"
+          }
 
-    func setRoute(_ mode: Int32) {
-        m7c_wq_set_access_route_mode(mode)
-        routeMode = Int(mode)
-        let name = String(cString: m7c_wq_get_access_route_name())
-        statusLine = "Route: \(name)"
-        lastLog = "Đã chọn: \(name)"
-        refresh()
-    }
+          func setRoute(_ mode: Int32) {
+          m7c_wq_set_access_route_mode(mode)
+          routeMode = Int(mode)
+          let name = String(cString: m7c_wq_get_access_route_name())
+          statusLine = "Route: \(name)"
+          lastLog = "Đã chọn: \(name)"
+          refresh()
+          }
 
-    func checkHotdog() {
-        refresh()
-        var err: UnsafeMutablePointer<CChar>? = nil
-        let ok = m7c_wq_ensure_hotdog(&err)
-        let msg = err.map { String(cString: $0) } ?? ""
-        if let err { m7c_wq_free_string(err) }
-        hotdogReady = m7c_wq_is_hotdog_available()
-        lastLog = hotdogReady ? "Hotd0g: sẵn sàng" : ("Hotd0g: chưa sẵn sàng" + (msg.isEmpty ? "" : " (\(msg))"))
-        if ok && !hotdogReady { lastLog = "Hotd0g: đã kiểm tra" }
-        statusLine = "Route: \(String(cString: m7c_wq_get_access_route_name())) | Hotd0g=\(hotdogReady ? "sẵn sàng" : "không")"
-    }
+          func checkHotdog() {
+          refresh()
+          var err: UnsafeMutablePointer<CChar>? = nil
+          let ok = m7c_wq_ensure_hotdog(&err)
+          let msg = err.map { String(cString: $0) } ?? ""
+          if let err { m7c_wq_free_string(err) }
+          hotdogReady = m7c_wq_is_hotdog_available()
+          lastLog = hotdogReady ? "Hotd0g: sẵn sàng" : ("Hotd0g: chưa sẵn sàng" + (msg.isEmpty ? "" : " (\(msg))"))
+          if ok && !hotdogReady { lastLog = "Hotd0g: đã kiểm tra" }
+          statusLine = "Route: \(String(cString: m7c_wq_get_access_route_name())) | Hotd0g=\(hotdogReady ? "sẵn sàng" : "không")"
+          }
 
-    func testGrant() {
-        Task.detached {
+          func testGrant() {
+          Task.detached {
             var err: UnsafeMutablePointer<CChar>? = nil
             let ok = m7c_wq_grant_full_disk_access(&err)
             let msg = err.map { String(cString: $0) } ?? "unknown"
@@ -508,66 +508,66 @@ private final class NoxKingCoreManager: ObservableObject {
                 self.lastLog = ok ? "Cấp quyền OK" : "Chưa cấp được quyền (\(msg))"
                 self.refresh()
             }
-        }
-    }
+          }
+          }
 
-    func resetCache() {
-        var err: UnsafeMutablePointer<CChar>? = nil
-        let ok = m7c_wq_reset_access_cache(&err)
-        let msg = err.map { String(cString: $0) } ?? "unknown"
-        if let err { m7c_wq_free_string(err) }
-        lastLog = ok ? "Đã xoá cache." : "Lỗi xoá cache: \(msg)"
-        refresh()
-    }
-}
+          func resetCache() {
+          var err: UnsafeMutablePointer<CChar>? = nil
+          let ok = m7c_wq_reset_access_cache(&err)
+          let msg = err.map { String(cString: $0) } ?? "unknown"
+          if let err { m7c_wq_free_string(err) }
+          lastLog = ok ? "Đã xoá cache." : "Lỗi xoá cache: \(msg)"
+          refresh()
+          }
+          }
 
-@MainActor
-private final class NoxAirliftPairingManager: NSObject, ObservableObject, NetServiceDelegate {
-    static let shared = NoxAirliftPairingManager()
-    @Published var phase: String = "idle"
-    @Published var pin: String = ""
-    @Published var status: String = "Chưa ghép đôi"
-    @Published var hasPairingFile: Bool = false
-    @Published var busy: Bool = false
-    @Published var deviceNote: String = ""
+          @MainActor
+          private final class NoxAirliftPairingManager: NSObject, ObservableObject, NetServiceDelegate {
+          static let shared = NoxAirliftPairingManager()
+          @Published var phase: String = "idle"
+          @Published var pin: String = ""
+          @Published var status: String = "Chưa ghép đôi"
+          @Published var hasPairingFile: Bool = false
+          @Published var busy: Bool = false
+          @Published var deviceNote: String = ""
 
-    private var netService: NetService?
-    private var activeAttemptID: UUID?
-    private var userCancelled = false
-    private var localBrowser: NWBrowser?
-    private var lastNotifiedPIN: String = ""
+          private var netService: NetService?
+          private var activeAttemptID: UUID?
+          private var userCancelled = false
+          private var localBrowser: NWBrowser?
+          private var lastNotifiedPIN: String = ""
 
-    private override init() { super.init(); refresh() }
+          private override init() { super.init(); refresh() }
 
-    var pairingURL: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("M7C10/AirLift/Pairing/pairingFile.plist")
-    }
+          var pairingURL: URL {
+          let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+          return base.appendingPathComponent("M7C10/AirLift/Pairing/pairingFile.plist")
+          }
 
-    var needsPairingSetup: Bool {
-        if hasPairingFile { return false }
-        if #available(iOS 27.0, *) { return true }
-        return false
-    }
+          var needsPairingSetup: Bool {
+          if hasPairingFile { return false }
+          if #available(iOS 27.0, *) { return true }
+          return false
+          }
 
-    func refresh() {
-        hasPairingFile = FileManager.default.fileExists(atPath: pairingURL.path)
-        if hasPairingFile {
+          func refresh() {
+          hasPairingFile = FileManager.default.fileExists(atPath: pairingURL.path)
+          if hasPairingFile {
             deviceNote = "Thiết bị này đã ghép đôi AirLift. Không cần làm lại."
-        } else if #available(iOS 27.0, *) {
+          } else if #available(iOS 27.0, *) {
             deviceNote = "iOS 27+: thiết bị này cần ghép đôi AirLift. Bấm \"Bắt đầu ghép đôi\" để lấy mã PIN."
-        } else {
+          } else {
             deviceNote = "Dưới iOS 27: không cần ghép đôi AirLift tại chỗ."
-        }
-        if !busy {
+          }
+          if !busy {
             status = hasPairingFile ? "Đã ghép đôi AirLift" : (needsPairingSetup ? "Chưa ghép đôi (cần thiết lập)" : "Không cần ghép đôi trên iOS này")
             if phase != "pin" && phase != "waiting" && phase != "starting" && phase != "requesting" { phase = hasPairingFile ? "paired" : "idle" }
-        }
-    }
+          }
+          }
 
-    private func ensureNotificationPermission(_ completion: ((Bool) -> Void)? = nil) {
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
+          private func ensureNotificationPermission(_ completion: ((Bool) -> Void)? = nil) {
+          let center = UNUserNotificationCenter.current()
+          center.getNotificationSettings { settings in
             switch settings.authorizationStatus {
             case .authorized, .provisional, .ephemeral:
                 completion?(true)
@@ -576,89 +576,89 @@ private final class NoxAirliftPairingManager: NSObject, ObservableObject, NetSer
             default:
                 completion?(false)
             }
-        }
-    }
+          }
+          }
 
-    func postPINNotification(_ pinValue: String) {
-        let clean = pinValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
-        guard clean != lastNotifiedPIN else { return }
-        lastNotifiedPIN = clean
-        ensureNotificationPermission { _ in
+          func postPINNotification(_ pinValue: String) {
+          let clean = pinValue.trimmingCharacters(in: .whitespacesAndNewlines)
+          guard !clean.isEmpty else { return }
+          guard clean != lastNotifiedPIN else { return }
+          lastNotifiedPIN = clean
+          ensureNotificationPermission { _ in
             let content = UNMutableNotificationContent()
             content.title = "Mã ghép đôi NOX KING"
             content.body = "PIN: \(clean)\nVào Cài đặt > Nhà phát triển > Remote Pairing, chọn NOX KING rồi nhập mã này."
             content.sound = .default
             let req = UNNotificationRequest(identifier: "nox.airlift.pin.\(UUID().uuidString)", content: content, trigger: nil)
             UNUserNotificationCenter.current().add(req)
-        }
-    }
+          }
+          }
 
-    func deletePairingFile() {
-        try? FileManager.default.removeItem(at: pairingURL)
-        hasPairingFile = false
-        phase = "idle"
-        status = "Đã xoá ghép đôi"
-        pin = ""
-        lastNotifiedPIN = ""
-        refresh()
-    }
+          func deletePairingFile() {
+          try? FileManager.default.removeItem(at: pairingURL)
+          hasPairingFile = false
+          phase = "idle"
+          status = "Đã xoá ghép đôi"
+          pin = ""
+          lastNotifiedPIN = ""
+          refresh()
+          }
 
-    func start() {
-        guard !busy else { return }
-        if hasPairingFile {
+          func start() {
+          guard !busy else { return }
+          if hasPairingFile {
             status = "Thiết bị này đã ghép đôi AirLift. Không cần làm lại."
             phase = "paired"
             busy = false
             refresh()
             return
-        }
-        guard #available(iOS 27.0, *) else {
+          }
+          guard #available(iOS 27.0, *) else {
             status = "iOS dưới 27: không hỗ trợ tạo ghép đôi AirLift tại chỗ. Không cần thiết lập bước này."
             deviceNote = "Dưới iOS 27: không cần ghép đôi AirLift tại chỗ."
             phase = "idle"
             busy = false
             refresh()
             return
-        }
-        userCancelled = false
-        pin = ""
-        phase = "requesting"
-        status = "iOS 27+: đang chuẩn bị ghép đôi. Hãy giữ NOX KING mở."
-        busy = true
-        ensureNotificationPermission(nil)
-        requestLocalNetwork { [weak self] ok in
+          }
+          userCancelled = false
+          pin = ""
+          phase = "requesting"
+          status = "iOS 27+: đang chuẩn bị ghép đôi. Hãy giữ NOX KING mở."
+          busy = true
+          ensureNotificationPermission(nil)
+          requestLocalNetwork { [weak self] ok in
             guard let self else { return }
             if self.userCancelled { return }
             guard ok else { self.busy = false; self.phase = "failed"; self.status = "Bị từ chối quyền Mạng cục bộ"; return }
             self.phase = "starting"; self.status = "Đang mở kết nối. Vào Cài đặt > Nhà phát triển > Remote Pairing rồi chọn NOX KING."
             self.startHost()
-        }
-    }
+          }
+          }
 
-    func stop() {
-        userCancelled = true
-        activeAttemptID = nil
-        busy = false
-        teardownHost()
-        refresh()
-    }
+          func stop() {
+          userCancelled = true
+          activeAttemptID = nil
+          busy = false
+          teardownHost()
+          refresh()
+          }
 
-    private func startHost() {
-        let attemptID = UUID()
-        activeAttemptID = attemptID
-        let hostID = ProcessInfo.processInfo.globallyUniqueString.lowercased().replacingOccurrences(of: "[^a-z0-9-]", with: "", options: .regularExpression)
-        let svc = NetService(domain: "local.", type: "_remotepairing-pairable-host._tcp.", name: hostID, port: 0)
-        svc.includesPeerToPeer = true
-        svc.delegate = self
-        netService = svc
-        svc.publish(options: .listenForConnections)
+          private func startHost() {
+          let attemptID = UUID()
+          activeAttemptID = attemptID
+          let hostID = ProcessInfo.processInfo.globallyUniqueString.lowercased().replacingOccurrences(of: "[^a-z0-9-]", with: "", options: .regularExpression)
+          let svc = NetService(domain: "local.", type: "_remotepairing-pairable-host._tcp.", name: hostID, port: 0)
+          svc.includesPeerToPeer = true
+          svc.delegate = self
+          netService = svc
+          svc.publish(options: .listenForConnections)
 
-        let port: UInt16 = 0
-        let dir = pairingURL.deletingLastPathComponent()
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+          let port: UInt16 = 0
+          let dir = pairingURL.deletingLastPathComponent()
+          try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+          DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let _ = dir.path.withCString { dirPtr in
                 hostID.withCString { hostPtr in
                     m7c_airlift_pairing_run_host(
@@ -690,52 +690,52 @@ private final class NoxAirliftPairingManager: NSObject, ObservableObject, NetSer
                     )
                 }
             }
-        }
-    }
+          }
+          }
 
-    private static func _from(_ ctx: UnsafeMutableRawPointer?) -> NoxAirliftPairingManager? {
-        guard let ctx else { return nil }
-        return Unmanaged<AnyObject>.fromOpaque(ctx).takeUnretainedValue() as? NoxAirliftPairingManager
-    }
+          private static func _from(_ ctx: UnsafeMutableRawPointer?) -> NoxAirliftPairingManager? {
+          guard let ctx else { return nil }
+          return Unmanaged<AnyObject>.fromOpaque(ctx).takeUnretainedValue() as? NoxAirliftPairingManager
+          }
 
-    fileprivate func showPIN(_ value: String, attemptID: UUID) {
-        guard activeAttemptID == attemptID, !userCancelled else { return }
-        phase = "pin"
-        pin = value
-        status = "Mở Cài đặt > Nhà phát triển > Remote Pairing, chọn NOX KING rồi nhập PIN này."
-        postPINNotification(value)
-    }
+          fileprivate func showPIN(_ value: String, attemptID: UUID) {
+          guard activeAttemptID == attemptID, !userCancelled else { return }
+          phase = "pin"
+          pin = value
+          status = "Mở Cài đặt > Nhà phát triển > Remote Pairing, chọn NOX KING rồi nhập PIN này."
+          postPINNotification(value)
+          }
 
-    fileprivate func finishSuccess(path: String, size: Int, attemptID: UUID) {
-        guard activeAttemptID == attemptID, !userCancelled else { return }
-        busy = false
-        activeAttemptID = nil
-        teardownHost()
-        hasPairingFile = FileManager.default.fileExists(atPath: pairingURL.path)
-        phase = hasPairingFile ? "paired" : "idle"
-        status = hasPairingFile ? "Ghép đôi thành công" : "Đã hoàn tất"
-        pin = ""
-        refresh()
-    }
+          fileprivate func finishSuccess(path: String, size: Int, attemptID: UUID) {
+          guard activeAttemptID == attemptID, !userCancelled else { return }
+          busy = false
+          activeAttemptID = nil
+          teardownHost()
+          hasPairingFile = FileManager.default.fileExists(atPath: pairingURL.path)
+          phase = hasPairingFile ? "paired" : "idle"
+          status = hasPairingFile ? "Ghép đôi thành công" : "Đã hoàn tất"
+          pin = ""
+          refresh()
+          }
 
-    fileprivate func finishError(code: Int32, err: String?, attemptID: UUID) {
-        guard activeAttemptID == attemptID, !userCancelled else { return }
-        busy = false
-        activeAttemptID = nil
-        teardownHost()
-        phase = "failed"
-        status = err?.isEmpty == false ? (err ?? "Ghép đôi thất bại") : "Ghép đôi thất bại (\(code))"
-        pin = ""
-        refresh()
-    }
+          fileprivate func finishError(code: Int32, err: String?, attemptID: UUID) {
+          guard activeAttemptID == attemptID, !userCancelled else { return }
+          busy = false
+          activeAttemptID = nil
+          teardownHost()
+          phase = "failed"
+          status = err?.isEmpty == false ? (err ?? "Ghép đôi thất bại") : "Ghép đôi thất bại (\(code))"
+          pin = ""
+          refresh()
+          }
 
-    private func teardownHost() {
-        netService?.stop()
-        netService = nil
-    }
+          private func teardownHost() {
+          netService?.stop()
+          netService = nil
+          }
 
-    private func requestLocalNetwork(_ completion: @escaping (Bool) -> Void) {
-        if #available(iOS 14.0, *) {
+          private func requestLocalNetwork(_ completion: @escaping (Bool) -> Void) {
+          if #available(iOS 14.0, *) {
             let params = NWParameters.tcp
             let browser = NWBrowser(for: .bonjour(type: "_m7c10probe._tcp", domain: "local."), using: params)
             localBrowser = browser
@@ -756,51 +756,51 @@ private final class NoxAirliftPairingManager: NSObject, ObservableObject, NetSer
                 done = true
                 browser.cancel(); self.localBrowser = nil; completion(true)
             }
-        } else {
+          } else {
             completion(true)
-        }
-    }
+          }
+          }
 
-    func netServiceDidPublish(_ sender: NetService) {
-        DispatchQueue.main.async {
+          func netServiceDidPublish(_ sender: NetService) {
+          DispatchQueue.main.async {
             guard self.activeAttemptID != nil, !self.userCancelled else { return }
             if self.phase == "starting" { self.status = "Đang mở kết nối. Vào Cài đặt > Nhà phát triển > Remote Pairing rồi chọn NOX KING."; self.phase = "waiting" }
-        }
-    }
+          }
+          }
 
-    func netService(_ sender: NetService, didNotPublish errorDict: [String : NSNumber]) {
-        DispatchQueue.main.async {
+          func netService(_ sender: NetService, didNotPublish errorDict: [String : NSNumber]) {
+          DispatchQueue.main.async {
             guard !self.userCancelled else { return }
             self.status = "Không mở được kết nối ghép đôi. Hãy kiểm tra Mạng cục bộ."
-        }
-    }
-}
-"""
+          }
+          }
+          }
+          """
               if "NoxKingCoreManager" not in cv:
                   cv = cv + "\n" + core_swift
               # Replace _W19 with enhanced version (Core/Hotd0g/AirLift + iOS guidance + PIN banner)
               import re as _re
               w19_new = r'''
-private struct _W19: View {
-    @ObservedObject var engine: _E01
-    @ObservedObject var appearance: _U02
-    @Environment(\.openURL) private var openURL
-    @StateObject private var pairing = NoxAirliftPairingManager.shared
-    @StateObject private var core = NoxKingCoreManager.shared
-    @State private var isTesting = false
-    @State private var testStatus = "Chưa kiểm tra kết nối."
-    @State private var testPassed = false
+          private struct _W19: View {
+          @ObservedObject var engine: _E01
+          @ObservedObject var appearance: _U02
+          @Environment(\.openURL) private var openURL
+          @StateObject private var pairing = NoxAirliftPairingManager.shared
+          @StateObject private var core = NoxKingCoreManager.shared
+          @State private var isTesting = false
+          @State private var testStatus = "Chưa kiểm tra kết nối."
+          @State private var testPassed = false
 
-    private var iosMajor: Int { AppInfo.versionTuple.major }
-    private var needsAirliftPairing: Bool { iosMajor >= 27 }
-    private var pairingStatusText: String {
-        if pairing.hasPairingFile { return "Đã ghép đôi AirLift. Không cần làm lại." }
-        if needsAirliftPairing { return "iOS \(AppInfo.osVersion): CẦN ghép đôi AirLift (lấy mã PIN tại chỗ)." }
-        return "iOS \(AppInfo.osVersion): Không cần ghép đôi AirLift tại chỗ trên phiên bản này." }
-    }
+          private var iosMajor: Int { AppInfo.versionTuple.major }
+          private var needsAirliftPairing: Bool { iosMajor >= 27 }
+          private var pairingStatusText: String {
+          if pairing.hasPairingFile { return "Đã ghép đôi AirLift. Không cần làm lại." }
+          if needsAirliftPairing { return "iOS \(AppInfo.osVersion): CẦN ghép đôi AirLift (lấy mã PIN tại chỗ)." }
+          return "iOS \(AppInfo.osVersion): Không cần ghép đôi AirLift tại chỗ trên phiên bản này." }
+          }
 
-    var body: some View {
-        List {
+          var body: some View {
+          List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) {
@@ -922,15 +922,15 @@ private struct _W19: View {
                         .font(.subheadline.weight(.semibold))
                 }
             }
-        }
-        .navigationTitle("AirLift / pairing")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { pairing.refresh(); core.refresh() }
-    }
-}
-'''
+          }
+          .navigationTitle("AirLift / pairing")
+          .navigationBarTitleDisplayMode(.inline)
+          .onAppear { pairing.refresh(); core.refresh() }
+          }
+          }
+          '''
               if 'struct _W19: View {' in cv:
-                  cv = _re.sub(r'private struct _W19: View \{[\s\S]*?\nprivate struct _W10: View \{', w19_new + "\nprivate struct _W10: View {", cv, count=1)
+                  cv = _re.sub(r'private struct _W19: View \{[\s\S]*?\nprivate struct _W10: View \{', lambda m: w19_new + "\nprivate struct _W10: View {", cv, count=1)
               cv_path.write_text(cv, encoding="utf-8")
 
           for loc in sorted(pathlib.Path("ThreeOneOSFive").rglob("Localizable.strings")):
